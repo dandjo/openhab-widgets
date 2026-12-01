@@ -40,7 +40,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Nov 28, 2026, 1:21:07 PM
+timestamp: Dec 1, 2026, 9:01:56 AM
 component: div
 config:
   style: {}
@@ -361,6 +361,15 @@ slots:
               nameGap: 12
               axisTick:
                 show: false
+          - component: oh-category-axis
+            config:
+              gridIndex: 0
+              categoryType: month
+              name: Day
+              nameGap: 12
+              axisTick:
+                show: false
+              show: false
           yAxis:
           - component: oh-value-axis
             config:
@@ -383,19 +392,15 @@ slots:
             config:
               name: Electricity heating
               gridIndex: 0
-              xAxisIndex: 0
+              xAxisIndex: 1
               yAxisIndex: 0
               type: bar
               item: =props.dailyHeatpumpSpaceElectricMean
               aggregationFunction: last
               dimension1: date
               itemStyle:
-                color: '#ffa726'
-                borderRadius:
-                - 4
-                - 4
-                - 0
-                - 0
+                color: '#ffb74d'
+              z: 3
           - component: oh-aggregate-series
             config:
               name: Heat heating
@@ -407,7 +412,7 @@ slots:
               aggregationFunction: last
               dimension1: date
               itemStyle:
-                color: '#e53935'
+                color: rgba(255, 183, 77, 0.35)
                 borderRadius:
                 - 4
                 - 4
@@ -417,19 +422,15 @@ slots:
             config:
               name: Electricity hot water
               gridIndex: 0
-              xAxisIndex: 0
+              xAxisIndex: 1
               yAxisIndex: 0
               type: bar
               item: =props.dailyHeatpumpDhwElectricMean
               aggregationFunction: last
               dimension1: date
               itemStyle:
-                color: '#ffcc80'
-                borderRadius:
-                - 4
-                - 4
-                - 0
-                - 0
+                color: '#e57373'
+              z: 3
           - component: oh-aggregate-series
             config:
               name: Heat hot water
@@ -441,7 +442,7 @@ slots:
               aggregationFunction: last
               dimension1: date
               itemStyle:
-                color: '#e57373'
+                color: rgba(229, 115, 115, 0.35)
                 borderRadius:
                 - 4
                 - 4
@@ -459,6 +460,7 @@ slots:
               - ''
               - Electricity hot water
               - Heat hot water
+              selectedMode: false
           tooltip:
           - component: oh-chart-tooltip
             config:
@@ -474,11 +476,11 @@ slots:
                 ? dayjs(H).format(''llll'') : ps[0].axisValueLabel) + ''"'' + '' style="font-size: 12px; line-height: 18px;
                 margin: 0 -10px 6px; padding: 0 10px 6px; border-bottom: 1px solid; border-bottom-color: inherit">'' + (ps[0].axisType
                 === ''xAxis.time'' ? dayjs(H).format(''llll'') : ps[0].axisValueLabel) + ''</div>'' + r : '''') + ''</div>'')(ps.filter((p)
-                => [0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
-                === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker
-                + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">''
-                + ((v) => v.toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
-                + ''</div>'')(ps[0].axisValue)'
+                => [0,0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
+                === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).sort((a, b) => a.seriesIndex
+                - b.seriesIndex).map((p) => p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b
+                style="text-align: right;">'' + ((v) => v.toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1]))
+                + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [((hd, per) => hd && per ? ((w) => ((k)
                 => k === undefined ? 0 : hd.replaceChildren(dayjs().date(1).year(Number(w[1])).month(k).date(Number(hd.getAttribute(''data-head''))).format(''ddd,
                 ll'')))([0,1,2,3,4,5,6,7,8,9,10,11].filter((k) => dayjs().date(1).month(k).format(''MMM'') === w[0])[0]))(per.textContent.trim().split(''

@@ -3305,6 +3305,7 @@ def cop_tile(title, item, color, width="100%", name=None):
 
 
 MEAN_MIN_HOURS = 0.1  # below, a day's mean says nothing (applied/hp_day_means.py writes 0)
+MEAN_AIR = 0.35  # the heat from the air: its purpose's colour at this opacity (the card's chart, the bars per day)
 
 
 MEAN_PLOT = (34, 312, 126, 16)  # the area chart's plot in its drawing: left, right, the axis, the scale's top
@@ -3366,7 +3367,7 @@ def mean_area():
                 height=at(high(yday(heat))), fill="none", stroke="currentColor",
                 **{"stroke-width": 0.8, "stroke-dasharray": "3 2", "stroke-opacity": "0.55"}),
             svg("rect", visible=f"={known}", x=at(x), y=at(y(num(heat))), width=at(w), height=at(high(num(heat))),
-                fill=color, rx=1.5, **{"fill-opacity": "0.35"}),
+                fill=color, rx=1.5, **{"fill-opacity": str(MEAN_AIR)}),
             svg("rect", visible=f"={known}", x=at(x), y=at(y(num(el))), width=at(w), height=at(band), fill=color,
                 rx=1.5),
             svg("text", visible=f"={known}", x=at(mid), y=at(f"{y(num(heat))} - 4"), fill="currentColor",
@@ -4352,11 +4353,11 @@ def hp_cop_month(total=True, height="270px"):
 # hot water (the valve on DHW, or the booster heater on), the space heating's electricity and heat (user, the same day:
 # "nur Heizung, ohne Warmwasser") over the rest of the hours with the heating switched on; today's those so far, 0
 # below 6 minutes. The hot water's electricity too (user, the same day: "Für das Warmwasser braucht es doch auch eine
-# durchschnittliche Stromleistung"); the hot water's pair in lighter shades of the heating's, its heat in the split
-# charts' lighter red. Four names do not fit one line of the legend at 412 px: the heating's pair over the hot water's
-HP_DAY_MEANS = [("Strom Heizung", "energy_daily_heatpump_space_electric_mean", ELECTRIC_C),
-                ("Wärme Heizung", "energy_daily_heatpump_space_heat_mean", "#e53935"),
-                ("Strom Warmwasser", "energy_daily_heatpump_dhw_electric_mean", "#ffcc80"),
+# durchschnittliche Stromleistung"); each pair in its purpose's colour, as the heating card's chart (hp_day_means()
+# lightens the heat's). Four names do not fit one line of the legend at 412 px: the heating's pair over the hot water's
+HP_DAY_MEANS = [("Strom Heizung", "energy_daily_heatpump_space_electric_mean", SPACE_C),
+                ("Wärme Heizung", "energy_daily_heatpump_space_heat_mean", SPACE_C),
+                ("Strom Warmwasser", "energy_daily_heatpump_dhw_electric_mean", DHW_C),
                 ("Wärme Warmwasser", "energy_daily_heatpump_dhw_heat_mean", DHW_C)]
 # the hours the means divide by, the day's or today's so far
 SPACE_HOURS, DHW_HOURS = "energy_daily_heatpump_space_hours", "energy_daily_heatpump_dhw_hours"
@@ -4364,13 +4365,27 @@ HP_DAY_HOURS = [("Heizung", SPACE_HOURS, SPACE_C), ("Warmwasser", DHW_HOURS, DHW
 
 
 def hp_day_means(height="320px"):
-    """The heat pump's mean powers per day of the month as bars beside each other: the space heating's electricity
-    and heat and the hot water's, each over the hours of its purpose; the legend in two lines, the heating's pair
-    over the hot water's (an empty name breaks a plain legend's line), the plot 22 px higher above it."""
-    chart_ = month_chart([daily(name, item, c, itemStyle={"color": c, "borderRadius": [4, 4, 0, 0]})
-                          for name, item, c in HP_DAY_MEANS], "kW", height=height)
+    """The heat pump's mean powers per day of the month, a bar per purpose and day, as the heating card's chart (user,
+    2026-12-01: "Die Balken im Pop-up für die Leistung sollen je nach Modus gestackt sein"): as high as the mean heat,
+    in a light shade of the purpose's colour (MEAN_AIR), the mean electricity a solid foot in it, the rest the heat
+    from the air. The heat holds the electricity, so the electricity's bars are not stacked on the heat's, which would
+    count it twice, but drawn over their foot: they stand on a hidden twin of the month's axis, which lays out its two
+    bars a day as the visible one does. The legend in two lines, the heating's pair over the hot water's (an empty
+    name breaks a plain legend's line), the plot 22 px higher above it; it switches no series off, as one hidden on
+    one axis would move the other axis's bars off theirs. The tooltip in the legend's order (bySeries)."""
+    light = lambda c: "rgba({}, {}, {}, {})".format(*(int(c[i:i + 2], 16) for i in (1, 3, 5)), MEAN_AIR)  # noqa: E731
+    series = []
+    for (el_name, el, c), (heat_name, heat, _) in (HP_DAY_MEANS[:2], HP_DAY_MEANS[2:]):
+        series += [daily(el_name, el, c, xAxisIndex=1, z=3),
+                   daily(heat_name, heat, light(c), itemStyle={"color": light(c), "borderRadius": [4, 4, 0, 0]})]
+    chart_ = month_chart(series, "kW", height=height)
+    twin = copy.deepcopy(chart_["slots"]["xAxis"][0])
+    twin["config"]["show"] = False
+    chart_["slots"]["xAxis"].append(twin)
     names = [name for name, _, _ in HP_DAY_MEANS]
-    chart_["slots"]["legend"][0]["config"].update({"type": "plain", "data": names[:2] + [""] + names[2:]})
+    chart_["slots"]["legend"][0]["config"].update({"type": "plain", "data": names[:2] + [""] + names[2:],
+                                                   "selectedMode": False})
+    chart_["slots"]["tooltip"][0]["config"]["bySeries"] = True
     chart_["slots"]["grid"][0]["config"]["bottom"] = "82"
     return chart_
 
@@ -5827,7 +5842,7 @@ def add_clock(chart_):
     return True
 
 
-def grid_boxes(chart_, texts=None, bands=False, value_formatter=None):
+def grid_boxes(chart_, texts=None, bands=False, value_formatter=None, by_series=False):
     """The tooltip of a chart over one or more grids, a box per grid, as Grafana's shared tooltip (user,
     2026-10-10): each grid's values in its box under the time (tip_head()), a state band's words in a box of its own.
     ECharts draws one tooltip per chart (several oh-chart-tooltip: only the first shows), so this one is
@@ -5845,8 +5860,9 @@ def grid_boxes(chart_, texts=None, bands=False, value_formatter=None):
     more than 10 minutes, the clock's (add_clock()), and a reading more than 30 minutes older than a time to come is
     left out (a measurement's
     last one, now, under the forecast); a first series with readings to come (prices, the weather) keeps its own. A grid's top and height or
-    bottom are taken as pixels; it runs last (tooltips_designed()), once every grid stands where it stays. In
-    place."""
+    bottom are taken as pixels; it runs last (tooltips_designed()), once every grid stands where it stays. by_series
+    (the tooltip's bySeries): the rows in the series' order, where ECharts lists one axis's series after another's
+    (hp_day_means()). In place."""
     clock = add_clock(chart_)
     slots = chart_["slots"]
     # lists written without spaces: the generator takes "1, 2, 3" for its colour placeholder (PLACEHOLDER_JS)
@@ -5879,7 +5895,8 @@ def grid_boxes(chart_, texts=None, bands=False, value_formatter=None):
           if clock else "ps[0].axisValue")
     row = TIP_ROW.format(value=tip_value(texts, bands, value_formatter))
     label = "(ps[0].axisType === 'xAxis.time' ? dayjs(H).format('llll') : ps[0].axisValueLabel)"
-    rows = f"ps.filter((p) => {of_axis}[p.axisIndex] === g && {keep}).map((p) => {row}).join('')"
+    order = ".sort((a, b) => a.seriesIndex - b.seriesIndex)" if by_series else ""
+    rows = f"ps.filter((p) => {of_axis}[p.axisIndex] === g && {keep}){order}.map((p) => {row}).join('')"
     # a grid without a value keeps its box, hidden, so the boxes stay in the grids' order
     formatter = ("=(ps) => ((H) => '<div style=\"display: flex; flex-direction: column; align-items: flex-start; "
                  "height: 0\">'"
@@ -5956,11 +5973,11 @@ def tooltips_designed(tree):
         if not slots.get("tooltip"):
             return
         cfg = slots["tooltip"][0]["config"]
-        texts, bands = cfg.pop("texts", None), cfg.pop("bands", False)
+        texts, bands, by_series = cfg.pop("texts", None), cfg.pop("bands", False), cfg.pop("bySeries", False)
         if "position" in cfg:
             return
         if cfg.get("trigger") == "axis" and slots.get("grid") and "formatter" not in cfg:
-            grid_boxes(chart_, texts, bands, cfg.get("valueFormatter"))
+            grid_boxes(chart_, texts, bands, cfg.get("valueFormatter"), by_series)
             return
         if slots.get("calendar") and "formatter" not in cfg:
             # MainUI switches its smart formatter on for a calendar series, as for an aggregate one, over any formatter
