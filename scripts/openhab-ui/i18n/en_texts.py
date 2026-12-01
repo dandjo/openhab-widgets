@@ -260,9 +260,10 @@ EN.update({"Aus dem Akku": "From Battery", "aus dem Akku": "from the battery", "
            "Wärmepumpe Warmwasser Ø Stromleistung täglich": "Heat Pump Hot Water Mean Electrical Power Daily",
            "Wärmepumpe Heizung Stunden täglich": "Heat Pump Heating Hours Daily",
            "Wärmepumpe Warmwasser Stunden täglich": "Heat Pump Hot Water Hours Daily",
+           "Wärmepumpe Laufphasen heute und gestern": "Heat Pump Run Phases Today and Yesterday",
            # the heating card's mean powers (2026-11-28; as an area chart 2026-12-01) and their popup
            "Ø Strom Heizung": "Ø Electricity heating", "Ø Heizwärme": "Ø Space heat", "Ø Warmwasser": "Ø Hot water",
-           "Ø Leistung im Betrieb · heute": "Ø power while running · today",
+           "Ø Leistung je Laufphase · heute": "Ø power per run phase · today",
            "kräftig Strom, hell aus der Luft": "solid electricity, light from the air",
            "Strom Warmwasser": "Electricity hot water",
            "Ø Leistung": "Ø Power", "Heizwärme heute": "Space heat today", "Warmwasser heute": "Hot water today",

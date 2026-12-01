@@ -201,8 +201,32 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: heatpumpRunPhases
+    label: Heat Pump Run Phases Today and Yesterday
+    description: String item
+    type: TEXT
+    required: true
+    context: item
+  - name: dailyHeatpumpSpaceHours
+    label: Heat Pump Heating Hours Daily
+    description: Number:Time item
+    type: TEXT
+    required: true
+    context: item
+  - name: dailyHeatpumpDhwHours
+    label: Heat Pump Hot Water Hours Daily
+    description: Number:Time item
+    type: TEXT
+    required: true
+    context: item
   - name: dailyHeatpumpSpaceHeatMean
     label: Heat Pump Heating Mean Heat Power Daily
+    description: Number:Power item
+    type: TEXT
+    required: true
+    context: item
+  - name: dailyHeatpumpSpaceElectricMean
+    label: Heat Pump Heating Mean Electrical Power Daily
     description: Number:Power item
     type: TEXT
     required: true
@@ -213,24 +237,6 @@ props:
     type: TEXT
     required: true
     context: item
-  - name: dailyHeatpumpSpaceHours
-    label: Heat Pump Heating Hours Daily
-    description: Number:Time item
-    type: TEXT
-    required: true
-    context: item
-  - name: dailyHeatpumpSpaceElectricMean
-    label: Heat Pump Heating Mean Electrical Power Daily
-    description: Number:Power item
-    type: TEXT
-    required: true
-    context: item
-  - name: dailyHeatpumpDhwHours
-    label: Heat Pump Hot Water Hours Daily
-    description: Number:Time item
-    type: TEXT
-    required: true
-    context: item
   - name: dailyHeatpumpDhwElectricMean
     label: Heat Pump Hot Water Mean Electrical Power Daily
     description: Number:Power item
@@ -238,7 +244,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 1, 2026, 1:05:34 AM
+timestamp: Dec 1, 2026, 9:40:48 AM
 component: oh-card
 config:
   title: Heating & Hot Water
@@ -2699,7 +2705,7 @@ slots:
           default:
           - component: Label
             config:
-              text: Ø power while running · today
+              text: Ø power per run phase · today
               style:
                 font-size: 12px
                 opacity: '0.65'
@@ -2732,20 +2738,9 @@ slots:
                 config:
                   x: 30
                   y: 19
-                  content: '=((2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) ||
-                    0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 1).toFixed(0) + '' kW'''
+                  content: '=((2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                    || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                    || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 1).toFixed(0) + '' kW'''
                   fill: currentColor
                   font-size: 8
                   font-weight: normal
@@ -2764,20 +2759,9 @@ slots:
                 config:
                   x: 30
                   y: 74.0
-                  content: '=((2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) ||
-                    0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 0.5).toFixed(0)'
+                  content: '=((2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                    || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                    || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 0.5).toFixed(0)'
                   fill: currentColor
                   font-size: 8
                   font-weight: normal
@@ -2881,512 +2865,117 @@ slots:
                   font-weight: normal
                   text-anchor: end
                   opacity: '0.6'
-              - component: rect
+              - component: oh-repeater
                 config:
-                  x: =((34 + (Math.max(0, 0) / 24 * 278))).toFixed(1)
-                  y: '=((126 - (Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d))) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState)
-                    || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  width: '=((Math.max(0, Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHours] || {}).d))) / 24 * 278)).toFixed(1)'
-                  height: '=(((Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d))) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState)
-                    || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  fill: none
-                  stroke: currentColor
-                  stroke-width: 0.8
-                  stroke-dasharray: 3 2
-                  stroke-opacity: '0.55'
-                  visible: '=((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHours] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHours]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHours] || {}).d)) > 0) && ((((((((items[props.tileHistory].state) || '''').charAt(0)
-                    === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)
-                    !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0)'
-              - component: rect
+                  for: past
+                  sourceType: array
+                  in: '=(((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').y
+                    || [])'
+                  fragment: true
+                slots:
+                  default:
+                  - component: rect
+                    config:
+                      x: =((34 + Math.min(1440, Math.max(0, loop.past[1])) / 1440 * 278)).toFixed(1)
+                      y: '=((126 - (loop.past[4]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110)).toFixed(1)'
+                      width: =((34 + Math.min(1440, Math.max(0, loop.past[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0,
+                        loop.past[1])) / 1440 * 278)).toFixed(1)
+                      height: '=(((loop.past[4]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110)).toFixed(1)'
+                      fill: none
+                      stroke: currentColor
+                      stroke-width: 0.8
+                      stroke-dasharray: 3 2
+                      stroke-opacity: '0.55'
+              - component: oh-repeater
                 config:
-                  x: =((34 + (Math.max(0, 0) / 24 * 278))).toFixed(1)
-                  y: '=((126 - ((Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  width: =((Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0)) / 24 * 278)).toFixed(1)
-                  height: '=((((Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  fill: '#ffb74d'
-                  rx: 1.5
-                  fill-opacity: '0.35'
-                  visible: =(Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0) >= 0.1
-              - component: rect
-                config:
-                  x: =((34 + (Math.max(0, 0) / 24 * 278))).toFixed(1)
-                  y: '=((126 - ((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  width: =((Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0)) / 24 * 278)).toFixed(1)
-                  height: '=((((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  fill: '#ffb74d'
-                  rx: 1.5
-                  visible: =(Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0) >= 0.1
-              - component: text
-                config:
-                  x: =(Math.max(44, Math.min(300, (34 + (Math.max(0, 0) / 24 * 278)) + (Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState)
-                    || 0)) / 24 * 278) / 2))).toFixed(1)
-                  y: '=((126 - ((Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) - 4).toFixed(1)'
-                  fill: currentColor
-                  content: =((Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0)).toFixed(2)
-                  font-size: 9
-                  font-weight: '700'
-                  text-anchor: middle
-                  visible: =(Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0) >= 0.1
-              - component: text
-                config:
-                  x: =(Math.max(44, Math.min(300, (34 + (Math.max(0, 0) / 24 * 278)) + (Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState)
-                    || 0)) / 24 * 278) / 2))).toFixed(1)
-                  y: '=((126 - ((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) + (((((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState)
-                    || 0)) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0),
-                    (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110) >= 12 && (Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState)
-                    || 0)) / 24 * 278) >= 22) ? 10 : -3)).toFixed(1)'
-                  content: =((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState) || 0)).toFixed(2)
-                  fill: '=((((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) >= 12 && (Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState)
-                    || 0)) / 24 * 278) >= 22) ? ''rgba(0, 0, 0, 0.78)'' : ''currentColor'''
-                  font-size: 8.5
-                  font-weight: '600'
-                  text-anchor: middle
-                  visible: '=(Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0) >= 0.1 && (((((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState)
-                    || 0)) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0),
-                    (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110) >= 12 && (Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState)
-                    || 0)) / 24 * 278) >= 22) || (((Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0)) /
-                    (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) - (((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState) ||
-                    0)) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0),
-                    (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110) >= 11)'
-              - component: rect
-                config:
-                  x: '=((34 + (Math.max(0, (0 + (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHours] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHours]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHours] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHours]
-                    || {}).d)) : 0))) / 24 * 278))).toFixed(1)'
-                  y: '=((126 - (Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d))) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState)
-                    || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  width: '=((Math.max(0, Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHours] || {}).d))) / 24 * 278)).toFixed(1)'
-                  height: '=(((Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d))) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState)
-                    || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  fill: none
-                  stroke: currentColor
-                  stroke-width: 0.8
-                  stroke-dasharray: 3 2
-                  stroke-opacity: '0.55'
-                  visible: '=((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHours] || {}).d) !== undefined && ((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHours]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHours] || {}).d)) > 0) && ((((((((items[props.tileHistory].state) || '''').charAt(0)
-                    === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)
-                    !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0)'
-              - component: rect
-                config:
-                  x: =((34 + (Math.max(0, (0 + Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0))))
-                    / 24 * 278))).toFixed(1)
-                  y: '=((126 - ((Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  width: =((Math.max(0, (Number(items[props.dailyHeatpumpDhwHours].numericState) || 0)) / 24 * 278)).toFixed(1)
-                  height: '=((((Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  fill: '#e57373'
-                  rx: 1.5
-                  fill-opacity: '0.35'
-                  visible: =(Number(items[props.dailyHeatpumpDhwHours].numericState) || 0) >= 0.1
-              - component: rect
-                config:
-                  x: =((34 + (Math.max(0, (0 + Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0))))
-                    / 24 * 278))).toFixed(1)
-                  y: '=((126 - ((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  width: =((Math.max(0, (Number(items[props.dailyHeatpumpDhwHours].numericState) || 0)) / 24 * 278)).toFixed(1)
-                  height: '=((((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110)).toFixed(1)'
-                  fill: '#e57373'
-                  rx: 1.5
-                  visible: =(Number(items[props.dailyHeatpumpDhwHours].numericState) || 0) >= 0.1
-              - component: text
-                config:
-                  x: =(Math.max(44, Math.min(300, (34 + (Math.max(0, (0 + Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState)
-                    || 0)))) / 24 * 278)) + (Math.max(0, (Number(items[props.dailyHeatpumpDhwHours].numericState) || 0)) /
-                    24 * 278) / 2))).toFixed(1)
-                  y: '=((126 - ((Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) - 4).toFixed(1)'
-                  fill: currentColor
-                  content: =((Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0)).toFixed(2)
-                  font-size: 9
-                  font-weight: '700'
-                  text-anchor: middle
-                  visible: =(Number(items[props.dailyHeatpumpDhwHours].numericState) || 0) >= 0.1
-              - component: text
-                config:
-                  x: =(Math.max(44, Math.min(300, (34 + (Math.max(0, (0 + Math.max(0, (Number(items[props.dailyHeatpumpSpaceHours].numericState)
-                    || 0)))) / 24 * 278)) + (Math.max(0, (Number(items[props.dailyHeatpumpDhwHours].numericState) || 0)) /
-                    24 * 278) / 2))).toFixed(1)
-                  y: '=((126 - ((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) + (((((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) ||
-                    0)) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0),
-                    (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110) >= 12 && (Math.max(0, (Number(items[props.dailyHeatpumpDhwHours].numericState)
-                    || 0)) / 24 * 278) >= 22) ? 10 : -3)).toFixed(1)'
-                  content: =((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) || 0)).toFixed(2)
-                  fill: '=((((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) || 0)) / (2 * Math.ceil(Math.max(1,
-                    (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) >= 12 && (Math.max(0, (Number(items[props.dailyHeatpumpDhwHours].numericState)
-                    || 0)) / 24 * 278) >= 22) ? ''rgba(0, 0, 0, 0.78)'' : ''currentColor'''
-                  font-size: 8.5
-                  font-weight: '600'
-                  text-anchor: middle
-                  visible: '=(Number(items[props.dailyHeatpumpDhwHours].numericState) || 0) >= 0.1 && (((((Number(items[props.dailyHeatpumpDhwElectricMean].numericState)
-                    || 0)) / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0),
-                    (Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0), (((((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) : 0), (((((((((items[props.tileHistory].state) ||
-                    '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== undefined && ((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== null) && Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) : 0)) / 2)) * 110) >= 12 && (Math.max(0, (Number(items[props.dailyHeatpumpDhwHours].numericState)
-                    || 0)) / 24 * 278) >= 22) || (((Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0)) / (2
-                    * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) - (((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) || 0))
-                    / (2 * Math.ceil(Math.max(1, (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0), (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpSpaceHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpSpaceHeatMean]
-                    || {}).d)) : 0), (((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d) !== undefined && ((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d) !== null) && Number(((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
-                    : {}))[props.dailyHeatpumpDhwHeatMean] || {}).d)) > 0) ? Number(((((((items[props.tileHistory].state)
-                    || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state) : {}))[props.dailyHeatpumpDhwHeatMean]
-                    || {}).d)) : 0)) / 2)) * 110) >= 11)'
+                  for: phase
+                  sourceType: array
+                  in: '=(((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').t
+                    || [])'
+                  fragment: true
+                slots:
+                  default:
+                  - component: rect
+                    config:
+                      x: =((34 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 278)).toFixed(1)
+                      y: '=((126 - (loop.phase[4]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110)).toFixed(1)'
+                      width: =(((34 + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0,
+                        loop.phase[1])) / 1440 * 278))).toFixed(1)
+                      height: '=(((loop.phase[4]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110)).toFixed(1)'
+                      fill: '=loop.phase[0] === ''d'' ? ''#e57373'' : ''#ffb74d'''
+                      rx: 1.5
+                      fill-opacity: '0.35'
+                  - component: rect
+                    config:
+                      x: =((34 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 278)).toFixed(1)
+                      y: '=((126 - (loop.phase[3]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110)).toFixed(1)'
+                      width: =(((34 + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0,
+                        loop.phase[1])) / 1440 * 278))).toFixed(1)
+                      height: '=(((loop.phase[3]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110)).toFixed(1)'
+                      fill: '=loop.phase[0] === ''d'' ? ''#e57373'' : ''#ffb74d'''
+                      rx: 1.5
+                  - component: text
+                    config:
+                      x: =(Math.max(44, Math.min(300, (34 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 278) + ((34
+                        + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0, loop.phase[1]))
+                        / 1440 * 278)) / 2))).toFixed(1)
+                      y: '=((126 - (loop.phase[4]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) - 4).toFixed(1)'
+                      fill: currentColor
+                      content: =(loop.phase[4]).toFixed(2)
+                      font-size: 9
+                      font-weight: '700'
+                      text-anchor: middle
+                      visible: =(((34 + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0,
+                        loop.phase[1])) / 1440 * 278)) >= 10 || loop.phase[0] === 'd')
+                  - component: text
+                    config:
+                      x: =(Math.max(44, Math.min(300, (34 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 278) + ((34
+                        + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0, loop.phase[1]))
+                        / 1440 * 278)) / 2))).toFixed(1)
+                      y: '=((126 - (loop.phase[3]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) + ((((loop.phase[3]) / (2 *
+                        Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) >= 12 && ((34 + Math.min(1440,
+                        Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440
+                        * 278)) >= 22) ? 10 : -3)).toFixed(1)'
+                      content: =(loop.phase[3]).toFixed(2)
+                      fill: '=(((loop.phase[3]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) >= 12 && ((34 + Math.min(1440,
+                        Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440
+                        * 278)) >= 22) ? ''rgba(0, 0, 0, 0.78)'' : ''currentColor'''
+                      font-size: 8.5
+                      font-weight: '600'
+                      text-anchor: middle
+                      visible: '=(((34 + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0,
+                        loop.phase[1])) / 1440 * 278)) >= 10 || loop.phase[0] === ''d'') && ((((loop.phase[3]) / (2 * Math.ceil((((s)
+                        => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').t ||
+                        []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) >= 12 && ((34 + Math.min(1440,
+                        Math.max(0, loop.phase[2])) / 1440 * 278) - (34 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440
+                        * 278)) >= 22) || ((loop.phase[4]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s)
+                        : {})(items[props.heatpumpRunPhases].state || '''').t || []).concat((((s) => s.charAt(0) === ''{''
+                        ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').y || [])).reduce((m, p) => Math.max(m,
+                        p[4]), 1) / 2)) * 110) - ((loop.phase[3]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s)
+                        : {})(items[props.heatpumpRunPhases].state || '''').t || []).concat((((s) => s.charAt(0) === ''{''
+                        ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').y || [])).reduce((m, p) => Math.max(m,
+                        p[4]), 1) / 2)) * 110) >= 11)'
           - component: div
             config:
               style:

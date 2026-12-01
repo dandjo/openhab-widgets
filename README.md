@@ -328,18 +328,19 @@ part lifts it everywhere) and today against yesterday at this time in a pill (th
 of space heating, DHW and in total in one row as rings like the energy flow's self-consumption, each with yesterday's
 whole day's COP in a pill under its title, green or orange once today has a base; a tap on one opens the item popup with
 that COP large inside its ring, beside it today's heat and electricity it is the ratio of and yesterday's whole day, and
-its course over the day. Under them a tile for space heating and one for DHW with the day's mean heat and electric
-power, each over the hours of its purpose (the hot water's while the heat pump made hot water, the space heating's over
-the rest of the hours with the heating switched on): two rings one inside the other, heat outside, electricity inside,
-each filled by its mean on a fixed scale, the hours inside, the values beside them and yesterday's whole day in a
-neutral pill; a tap opens a popup with today's means and hours over the means and the hours per day of the month. While
-the tank charges or the heating runs, a line under its tile says since when. A round badge right of each tile's pills
-counts today's compressor runs in the tile's mode: every stretch of 2 minutes or more in which the compressor runs with
-the three-way valve on that side, so a charge that takes over a running heating run counts for hot water (the restarts
-of a defrost do not count), outlined in the tile's colour, grey at none; while the cycle guard of my installation holds
-back the next start after a stop (it lowers the leaving water setpoint until the return water has cooled well below the
-heating curve, so that the run after it lasts), a line under the heating tile says so. The screenshots show it with the
-heat pump card's demo values.
+its course over the day. Under them the day's run phases on a clock axis (hot water while the heat pump makes hot water,
+space heating while the heating is switched on otherwise): each a rectangle from its start to its end, as high as its
+mean heat, its mean electricity a solid band at its foot and the heat from the air a light shade above it, so each area
+is the phase's energy; yesterday's phases as dashed outlines behind them. The phases come as JSON from the rule in
+[`scripts/openhab-ui/applied/hp_run_phases.py`](scripts/openhab-ui/applied/hp_run_phases.py), which works them out every
+five minutes from the day counters. A tap opens a popup with today's means and hours over the means and the hours per
+day of the month. While the tank charges or the heating runs, a line under its tile says since when. A round badge right
+of each tile's pills counts today's compressor runs in the tile's mode: every stretch of 2 minutes or more in which the
+compressor runs with the three-way valve on that side, so a charge that takes over a running heating run counts for hot
+water (the restarts of a defrost do not count), outlined in the tile's colour, grey at none; while the cycle guard of my
+installation holds back the next start after a stop (it lowers the leaving water setpoint until the return water has
+cooled well below the heating curve, so that the run after it lasts), a line under the heating tile says so. The
+screenshots show it with the heat pump card's demo values.
 
 Needs `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup`.
 
@@ -348,7 +349,7 @@ Needs `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup`.
 ![Heating and hot water in dark mode](screenshots/heating-card-dark.png)
 
 <details>
-<summary>39 props</summary>
+<summary>40 props</summary>
 
 | Prop | Item | Item type |
 |---|---|---|
@@ -385,11 +386,12 @@ Needs `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup`.
 | `heatpumpDcopSpace` | ESPAltherma DCOP Space | Number |
 | `heatpumpDcopDhw` | ESPAltherma DCOP DHW | Number |
 | `heatpumpDcop` | ESPAltherma DCOP | Number |
-| `dailyHeatpumpSpaceHeatMean` | Heat Pump Heating Mean Heat Power Daily | Number:Power |
-| `dailyHeatpumpDhwHeatMean` | Heat Pump Hot Water Mean Heat Power Daily | Number:Power |
+| `heatpumpRunPhases` | Heat Pump Run Phases Today and Yesterday | String |
 | `dailyHeatpumpSpaceHours` | Heat Pump Heating Hours Daily | Number:Time |
-| `dailyHeatpumpSpaceElectricMean` | Heat Pump Heating Mean Electrical Power Daily | Number:Power |
 | `dailyHeatpumpDhwHours` | Heat Pump Hot Water Hours Daily | Number:Time |
+| `dailyHeatpumpSpaceHeatMean` | Heat Pump Heating Mean Heat Power Daily | Number:Power |
+| `dailyHeatpumpSpaceElectricMean` | Heat Pump Heating Mean Electrical Power Daily | Number:Power |
+| `dailyHeatpumpDhwHeatMean` | Heat Pump Hot Water Mean Heat Power Daily | Number:Power |
 | `dailyHeatpumpDhwElectricMean` | Heat Pump Hot Water Mean Electrical Power Daily | Number:Power |
 
 </details>

@@ -3304,42 +3304,40 @@ def cop_tile(title, item, color, width="100%", name=None):
                   "background": TILE_BG, "min-width": "0", "display": "flex", "align-items": "center"})
 
 
-MEAN_MIN_HOURS = 0.1  # below, a day's mean says nothing (applied/hp_day_means.py writes 0)
 MEAN_AIR = 0.35  # the heat from the air: its purpose's colour at this opacity (the card's chart, the bars per day)
 
 
 MEAN_PLOT = (34, 312, 126, 16)  # the area chart's plot in its drawing: left, right, the axis, the scale's top
+RUN_PHASES = "heatpump_run_phases"  # today's and yesterday's run phases (rule hp_run_phases)
+
+
+def run_phases(day):
+    """A day's run phases from RUN_PHASES, 't' today's or 'y' yesterday's, [] while it holds none: each [purpose 's'
+    or 'd', start and end in minutes since midnight, kW electricity, kW heat] (applied/hp_run_phases.py)."""
+    return f"(((s) => s.charAt(0) === '{{' ? JSON.parse(s) : {{}})(items.{RUN_PHASES}.state || '').{day} || [])"
 
 
 def mean_area():
-    """The day's mean powers of space heating and hot water under the heating card's COPs as an area chart (user,
-    2026-12-01: the fifth of five proposals, "Fläche = Energie"; the rings of 2026-11-28 had a scale of their own each,
-    hours inside rings of kW and colours against the legend above): a 24-hour axis with a rectangle for each purpose,
-    as wide as its hours and as high as its mean heat, the hot water's beside the space heating's, as the two exclude
-    each other; at its foot the mean electricity as a solid band, above it the heat from the air in a light shade, so
-    each area is the day's energy. Yesterday's rectangles as dashed outlines behind them; the kW scale even, up to the
-    highest of the four heats, with a line at its half. The heat's mean above each rectangle, the electricity's inside
-    its band where it fits, else just above it while the heat from the air leaves room there. Below, a legend with each
-    purpose's hours. Nothing of a purpose below 6 minutes of it. A tap opens the quick popup with the means and hours
-    per day of the month."""
-    (_, s_el, _), (_, s_heat, _), (_, d_el, _), (_, d_heat, _) = HP_DAY_MEANS
-    purposes = [("Heizung", SPACE_HOURS, s_el, s_heat, SPACE_C), ("Warmwasser", DHW_HOURS, d_el, d_heat, DHW_C)]
+    """The day's run phases under the heating card's COPs, each at its time of day with its mean powers (user,
+    2026-12-01: the x axis the real time of the modes, "Ø je Laufphase"; the fifth of five proposals, "Fläche =
+    Energie", chosen earlier that day, had put a rectangle per purpose, as wide as its hours, side by side from
+    midnight): a 24-hour axis with a rectangle for each phase of RUN_PHASES (applied/hp_run_phases.py) from its start
+    to its end, as high as its mean heat; at its foot its mean electricity as a solid band, above it the heat from the
+    air in a light shade of its purpose's colour (MEAN_AIR), so each area is the phase's energy. Yesterday's phases
+    stand behind as dashed outlines at their times; the kW scale is even, up to the highest heat of today's and
+    yesterday's phases, with a line at its half. A phase's heat stands above it where it is 10 wide or hot water (a
+    narrow run, but above its neighbours), its electricity inside its band where it fits, else just above it while the
+    heat from the air leaves room there. Two oh-repeaters draw the phases: a fragment adds no element, so their rects
+    stand right in the svg, the card stays small and takes any number of phases. Below, a legend with each purpose's
+    hours of the day. A tap opens the quick popup with the means and hours per day of the month."""
     x0, x1, base, top = MEAN_PLOT
     pw, ph = x1 - x0, base - top
     grey = "rgba(127, 127, 127, {})".format
-
-    def yday(item):
-        """Yesterday's whole day's value of a day's item (its last point), from the tiles' history."""
-        track_history(item, c=True)
-        return f"Number({vt_hv(item, 'd')})"
-
-    had = lambda item: f"({vt_has(vt_hv(item, 'd'))} && {yday(item)} > 0)"  # noqa: E731
-    heats = [num(heat) for *_, heat, _ in purposes] + [f"({had(heat)} ? {yday(heat)} : 0)" for *_, heat, _ in purposes]
     # an even number of kW, so the half line's label is whole too
-    full_kw = f"(2 * Math.ceil(Math.max(1, {', '.join(heats)}) / 2))"
+    full_kw = f"(2 * Math.ceil({run_phases('t')}.concat({run_phases('y')}).reduce((m, p) => Math.max(m, p[4]), 1) / 2))"
     y = lambda kw_: f"({base} - ({kw_}) / {full_kw} * {ph})"  # noqa: E731
     high = lambda kw_: f"(({kw_}) / {full_kw} * {ph})"  # noqa: E731
-    wide = lambda hours: f"(Math.max(0, {hours}) / 24 * {pw})"  # noqa: E731
+    at_min = lambda minutes: f"({x0} + Math.min(1440, Math.max(0, {minutes})) / 1440 * {pw})"  # noqa: E731
     at = lambda expr: f"=({expr}).toFixed(1)"  # noqa: E731
     kids = []
     for frac in (1, 0.5):  # the scale: dotted lines at its full and half height, labelled on the left
@@ -3354,30 +3352,30 @@ def mean_area():
         kids += [svg("line", x1=xx, x2=xx, y1=base, y2=base + 3, stroke=grey(0.6), **{"stroke-width": 0.8}),
                  svg_text(xx, base + 12, f"{hour} h" if hour == 24 else str(hour), 8,
                           anchor="end" if hour == 24 else "middle", opacity="0.6")]
-    start, start_d = "0", "0"  # the hours the rectangles before take, today's and yesterday's
-    for name, hours, el, heat, color in purposes:
-        known = f"{num(hours)} >= {MEAN_MIN_HOURS}"
-        x, x_d = f"({x0} + {wide(start)})", f"({x0} + {wide(start_d)})"
-        w, w_d = wide(num(hours)), wide(yday(hours))
-        mid = f"Math.max({x0 + 10}, Math.min({x1 - 12}, {x} + {w} / 2))"
-        band = high(num(el))
-        inside = f"({band} >= 12 && {w} >= 22)"
-        kids += [
-            svg("rect", visible=f"={had(hours)} && {had(heat)}", x=at(x_d), y=at(y(yday(heat))), width=at(w_d),
-                height=at(high(yday(heat))), fill="none", stroke="currentColor",
-                **{"stroke-width": 0.8, "stroke-dasharray": "3 2", "stroke-opacity": "0.55"}),
-            svg("rect", visible=f"={known}", x=at(x), y=at(y(num(heat))), width=at(w), height=at(high(num(heat))),
-                fill=color, rx=1.5, **{"fill-opacity": str(MEAN_AIR)}),
-            svg("rect", visible=f"={known}", x=at(x), y=at(y(num(el))), width=at(w), height=at(band), fill=color,
-                rx=1.5),
-            svg("text", visible=f"={known}", x=at(mid), y=at(f"{y(num(heat))} - 4"), fill="currentColor",
-                content=f"={fixed(num(heat), 2)}", **{"font-size": 9, "font-weight": "700", "text-anchor": "middle"}),
-            svg("text", visible=f"={known} && ({inside} || {high(num(heat))} - {band} >= 11)", x=at(mid),
-                y=at(f"{y(num(el))} + ({inside} ? 10 : -3)"), content=f"={fixed(num(el), 2)}",
-                fill=f"={inside} ? 'rgba(0, 0, 0, 0.78)' : 'currentColor'",
-                **{"font-size": 8.5, "font-weight": "600", "text-anchor": "middle"})]
-        start = f"({start} + Math.max(0, {num(hours)}))"
-        start_d = f"({start_d} + ({had(hours)} ? {yday(hours)} : 0))"
+    repeat = lambda name, day, parts: comp("oh-repeater", {  # noqa: E731
+        "for": name, "sourceType": "array", "in": f"={run_phases(day)}", "fragment": True}, default=parts)
+    p = "loop.past"  # yesterday's phases, behind today's
+    kids.append(repeat("past", "y", [svg(
+        "rect", x=at(at_min(f"{p}[1]")), y=at(y(f"{p}[4]")), width=at(f"{at_min(f'{p}[2]')} - {at_min(f'{p}[1]')}"),
+        height=at(high(f"{p}[4]")), fill="none", stroke="currentColor",
+        **{"stroke-width": 0.8, "stroke-dasharray": "3 2", "stroke-opacity": "0.55"})]))
+    p = "loop.phase"
+    x, w = at_min(f"{p}[1]"), f"({at_min(f'{p}[2]')} - {at_min(f'{p}[1]')})"
+    color = f"={p}[0] === 'd' ? '{DHW_C}' : '{SPACE_C}'"
+    mid = f"Math.max({x0 + 10}, Math.min({x1 - 12}, {x} + {w} / 2))"
+    band = high(f"{p}[3]")
+    inside = f"({band} >= 12 && {w} >= 22)"
+    labelled = f"({w} >= 10 || {p}[0] === 'd')"
+    kids.append(repeat("phase", "t", [
+        svg("rect", x=at(x), y=at(y(f"{p}[4]")), width=at(w), height=at(high(f"{p}[4]")), fill=color, rx=1.5,
+            **{"fill-opacity": str(MEAN_AIR)}),
+        svg("rect", x=at(x), y=at(y(f"{p}[3]")), width=at(w), height=at(band), fill=color, rx=1.5),
+        svg("text", visible=f"={labelled}", x=at(mid), y=at(f"{y(f'{p}[4]')} - 4"), fill="currentColor",
+            content=f"={fixed(f'{p}[4]', 2)}", **{"font-size": 9, "font-weight": "700", "text-anchor": "middle"}),
+        svg("text", visible=f"={labelled} && ({inside} || {high(f'{p}[4]')} - {band} >= 11)", x=at(mid),
+            y=at(f"{y(f'{p}[3]')} + ({inside} ? 10 : -3)"), content=f"={fixed(f'{p}[3]', 2)}",
+            fill=f"={inside} ? 'rgba(0, 0, 0, 0.78)' : 'currentColor'",
+            **{"font-size": 8.5, "font-weight": "600", "text-anchor": "middle"})]))
     drawing = svg("svg", kids, viewBox="0 0 320 142", width="100%",
                   style={"display": "block", "overflow": "visible", "max-width": "460px", "margin": "0 auto"})
     entry = lambda swatch, text: div(  # noqa: E731
@@ -3385,7 +3383,7 @@ def mean_area():
         **{"display": "flex", "align-items": "center", "gap": "4px"})
     square = lambda **style: div([], **{"width": "8px", "height": "8px", "flex": "0 0 auto", **style})  # noqa: E731
     legend = div([entry(square(**{"border-radius": "50%", "background": color}),
-                        f"='{name} · ' + {fixed(num(hours), 1)} + ' h'") for name, hours, _, _, color in purposes]
+                        f"='{name} · ' + {fixed(num(hours), 1)} + ' h'") for name, hours, color in HP_DAY_HOURS]
                  + [entry(square(**{"border-radius": "2px", "background": grey(0.6)}),
                           "kräftig Strom, hell aus der Luft"),
                     entry(square(**{"width": "10px", "border": "1px dashed currentColor", "opacity": "0.6",
@@ -3393,7 +3391,7 @@ def mean_area():
                  **{"display": "flex", "flex-wrap": "wrap", "gap": "4px 14px", "margin-top": "6px"})
     link = hp_popup_link({"position": "absolute", "inset": "0", "display": "block", "border-radius": "12px"},
                          "heatpump-means-quick")
-    return div([label("Ø Leistung im Betrieb · heute", **{**VT_TITLE, "display": "block", "margin-bottom": "4px"}),
+    return div([label("Ø Leistung je Laufphase · heute", **{**VT_TITLE, "display": "block", "margin-bottom": "4px"}),
                 drawing, legend, link],
                **{"position": "relative", "overflow": "hidden", "padding": "10px 12px", "border-radius": "12px",
                   "background": TILE_BG, "min-width": "0", "margin-top": "8px"})
