@@ -3307,52 +3307,95 @@ def cop_tile(title, item, color, width="100%", name=None):
 MEAN_MIN_HOURS = 0.1  # below, a day's mean says nothing (applied/hp_day_means.py writes 0)
 
 
-def mean_tile(title, hours, parts):
-    """The day's mean powers of a purpose under the heating card's COPs (user, 2026-11-28: "auf der Übersicht in der
-    Karte", one tile for each purpose, the rings by the values on a fixed scale), as the rings of today's electricity
-    and heat stand above them (split_ring()): the means over the hours of the purpose as rings one inside the other,
-    the first part's outside, each filled up to its value / full (parts: (name, item, colour, full kW)), the hours
-    inside; beside them the title, each value behind a dot in its ring's colour, and yesterday's whole day's values in a
-    neutral pill, as a higher mean is neither better nor worse; dashes below 6 minutes of the purpose. A tap opens the
-    quick popup with the means and hours per day of the month."""
-    h = num(hours)
-    known = f"{h} >= {MEAN_MIN_HOURS}"
-    rings, shares, before = [], [], []
-    for i, (name, item, color, full) in enumerate(parts):
-        # the inner ring thin enough that 12,5 h stands clear of it inside (user's phone, 2026-11-28)
-        r, width = (21, 4.5) if i == 0 else (15, 3.5)
-        length = round(2 * math.pi * r, 2)
-        value = num(item)
-        share = f"(Math.min(1, Math.max(0, {value} / {full})) || 0)"
-        tip = f"='{name}' + ' · ' + {fixed(value, 2)} + ' kW · ' + 'Ring voll bei' + ' {full} kW'"
-        rings += [svg("circle", cx=25, cy=25, r=r, fill="none", stroke="rgba(127, 127, 127, 0.25)",
-                      **{"stroke-width": width}),
-                  # without a value no arc: a round cap would draw a dot at the top
-                  svg("circle", [svg("title", content=tip)], visible=f"={known} && {share} > 0", cx=25, cy=25, r=r,
-                      transform="rotate(-90 25 25)",
-                      **stroke(width, color,
-                               **{"stroke-dasharray": f"=({length} * {share}).toFixed(1) + ' {length}'"}))]
-        shares.append(div([div([], **{"width": "8px", "height": "8px", "border-radius": "50%", "background": color}),
-                           label(f"='{name}' + ' ' + ({known} ? {fixed(value, 2)} + ' kW' : '–')",
-                                 **{"font-size": "12px", "opacity": "0.85", "white-space": "nowrap"})],
-                          **{"display": "flex", "align-items": "center", "gap": "4px"}))
+MEAN_PLOT = (34, 312, 126, 16)  # the area chart's plot in its drawing: left, right, the axis, the scale's top
+
+
+def mean_area():
+    """The day's mean powers of space heating and hot water under the heating card's COPs as an area chart (user,
+    2026-12-01: the fifth of five proposals, "Fläche = Energie"; the rings of 2026-11-28 had a scale of their own each,
+    hours inside rings of kW and colours against the legend above): a 24-hour axis with a rectangle for each purpose,
+    as wide as its hours and as high as its mean heat, the hot water's beside the space heating's, as the two exclude
+    each other; at its foot the mean electricity as a solid band, above it the heat from the air in a light shade, so
+    each area is the day's energy. Yesterday's rectangles as dashed outlines behind them; the kW scale even, up to the
+    highest of the four heats, with a line at its half. The heat's mean above each rectangle, the electricity's inside
+    its band where it fits, else just above it while the heat from the air leaves room there. Below, a legend with each
+    purpose's hours. Nothing of a purpose below 6 minutes of it. A tap opens the quick popup with the means and hours
+    per day of the month."""
+    (_, s_el, _), (_, s_heat, _), (_, d_el, _), (_, d_heat, _) = HP_DAY_MEANS
+    purposes = [("Heizung", SPACE_HOURS, s_el, s_heat, SPACE_C), ("Warmwasser", DHW_HOURS, d_el, d_heat, DHW_C)]
+    x0, x1, base, top = MEAN_PLOT
+    pw, ph = x1 - x0, base - top
+    grey = "rgba(127, 127, 127, {})".format
+
+    def yday(item):
+        """Yesterday's whole day's value of a day's item (its last point), from the tiles' history."""
         track_history(item, c=True)
-        d = f"Number({vt_hv(item, 'd')})"
-        before.append((f"({d} > 0 ? {fixed(d, 2)} : '–')", vt_has(vt_hv(item, "d"))))
-    ring_ = svg("svg", rings + [svg_text(25, 26.8, f"={h} >= 0 ? {fixed(h, 1)} : '–'", 9.5, "700"),
-                                svg_text(25, 33, "h", 5.5, opacity="0.6")],
-                viewBox="0 0 50 50", width=66, height=66,
-                style={"display": "block", "flex": "0 0 auto", "overflow": "visible"})
-    chip = vt_chip("='gestern ' + " + " + ' · ' + ".join(t for t, _ in before), "'neutral'",
-                   "=" + " && ".join(k for _, k in before))
-    chip["config"]["style"].update({"max-width": "100%", "overflow": "hidden", "text-overflow": "ellipsis"})
-    texts = div([label(title, **VT_TITLE), div(shares, **{"display": "flex", "flex-wrap": "wrap", "gap": "2px 10px"}),
-                 chip], **{"display": "flex", "flex-direction": "column", "gap": "4px", "min-width": "0"})
+        return f"Number({vt_hv(item, 'd')})"
+
+    had = lambda item: f"({vt_has(vt_hv(item, 'd'))} && {yday(item)} > 0)"  # noqa: E731
+    heats = [num(heat) for *_, heat, _ in purposes] + [f"({had(heat)} ? {yday(heat)} : 0)" for *_, heat, _ in purposes]
+    # an even number of kW, so the half line's label is whole too
+    full_kw = f"(2 * Math.ceil(Math.max(1, {', '.join(heats)}) / 2))"
+    y = lambda kw_: f"({base} - ({kw_}) / {full_kw} * {ph})"  # noqa: E731
+    high = lambda kw_: f"(({kw_}) / {full_kw} * {ph})"  # noqa: E731
+    wide = lambda hours: f"(Math.max(0, {hours}) / 24 * {pw})"  # noqa: E731
+    at = lambda expr: f"=({expr}).toFixed(1)"  # noqa: E731
+    kids = []
+    for frac in (1, 0.5):  # the scale: dotted lines at its full and half height, labelled on the left
+        yy = round(base - frac * ph, 1)
+        kids += [svg("line", x1=x0, x2=x1, y1=yy, y2=yy, stroke=grey(0.3),
+                     **{"stroke-width": 0.6, "stroke-dasharray": "2 3"}),
+                 svg_text(x0 - 4, yy + 3, f"={fixed(f'{full_kw} * {frac}', 0)}" + (" + ' kW'" if frac == 1 else ""),
+                          8, anchor="end", opacity="0.6")]
+    kids.append(svg("line", x1=x0, x2=x1, y1=base, y2=base, stroke=grey(0.6), **{"stroke-width": 0.8}))
+    for hour in (0, 6, 12, 18, 24):
+        xx = round(x0 + hour / 24 * pw, 1)
+        kids += [svg("line", x1=xx, x2=xx, y1=base, y2=base + 3, stroke=grey(0.6), **{"stroke-width": 0.8}),
+                 svg_text(xx, base + 12, f"{hour} h" if hour == 24 else str(hour), 8,
+                          anchor="end" if hour == 24 else "middle", opacity="0.6")]
+    start, start_d = "0", "0"  # the hours the rectangles before take, today's and yesterday's
+    for name, hours, el, heat, color in purposes:
+        known = f"{num(hours)} >= {MEAN_MIN_HOURS}"
+        x, x_d = f"({x0} + {wide(start)})", f"({x0} + {wide(start_d)})"
+        w, w_d = wide(num(hours)), wide(yday(hours))
+        mid = f"Math.max({x0 + 10}, Math.min({x1 - 12}, {x} + {w} / 2))"
+        band = high(num(el))
+        inside = f"({band} >= 12 && {w} >= 22)"
+        kids += [
+            svg("rect", visible=f"={had(hours)} && {had(heat)}", x=at(x_d), y=at(y(yday(heat))), width=at(w_d),
+                height=at(high(yday(heat))), fill="none", stroke="currentColor",
+                **{"stroke-width": 0.8, "stroke-dasharray": "3 2", "stroke-opacity": "0.55"}),
+            svg("rect", visible=f"={known}", x=at(x), y=at(y(num(heat))), width=at(w), height=at(high(num(heat))),
+                fill=color, rx=1.5, **{"fill-opacity": "0.35"}),
+            svg("rect", visible=f"={known}", x=at(x), y=at(y(num(el))), width=at(w), height=at(band), fill=color,
+                rx=1.5),
+            svg("text", visible=f"={known}", x=at(mid), y=at(f"{y(num(heat))} - 4"), fill="currentColor",
+                content=f"={fixed(num(heat), 2)}", **{"font-size": 9, "font-weight": "700", "text-anchor": "middle"}),
+            svg("text", visible=f"={known} && ({inside} || {high(num(heat))} - {band} >= 11)", x=at(mid),
+                y=at(f"{y(num(el))} + ({inside} ? 10 : -3)"), content=f"={fixed(num(el), 2)}",
+                fill=f"={inside} ? 'rgba(0, 0, 0, 0.78)' : 'currentColor'",
+                **{"font-size": 8.5, "font-weight": "600", "text-anchor": "middle"})]
+        start = f"({start} + Math.max(0, {num(hours)}))"
+        start_d = f"({start_d} + ({had(hours)} ? {yday(hours)} : 0))"
+    drawing = svg("svg", kids, viewBox="0 0 320 142", width="100%",
+                  style={"display": "block", "overflow": "visible", "max-width": "460px", "margin": "0 auto"})
+    entry = lambda swatch, text: div(  # noqa: E731
+        [swatch, label(text, **{"font-size": "11px", "opacity": "0.75", "white-space": "nowrap"})],
+        **{"display": "flex", "align-items": "center", "gap": "4px"})
+    square = lambda **style: div([], **{"width": "8px", "height": "8px", "flex": "0 0 auto", **style})  # noqa: E731
+    legend = div([entry(square(**{"border-radius": "50%", "background": color}),
+                        f"='{name} · ' + {fixed(num(hours), 1)} + ' h'") for name, hours, _, _, color in purposes]
+                 + [entry(square(**{"border-radius": "2px", "background": grey(0.6)}),
+                          "kräftig Strom, hell aus der Luft"),
+                    entry(square(**{"width": "10px", "border": "1px dashed currentColor", "opacity": "0.6",
+                                    "box-sizing": "border-box"}), "gestern")],
+                 **{"display": "flex", "flex-wrap": "wrap", "gap": "4px 14px", "margin-top": "6px"})
     link = hp_popup_link({"position": "absolute", "inset": "0", "display": "block", "border-radius": "12px"},
                          "heatpump-means-quick")
-    return div([ring_, texts, link], **{"position": "relative", "overflow": "hidden", "display": "flex",
-                                         "align-items": "center", "gap": "14px", "padding": "10px 12px",
-                                         "border-radius": "12px", "background": TILE_BG, "min-width": "0"})
+    return div([label("Ø Leistung im Betrieb · heute", **{**VT_TITLE, "display": "block", "margin-bottom": "4px"}),
+                drawing, legend, link],
+               **{"position": "relative", "overflow": "hidden", "padding": "10px 12px", "border-radius": "12px",
+                  "background": TILE_BG, "min-width": "0", "margin-top": "8px"})
 
 
 legend_dot = lambda name, c: keyed(f"item k k-{name.lower()}", [
@@ -4315,9 +4358,6 @@ HP_DAY_MEANS = [("Strom Heizung", "energy_daily_heatpump_space_electric_mean", E
                 ("Wärme Heizung", "energy_daily_heatpump_space_heat_mean", "#e53935"),
                 ("Strom Warmwasser", "energy_daily_heatpump_dhw_electric_mean", "#ffcc80"),
                 ("Wärme Warmwasser", "energy_daily_heatpump_dhw_heat_mean", DHW_C)]
-# the rings of the heating card's tiles are full at these (kW), each above nearly all days since October 2024
-MEAN_FULL = {"energy_daily_heatpump_space_electric_mean": 1, "energy_daily_heatpump_space_heat_mean": 3,
-             "energy_daily_heatpump_dhw_electric_mean": 4, "energy_daily_heatpump_dhw_heat_mean": 8}
 # the hours the means divide by, the day's or today's so far
 SPACE_HOURS, DHW_HOURS = "energy_daily_heatpump_space_hours", "energy_daily_heatpump_dhw_hours"
 HP_DAY_HOURS = [("Heizung", SPACE_HOURS, SPACE_C), ("Warmwasser", DHW_HOURS, DHW_C)]
@@ -5496,7 +5536,7 @@ def heat_specs():
 def heating(tile=heat_tile):
     """The heating card's content: the tank and the heat pump as tiles (built by tile), today's split of electricity
     and heat, the day's three COPs in one row (on a phone two abreast over the total) and under them the day's mean
-    powers of space heating and hot water (mean_tile())."""
+    powers of space heating and hot water (mean_area())."""
     tiles = div([tile(**spec) for spec in heat_specs()],
                 **{"display": "grid", "grid-template-columns": "1fr 1fr", "gap": "10px", "margin-bottom": "16px"})
     # one row of three (user, 2026-10-04: back to one row, "COP WW" so the title fits), every ring as large as
@@ -5510,17 +5550,9 @@ def heating(tile=heat_tile):
                 cop_tile("COP WW", "espaltherma_dcop_dhw", DHW_C, "100%", "Tages-COP Warmwasser"), total],
                **{"display": "grid", "gap": "8px",
                   "grid-template-columns": f"={NARROW} ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))'"})
-    # the day's mean powers, each over the hours of its purpose, under the COPs (user, 2026-11-28: "auf der Übersicht
-    # in der Karte"), a tile for each purpose with its heat and electricity, two abreast as the rings of today's
-    # electricity and heat, one over the other on a phone
-    part = lambda name, item, color: (name, item, color, MEAN_FULL[item])
-    (_, s_el, c_s_el), (_, s_heat, c_s_heat), (_, d_el, c_d_el), (_, d_heat, c_d_heat) = HP_DAY_MEANS
-    means = div([mean_tile("Ø Heizung heute", SPACE_HOURS,
-                           [part("Wärme", s_heat, c_s_heat), part("Strom", s_el, c_s_el)]),
-                 mean_tile("Ø Warmwasser heute", DHW_HOURS,
-                           [part("Wärme", d_heat, c_d_heat), part("Strom", d_el, c_d_el)])],
-                **{"display": "grid", "gap": "8px", "margin-top": "8px",
-                   "grid-template-columns": "repeat(auto-fit, minmax(225px, 1fr))"})
+    # the day's mean powers under the COPs (user, 2026-11-28: "auf der Übersicht in der Karte"), since
+    # 2026-12-01 as an area chart
+    means = mean_area()
     content = div([tiles, *hp_day_split(), cops, means], **{"padding": "12px 16px 16px", "font-size": "14px"})
     return [content]
 

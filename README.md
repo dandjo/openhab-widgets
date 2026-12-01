@@ -386,10 +386,10 @@ Needs `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup`.
 | `heatpumpDcopDhw` | ESPAltherma DCOP DHW | Number |
 | `heatpumpDcop` | ESPAltherma DCOP | Number |
 | `dailyHeatpumpSpaceHeatMean` | Heat Pump Heating Mean Heat Power Daily | Number:Power |
+| `dailyHeatpumpDhwHeatMean` | Heat Pump Hot Water Mean Heat Power Daily | Number:Power |
 | `dailyHeatpumpSpaceHours` | Heat Pump Heating Hours Daily | Number:Time |
 | `dailyHeatpumpSpaceElectricMean` | Heat Pump Heating Mean Electrical Power Daily | Number:Power |
 | `dailyHeatpumpDhwHours` | Heat Pump Hot Water Hours Daily | Number:Time |
-| `dailyHeatpumpDhwHeatMean` | Heat Pump Hot Water Mean Heat Power Daily | Number:Power |
 | `dailyHeatpumpDhwElectricMean` | Heat Pump Hot Water Mean Electrical Power Daily | Number:Power |
 
 </details>
