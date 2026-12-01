@@ -24,7 +24,7 @@ OVERVIEW = [
      "power and today's energy, then the consumers outside the star that no switch tile shows "
      "(network, media, refrigerator) as tiles like the house's, each with its device drawn as a node of the star that "
      "pulses while it draws more than its standby, its power, name and today's energy, opening its device's page with "
-     "a tap, and what no meter counts; all tiles as wide as their content and wrapping, sorted by power. Every node "
+     "a tap, and what no meter counts; all tiles equally wide in columns, sorted by power. Every node "
      "is one grey ring around its drawing, the ring carrying what the node shows beyond it; a working ring and its "
      "arc swell inwards and outwards at their brightest, about half again as wide as at rest. Dots run "
      "along the lines in the direction of the flow at four speeds and slide under the node rims; while power flows "

@@ -1872,10 +1872,11 @@ def energy_flow():
 
 # the consumers outside the star that no card under it shows (user, 2026-11-08, proposal C; the switches' devices stand
 # in the switches card below it): a strip under the star with what the house's ring leaves grey, these consumers as
-# tiles like the house's sorted by their power (user, 2026-11-09: circles as large as the house's, the tiles as wide
-# as their content, flowing), lit in the consumption card's colour while they draw more than their standby, and what
-# no meter counts last; a tap on a tile opens its device's page as a popup, as a node's does (user, 2026-11-08); its
-# circle the device's node as the star draws its nodes (user, 2026-11-09);
+# tiles like the house's sorted by their power (user, 2026-11-09: circles as large as the house's; 2026-12-01: all tiles
+# equally wide, in columns that fill the row, as wide as their content before), lit in the consumption card's colour
+# while they draw more than their standby, and what no meter counts last; a tap on a tile opens its device's page as a
+# popup, as a node's does (user, 2026-11-08); its circle the device's node as the star draws its nodes (user,
+# 2026-11-09);
 # consumption card group, the tile's name, its node's kind (flow_node()), the standby in W, the device's page
 STRIP_CONSUMERS = [("Netzwerk", "Netzwerk", "network-rack", 5, "network"),
                    ("Kühlschrank", "Kühlschrank", "refrigerator", 20, "refrigerator"),
@@ -1892,6 +1893,9 @@ def power_text(expr):
 
 
 TILE_NODE = 54  # px, a node of the star in a tile under it (the star draws one about 68 px wide)
+# px, the narrowest column of the strip's tiles: two fit a 412-px phone (352 px), the widest content (the house's,
+# about 171 px) overflows at most into the tile's padding
+STRIP_TILE_MIN = 168
 
 
 def tile_node(parts):
@@ -1903,12 +1907,13 @@ def tile_node(parts):
 
 def strip_tile(node, lines, link=None, order=None):
     """A small card of the house or another consumer under the star: its node, beside it its lines of text; as wide
-    as its content, so the tiles flow and wrap (user, 2026-11-09). link: an oh-link over the whole card."""
+    as a column of others_strip()'s grid, so all tiles are equally wide (user, 2026-12-01; as wide as their content
+    before). link: an oh-link over the whole card."""
     texts = div(lines, **{"display": "flex", "flex-direction": "column", "gap": "1px", "min-width": "0"})
     return div([node, texts, *([link] if link else [])],
                **{"position": "relative", "display": "flex", "align-items": "center", "gap": "10px",
-                  "padding": "8px 14px 8px 10px", "border-radius": "12px", "background": TILE_BG,
-                  "flex": "0 1 auto", "min-width": "0", **({"order": order} if order else {})})
+                  "padding": "8px 10px", "border-radius": "12px", "background": TILE_BG, "min-width": "0",
+                  **({"order": order} if order else {})})
 
 
 def strip_lines(power, name, energy):
@@ -1934,9 +1939,9 @@ def others_tile(name, kind, power, energy, color, standby, page=None):
 
 def others_strip():
     """The strip under the star: the house's power less the star's consumers (the air conditioner by its node's value,
-    its standby too, which the star's pie counts only while it is on) over one flowing row of tiles (user,
-    2026-11-10): the house first, then STRIP_CONSUMERS and what no meter counts (the house less the star and every
-    metered group outside it)."""
+    its standby too, which the star's pie counts only while it is on) over tiles in equal columns (user, 2026-11-10;
+    equally wide since 2026-12-01): the house first, then STRIP_CONSUMERS and what no meter counts (the house less
+    the star and every metered group outside it)."""
     groups = {name: (items_, color) for name, items_, color in PEAK_GROUPS}
     star = " + ".join(f"Math.max(0, {AC_NET if xy == AC_XY else power})" for xy, power, _, _ in consumers())
     metered = " + ".join(f"Math.max(0, {num(i)})" for name, (items_, _) in groups.items() if name not in STAR_GROUPS
@@ -1951,8 +1956,10 @@ def others_strip():
     tiles += [others_tile(name, kind, "(" + " + ".join(num(i) for i in groups[group][0]) + ")", energy[group],
                           groups[group][1], standby, page) for group, name, kind, standby, page in STRIP_CONSUMERS]
     tiles.append(others_tile("Nicht gemessen", None, rest, energy["Nicht gemessen"], OTHERS_REST_C, None))
-    return div([head, div(tiles, **{"display": "flex", "flex-wrap": "wrap", "gap": "8px"})],
-               **{"padding": "12px 16px 14px"})
+    # as many equal columns as fit, filling the row (user, 2026-12-01: all tiles equally wide; CSS order sorts them)
+    grid = {"display": "grid", "grid-template-columns": f"repeat(auto-fill, minmax({STRIP_TILE_MIN}px, 1fr))",
+            "gap": "8px"}
+    return div([head, div(tiles, **grid)], **{"padding": "12px 16px 14px"})
 
 
 
@@ -1974,7 +1981,7 @@ def tile_ring_svg(parts):
 
 def house_tiles():
     """The house's power and energy today as a small card under the star, the first of the strip's tiles and as wide
-    as its content as theirs are (user, 2026-11-09), opening its popup with a tap anywhere on it; today's
+    as theirs (user, 2026-12-01; as its content before), opening its popup with a tap anywhere on it; today's
     self-consumption and self-sufficiency stand on top of the consumption card (self_share_tiles(); user,
     2026-11-08)."""
     # the house's node as the star draws it (user, 2026-11-09): its ring the pie of what the consumers draw; beside it

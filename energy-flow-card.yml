@@ -376,7 +376,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Nov 10, 2026, 1:39:03 AM
+timestamp: Dec 1, 2026, 5:08:40 PM
 component: oh-card
 config:
   title: Energy Flow
@@ -3270,8 +3270,8 @@ slots:
       - component: div
         config:
           style:
-            display: flex
-            flex-wrap: wrap
+            display: grid
+            grid-template-columns: repeat(auto-fill, minmax(168px, 1fr))
             gap: 8px
         slots:
           default:
@@ -3282,10 +3282,9 @@ slots:
                 display: flex
                 align-items: center
                 gap: 10px
-                padding: 8px 14px 8px 10px
+                padding: 8px 10px
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
-                flex: 0 1 auto
                 min-width: '0'
                 order: '-1000000'
             slots:
@@ -4445,10 +4444,9 @@ slots:
                 display: flex
                 align-items: center
                 gap: 10px
-                padding: 8px 14px 8px 10px
+                padding: 8px 10px
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
-                flex: 0 1 auto
                 min-width: '0'
                 order: =-Math.round(Math.max(0, ((Number(items[props.networkPower].numericState) || 0))))
             slots:
@@ -4570,10 +4568,9 @@ slots:
                 display: flex
                 align-items: center
                 gap: 10px
-                padding: 8px 14px 8px 10px
+                padding: 8px 10px
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
-                flex: 0 1 auto
                 min-width: '0'
                 order: =-Math.round(Math.max(0, ((Number(items[props.refrigeratorPower].numericState) || 0))))
             slots:
@@ -4696,10 +4693,9 @@ slots:
                 display: flex
                 align-items: center
                 gap: 10px
-                padding: 8px 14px 8px 10px
+                padding: 8px 10px
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
-                flex: 0 1 auto
                 min-width: '0'
                 order: =-Math.round(Math.max(0, ((Number(items[props.livingRoomEntertainmentPower].numericState) || 0))))
             slots:
@@ -4825,10 +4821,9 @@ slots:
                 display: flex
                 align-items: center
                 gap: 10px
-                padding: 8px 14px 8px 10px
+                padding: 8px 10px
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
-                flex: 0 1 auto
                 min-width: '0'
                 order: '1'
             slots:
