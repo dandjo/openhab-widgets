@@ -30,8 +30,9 @@ cp $(shot ovcons consumption-today*) $R/consumption-card.png
 # every animated GIF also in dark mode, animated as well (user, 2026-10-04)
 step flow; PRE_JS=demo_flow.js FPS=20 python3 cdp_gif.py $B/overview 1 1400 $R/energy-flow-card.gif 6 light 1.5
 PRE_JS=demo_flow.js FPS=20 python3 cdp_gif.py $B/overview 1 1400 $R/energy-flow-card-dark.gif 6 dark 1.5
-step heatpump; PRE_JS=demo_heatpump.js FPS=20 python3 cdp_gif.py $B/overview 5 1400 $R/heatpump-card.gif 4 light 1
-PRE_JS=demo_heatpump.js FPS=20 python3 cdp_gif.py $B/overview 5 1400 $R/heatpump-card-dark.gif 4 dark 1
+# the heat pump is the overview's card 4 (weather, flow, switches, appliances before it; 5 until 2026-12-02)
+step heatpump; PRE_JS=demo_heatpump.js FPS=20 python3 cdp_gif.py $B/overview 4 1400 $R/heatpump-card.gif 4 light 1
+PRE_JS=demo_heatpump.js FPS=20 python3 cdp_gif.py $B/overview 4 1400 $R/heatpump-card-dark.gif 4 dark 1
 # the heating card on the heat pump card's demo values: a space heating run, the tank not charging; at 1600 px, where
 # its two rings stand side by side with room for the English pill (vs. yesterday is longer than zu gestern)
 python3 cdp_cards_js.py $B/overview $O/ovhp-dark 1600 dark "$(cat demo_heatpump.js)" >/dev/null
