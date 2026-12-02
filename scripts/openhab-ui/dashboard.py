@@ -1882,7 +1882,7 @@ def energy_flow():
 # equally wide, in columns that fill the row, as wide as their content before), lit in the consumption card's colour
 # while they draw more than their standby, and what no meter counts last; a tap on a tile opens its device's page as a
 # popup, as a node's does (user, 2026-11-08); its circle the device's node as the star draws its nodes (user,
-# 2026-11-09); beside each power its share of the house's power now in brackets, the head's too (user, 2026-12-02);
+# 2026-11-09); beside each power its share of the house's power now in a pill, the head's too (user, 2026-12-02);
 # consumption card group, the tile's name, its node's kind (flow_node()), the standby in W, the device's page
 STRIP_CONSUMERS = [("Netzwerk", "Netzwerk", "network-rack", 5, "network"),
                    ("Kühlschrank", "Kühlschrank", "refrigerator", 20, "refrigerator"),
@@ -1924,19 +1924,28 @@ def strip_tile(node, lines, link=None, order=None):
                   **({"order": order} if order else {})})
 
 
-def with_share(value, power, size):
-    """A power's label and beside it, lighter and in size, the consumer's share of the house's power now in brackets
-    (user, 2026-12-02), on one baseline."""
-    share = label(f"='(' + {share_text(power)} + ')'",
-                  **{"font-size": size, "font-weight": "400", "opacity": "0.7", "white-space": "nowrap"})
-    return div([value, share], **{"display": "flex", "align-items": "baseline", "gap": "3px", "white-space": "nowrap"})
+SHARE_INK = "#212121"  # a filled share pill's text: white would not read on the strip's pastel colours
 
 
-def strip_lines(power, name, energy, share=True):
-    """A tile's lines: its power with its share of the house's power (not for the house itself, share False), its
-    name and today's energy."""
+def with_share(value, power, color=None, threshold=None, gap="4px"):
+    """A power's label and beside it the consumer's share of the house's power now in a pill as on the star's lines
+    (share_pill(); user, 2026-12-02, in brackets before the same day): filled in color with dark text while it draws
+    more than threshold, grey tinted at rest; always at rest without color."""
+    on = flowing(power, threshold) if color else None
+    pick = (lambda lit, rest: f"={on} ? '{lit}' : '{rest}'") if on else (lambda lit, rest: rest)
+    share = label(f"={share_text(power)}",
+                  **{"font-size": "10px", "font-weight": "700", "line-height": "14px", "padding": "0 4px",
+                     "border-radius": PILL_R, "white-space": "nowrap",
+                     "border": pick(f"1px solid {color}", f"1px solid {BADGE_OFF}"),
+                     "background": pick(color, "rgba(158, 158, 158, 0.18)"), "color": pick(SHARE_INK, BADGE_OFF)})
+    return div([value, share], **{"display": "flex", "align-items": "center", "gap": gap, "white-space": "nowrap"})
+
+
+def strip_lines(power, name, energy, share=True, color=None, threshold=None):
+    """A tile's lines: its power with its share of the house's power in a pill (with_share(); not for the house
+    itself, share False), its name and today's energy."""
     value = label(f"={power_text(power)}", **{"font-size": "13px", "font-weight": "700", "white-space": "nowrap"})
-    return [with_share(value, power, "11px") if share else value,
+    return [with_share(value, power, color, threshold) if share else value,
             label(name, **{"font-size": "11px", "opacity": "0.7", "white-space": "nowrap"}),
             label(kwh(energy), **{"font-size": "11px", "opacity": "0.5", "white-space": "nowrap"})]
 
@@ -1953,8 +1962,8 @@ def others_tile(name, kind, power, energy, color, standby, page=None):
         node = [track(0, 0), *glyph_parts("help_outline", BADGE_OFF)]
     link = page_link({"position": "absolute", "inset": "0", "display": "block", "border-radius": "12px"}, page) \
         if page else None
-    return strip_tile(tile_node(node), strip_lines(power, name, energy), link,
-                      f"=-Math.round(Math.max(0, {power}))" if kind else "1")
+    lines = strip_lines(power, name, energy, color=color if kind else None, threshold=standby)
+    return strip_tile(tile_node(node), lines, link, f"=-Math.round(Math.max(0, {power}))" if kind else "1")
 
 
 def others_strip():
@@ -1969,7 +1978,7 @@ def others_strip():
     beyond = f"Math.max(0, {num(HOME)} - ({star}))"
     rest = f"Math.max(0, {num(HOME)} - ({star}) - ({metered}))"
     head = div([label("Weitere Verbraucher", **{"opacity": "0.7"}),
-                with_share(label(f"={power_text(beyond)}", **{"font-weight": "700"}), beyond, "12px")],
+                with_share(label(f"={power_text(beyond)}", **{"font-weight": "700"}), beyond, gap="6px")],
                **{"display": "flex", "gap": "6px", "font-size": "12px", "margin-bottom": "6px"})
     energy = {name: value for name, value, _ in values}  # today's energy of the consumption card's groups
     tiles = [house_tiles()]
