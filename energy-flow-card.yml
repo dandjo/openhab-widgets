@@ -376,7 +376,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 2, 2026, 4:26:42 PM
+timestamp: Dec 2, 2026, 4:34:16 PM
 component: oh-card
 config:
   title: Energy Flow
@@ -3263,7 +3263,7 @@ slots:
               style:
                 display: flex
                 align-items: center
-                gap: 8px
+                gap: 10px
                 white-space: nowrap
             slots:
               default:
@@ -3301,7 +3301,7 @@ slots:
         config:
           style:
             display: grid
-            grid-template-columns: repeat(auto-fill, minmax(168px, 1fr))
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr))
             gap: 8px
         slots:
           default:
@@ -4565,7 +4565,7 @@ slots:
                       style:
                         display: flex
                         align-items: center
-                        gap: 6px
+                        gap: 8px
                         white-space: nowrap
                     slots:
                       default:
@@ -4717,7 +4717,7 @@ slots:
                       style:
                         display: flex
                         align-items: center
-                        gap: 6px
+                        gap: 8px
                         white-space: nowrap
                     slots:
                       default:
@@ -4873,7 +4873,7 @@ slots:
                       style:
                         display: flex
                         align-items: center
-                        gap: 6px
+                        gap: 8px
                         white-space: nowrap
                     slots:
                       default:
@@ -5016,7 +5016,7 @@ slots:
                       style:
                         display: flex
                         align-items: center
-                        gap: 6px
+                        gap: 8px
                         white-space: nowrap
                     slots:
                       default:

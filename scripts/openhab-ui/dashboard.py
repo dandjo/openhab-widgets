@@ -1899,9 +1899,9 @@ def power_text(expr):
 
 
 TILE_NODE = 54  # px, a node of the star in a tile under it (the star draws one about 68 px wide)
-# px, the narrowest column of the strip's tiles: two fit a 412-px phone (352 px), the widest content (the house's,
-# about 171 px) overflows at most into the tile's padding
-STRIP_TILE_MIN = 168
+# px, the narrowest column of the strip's tiles: two fit a 412-px phone (352 px), the widest content (a power with
+# its share's pill, about 99 px beside the node, user 2026-12-02; 168 before) overflows at most into the tile's padding
+STRIP_TILE_MIN = 170
 
 
 def tile_node(parts):
@@ -1927,11 +1927,11 @@ def strip_tile(node, lines, link=None, order=None):
 SHARE_INK = "#212121"  # a filled share pill's text: white would not read on the strip's pastel colours
 
 
-def with_share(value, power, color=None, threshold=None, gap="6px"):
+def with_share(value, power, color=None, threshold=None, gap="8px"):
     """A power's label and beside it the consumer's share of the house's power now in a pill as on the star's lines
     (share_pill(); user, 2026-12-02, in brackets before the same day): filled in color with dark text while it draws
-    more than threshold, grey tinted at rest; always at rest without color. gap apart (user, 2026-12-02: a little
-    more than the 4 px before) and raised 1 px: centred on its box, it stood about 0.7 px below the middle of the
+    more than threshold, grey tinted at rest; always at rest without color. gap apart (user, 2026-12-02: 4 px, then
+    6 px, then a touch more) and raised 1 px: centred on its box, it stood about 0.7 px below the middle of the
     power's digits, which the space a line keeps for descenders pushes up (user: "vertikal mittig zum Text")."""
     on = flowing(power, threshold) if color else None
     pick = (lambda lit, rest: f"={on} ? '{lit}' : '{rest}'") if on else (lambda lit, rest: rest)
@@ -1980,7 +1980,7 @@ def others_strip():
     beyond = f"Math.max(0, {num(HOME)} - ({star}))"
     rest = f"Math.max(0, {num(HOME)} - ({star}) - ({metered}))"
     head = div([label("Weitere Verbraucher", **{"opacity": "0.7"}),
-                with_share(label(f"={power_text(beyond)}", **{"font-weight": "700"}), beyond, gap="8px")],
+                with_share(label(f"={power_text(beyond)}", **{"font-weight": "700"}), beyond, gap="10px")],
                **{"display": "flex", "gap": "6px", "font-size": "12px", "margin-bottom": "6px"})
     energy = {name: value for name, value, _ in values}  # today's energy of the consumption card's groups
     tiles = [house_tiles()]
