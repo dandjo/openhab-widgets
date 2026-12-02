@@ -1927,15 +1927,17 @@ def strip_tile(node, lines, link=None, order=None):
 SHARE_INK = "#212121"  # a filled share pill's text: white would not read on the strip's pastel colours
 
 
-def with_share(value, power, color=None, threshold=None, gap="4px"):
+def with_share(value, power, color=None, threshold=None, gap="6px"):
     """A power's label and beside it the consumer's share of the house's power now in a pill as on the star's lines
     (share_pill(); user, 2026-12-02, in brackets before the same day): filled in color with dark text while it draws
-    more than threshold, grey tinted at rest; always at rest without color."""
+    more than threshold, grey tinted at rest; always at rest without color. gap apart (user, 2026-12-02: a little
+    more than the 4 px before) and raised 1 px: centred on its box, it stood about 0.7 px below the middle of the
+    power's digits, which the space a line keeps for descenders pushes up (user: "vertikal mittig zum Text")."""
     on = flowing(power, threshold) if color else None
     pick = (lambda lit, rest: f"={on} ? '{lit}' : '{rest}'") if on else (lambda lit, rest: rest)
     share = label(f"={share_text(power)}",
                   **{"font-size": "10px", "font-weight": "700", "line-height": "14px", "padding": "0 4px",
-                     "border-radius": PILL_R, "white-space": "nowrap",
+                     "border-radius": PILL_R, "white-space": "nowrap", "position": "relative", "top": "-1px",
                      "border": pick(f"1px solid {color}", f"1px solid {BADGE_OFF}"),
                      "background": pick(color, "rgba(158, 158, 158, 0.18)"), "color": pick(SHARE_INK, BADGE_OFF)})
     return div([value, share], **{"display": "flex", "align-items": "center", "gap": gap, "white-space": "nowrap"})
@@ -1978,7 +1980,7 @@ def others_strip():
     beyond = f"Math.max(0, {num(HOME)} - ({star}))"
     rest = f"Math.max(0, {num(HOME)} - ({star}) - ({metered}))"
     head = div([label("Weitere Verbraucher", **{"opacity": "0.7"}),
-                with_share(label(f"={power_text(beyond)}", **{"font-weight": "700"}), beyond, gap="6px")],
+                with_share(label(f"={power_text(beyond)}", **{"font-weight": "700"}), beyond, gap="8px")],
                **{"display": "flex", "gap": "6px", "font-size": "12px", "margin-bottom": "6px"})
     energy = {name: value for name, value, _ in values}  # today's energy of the consumption card's groups
     tiles = [house_tiles()]

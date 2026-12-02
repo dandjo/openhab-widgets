@@ -376,7 +376,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 2, 2026, 4:17:46 PM
+timestamp: Dec 2, 2026, 4:26:42 PM
 component: oh-card
 config:
   title: Energy Flow
@@ -3263,7 +3263,7 @@ slots:
               style:
                 display: flex
                 align-items: center
-                gap: 6px
+                gap: 8px
                 white-space: nowrap
             slots:
               default:
@@ -3292,6 +3292,8 @@ slots:
                     padding: 0 4px
                     border-radius: 6px
                     white-space: nowrap
+                    position: relative
+                    top: -1px
                     border: '1px solid #9e9e9e'
                     background: rgba(158, 158, 158, 0.18)
                     color: '#9e9e9e'
@@ -4563,7 +4565,7 @@ slots:
                       style:
                         display: flex
                         align-items: center
-                        gap: 4px
+                        gap: 6px
                         white-space: nowrap
                     slots:
                       default:
@@ -4586,6 +4588,8 @@ slots:
                             padding: 0 4px
                             border-radius: 6px
                             white-space: nowrap
+                            position: relative
+                            top: -1px
                             border: '=Math.abs(((Number(items[props.networkPower].numericState) || 0))) > 5 ? ''1px solid
                               #9fa8da'' : ''1px solid #9e9e9e'''
                             background: '=Math.abs(((Number(items[props.networkPower].numericState) || 0))) > 5 ? ''#9fa8da''
@@ -4713,7 +4717,7 @@ slots:
                       style:
                         display: flex
                         align-items: center
-                        gap: 4px
+                        gap: 6px
                         white-space: nowrap
                     slots:
                       default:
@@ -4736,6 +4740,8 @@ slots:
                             padding: 0 4px
                             border-radius: 6px
                             white-space: nowrap
+                            position: relative
+                            top: -1px
                             border: '=Math.abs(((Number(items[props.refrigeratorPower].numericState) || 0))) > 20 ? ''1px
                               solid #b0bec5'' : ''1px solid #9e9e9e'''
                             background: '=Math.abs(((Number(items[props.refrigeratorPower].numericState) || 0))) > 20 ? ''#b0bec5''
@@ -4867,7 +4873,7 @@ slots:
                       style:
                         display: flex
                         align-items: center
-                        gap: 4px
+                        gap: 6px
                         white-space: nowrap
                     slots:
                       default:
@@ -4890,6 +4896,8 @@ slots:
                             padding: 0 4px
                             border-radius: 6px
                             white-space: nowrap
+                            position: relative
+                            top: -1px
                             border: '=Math.abs(((Number(items[props.livingRoomEntertainmentPower].numericState) || 0))) >
                               25 ? ''1px solid #f48fb1'' : ''1px solid #9e9e9e'''
                             background: '=Math.abs(((Number(items[props.livingRoomEntertainmentPower].numericState) || 0)))
@@ -5008,7 +5016,7 @@ slots:
                       style:
                         display: flex
                         align-items: center
-                        gap: 4px
+                        gap: 6px
                         white-space: nowrap
                     slots:
                       default:
@@ -5050,6 +5058,8 @@ slots:
                             padding: 0 4px
                             border-radius: 6px
                             white-space: nowrap
+                            position: relative
+                            top: -1px
                             border: '1px solid #9e9e9e'
                             background: rgba(158, 158, 158, 0.18)
                             color: '#9e9e9e'
