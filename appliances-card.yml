@@ -136,7 +136,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 2, 2026, 9:43:34 PM
+timestamp: Dec 2, 2026, 10:49:13 PM
 component: oh-card
 config:
   title: Appliances
@@ -424,7 +424,7 @@ slots:
                         white-space: nowrap
                   - component: Label
                     config:
-                      text: '=(Number(items[props.washingMachine2Power].numericState) || 0) > 10 ? ''running'' : items[props.washingMachine2Finished].state
+                      text: '=(Number(items[props.washingMachine2Power].numericState) || 0) > 10 ? ''on'' : items[props.washingMachine2Finished].state
                         === ''ON'' ? ''done'' : (Number(items[props.washingMachine2Power].numericState) || 0) >= 1 ? ''On''
                         : ''Off'''
                       style:
