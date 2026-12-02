@@ -39,7 +39,7 @@ number formats come from the items.
 |---|---|
 | `appliance-icon` | – |
 | `appliance-tile` | `appliance-icon` |
-| `appliances-card` | `appliance-icon`, `appliance-tile` |
+| `appliances-card` | `appliance-icon` |
 | `boost-pill` | – |
 | `consumption-card` | – |
 | `electricity-price-card` | – |
@@ -272,41 +272,43 @@ Needs `switch-tile`.
 
 ### Appliances: `appliances-card`
 
-Washing machines, dryer and dishwasher as `appliance-tile`s, each drawn inside a ring filled with the program progress,
-the rest of it pulsing and the arc in step with it; drums and paddles turn and the spray arm sprays while they run, with
-a pill for the remaining time; a machine without progress pulses its whole ring and shows its power in a dimmed pill
-beside its state.
+Washing machines, dryer and dishwasher as small tiles like the energy flow's other consumers: each drawn inside a ring
+filled with the program progress, the rest of it pulsing and the arc in step with it, drums and paddles turning and the
+spray arm spraying while they run; beside it its power with its state in a pill (blue while it runs, green when it has
+finished, grey otherwise), its name, and when it will be done or today's energy. A machine without progress pulses its
+whole ring. The appliances' popup keeps them as `appliance-tile`s.
 
-Needs `appliance-icon`, `appliance-tile`.
+Needs `appliance-icon`.
 
 ![Appliances](screenshots/appliances-card.png)
 
 <details>
-<summary>21 props</summary>
+<summary>22 props</summary>
 
 | Prop | Item | Item type |
 |---|---|---|
 | `washer1ProgramProgress` | Miele Washing Machine WWG360 Program Progress | Number:Dimensionless |
+| `washingMachine1Power` | Washing Machine 1 Power | Number:Power |
 | `washer1OperationState` | Miele Washing Machine WWG360 Operation State | String |
-| `washer1ActiveProgram` | Miele Washing Machine WWG360 Active Program | String |
-| `washer1ProgramPhase` | Miele Washing Machine WWG360 Program Phase | String |
 | `washer1ProgramFinishedTime` | Miele Washing Machine WWG360 Program Finished Time | DateTime |
 | `washer1ProgramRemainingTime` | Miele Washing Machine WWG360 Program Remaining Time | Number |
+| `washingMachine1EnergyToday` | Washing Machine 1 Energy Today | Number:Energy |
 | `washingMachine2Power` | Washing Machine 2 Power | Number:Power |
 | `washingMachine2Finished` | Washing Machine 2 Finished | Switch |
 | `washingMachine2Since` | Washing Machine 2 Running Since | DateTime |
+| `washingMachine2EnergyToday` | Washing Machine 2 Energy Today | Number:Energy |
 | `dryerProgramProgress` | Miele Tumble Dryer TWC560WP Program Progress | Number:Dimensionless |
+| `tumbleDryerPower` | Tumble Dryer Power | Number:Power |
 | `dryerOperationState` | Miele Tumble Dryer TWC560WP Operation State | String |
-| `dryerActiveProgram` | Miele Tumble Dryer TWC560WP Active Program | String |
-| `dryerProgramPhase` | Miele Tumble Dryer TWC560WP Program Phase | String |
 | `dryerProgramFinishedTime` | Miele Tumble Dryer TWC560WP Program Finished Time | DateTime |
 | `dryerProgramRemainingTime` | Miele Tumble Dryer TWC560WP Program Remaining Time | Number |
+| `tumbleDryerEnergyToday` | Tumble Dryer Energy Today | Number:Energy |
 | `dishwasherProgramProgress` | Miele Dishwasher G7465 Program Progress | Number:Dimensionless |
+| `dishwasherPower` | Dishwasher Power | Number:Power |
 | `dishwasherOperationState` | Miele Dishwasher G7465 Operation State | String |
-| `dishwasherActiveProgram` | Miele Dishwasher G7465 Active Program | String |
-| `dishwasherProgramPhase` | Miele Dishwasher G7465 Program Phase | String |
 | `dishwasherProgramFinishedTime` | Miele Dishwasher G7465 Program Finished Time | DateTime |
 | `dishwasherProgramRemainingTime` | Miele Dishwasher G7465 Program Remaining Time | Number |
+| `dishwasherEnergyToday` | Dishwasher Energy Today | Number:Energy |
 
 </details>
 
@@ -1242,12 +1244,13 @@ config:
 
 ### Appliance tile: `appliance-tile`
 
-An appliance as a tile of the appliances card: its icon, name and state; a tap opens the page `popup` as a popup. A
+An appliance as a tile of the appliances' popup: its icon, name and state; a tap opens the page `popup` as a popup. A
 Miele machine comes with the items of its program (`progress`, `state`, `program`, `phase`, `finished`, `remaining`, as
 the Miele binding provides them): the ring shows the progress, the state chip is blue while it runs, green when it is
 finished and grey otherwise, beside it the remaining time, and program, phase and end time below. A machine behind a
 metered plug comes with its `power` and an optional `done` switch: it runs above 10 W, is finished while `done` is on,
-and its ring pulses. Put the tiles in a grid, e.g. two columns.
+and its ring pulses. Put the tiles in a grid, e.g. two columns. The overview's appliances card had these tiles until 2
+December 2026.
 
 ![Appliance tiles](screenshots/appliances-card.png)
 

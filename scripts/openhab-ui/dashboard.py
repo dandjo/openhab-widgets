@@ -1912,7 +1912,8 @@ def tile_node(parts):
 
 
 def strip_tile(node, lines, link=None, order=None):
-    """A small card of the house or another consumer under the star: its node, beside it its lines of text; as wide
+    """A small card of the house or another consumer under the star (and of an appliance in the overview's appliances
+    card, appliance_small_tile()): its node, beside it its lines of text; as wide
     as a column of others_strip()'s grid, so all tiles are equally wide (user, 2026-12-01; as wide as their content
     before). link: an oh-link over the whole card."""
     texts = div(lines, **{"display": "flex", "flex-direction": "column", "gap": "1px", "min-width": "0"})
@@ -5365,12 +5366,17 @@ APPLIANCES = [
 ]
 
 
+def miele_finished(p):
+    """Whether a Miele machine's operation state says its program has finished."""
+    state = f"items.{p}_operation_state.state"
+    return f"(['beendet', 'finish', 'end'].some((w) => ('' + {state}).toLowerCase().indexOf(w) >= 0))"
+
+
 def miele_state(p):
     """Running flag, chip colour, chip text and the program · phase line of a Miele machine (its ready time stands
     large under it, user 2026-11-20: not twice)."""
     running = ok(f"{p}_program_progress")
-    state = f"items.{p}_operation_state.state"
-    finished = f"(['beendet', 'finish', 'end'].some((w) => ('' + {state}).toLowerCase().indexOf(w) >= 0))"
+    finished = miele_finished(p)
     color = f"={running} ? '#1e88e5' : {finished} ? '#43a047' : '#9e9e9e'"
     status = f"={running} ? {disp(p + '_program_progress')} : {disp(p + '_operation_state')}"
     prog, phase = f"items.{p}_active_program.state", f"items.{p}_program_phase.state"
@@ -5454,9 +5460,61 @@ def machine_icon(front, p, size=72):
     return appliance_icon(front_kind(front), WM2_RUNNING, size=size)
 
 
+# the large tiles of the appliances' popup (the overview's too until 2026-12-02)
 appliances = [div([appliance_tile(*a) for a in APPLIANCES],
                   **{"display": "grid", "grid-template-columns": "1fr 1fr", "grid-auto-rows": "1fr", "gap": "10px",
                      "padding": "12px 16px 16px", "flex": "1 1 auto"})]
+
+# px, a state pill's widest: fertig, 100 % and Pause fit, beside a power of two decimals in a phone's tile; a longer
+# Miele state ends in an ellipsis
+STATE_PILL_W = "40px"
+
+
+def appliance_small_tile(uid, title, front, p, plug):
+    """An appliance as a small tile of the overview's appliances card, built like the strip's under the star
+    (strip_tile(); user, 2026-12-02: "zu kleinen Kacheln ähnlich wie Weitere Verbraucher", the variant with power and
+    state): its icon with the program's progress in the ring; beside it its power in kW to two decimals (the strip's
+    three would leave no room for fertig on a phone) with its state in a pill, filled blue while it runs, green when
+    it has finished and grey tinted otherwise; its name; while it runs when it will be done (a plug machine: since when
+    it runs), else today's energy. A tap anywhere opens its page as a popup."""
+    watts = num(plug + "_power")
+    if p:
+        running, finished = ok(f"{p}_program_progress"), miele_finished(p)
+        state = f"{running} ? {disp(p + '_program_progress')} : {finished} ? 'fertig' : {disp(p + '_operation_state')}"
+        end, left = p + "_program_finished_time", p + "_program_remaining_time"
+        detail = (f"{running} && {ok(end)} ? 'fertig um ' + dayjs(items.{end}.state).format('HH:mm') : "
+                  f"{running} && {ok(left)} ? 'noch ' + {duration(left)} : ")
+        icon = appliance_icon(front_kind(front), running, f"{p}_program_progress", TILE_NODE)
+    else:
+        running, finished = f"{watts} > 10", f"items.{plug}_finished.state === 'ON'"
+        state = f"{running} ? 'läuft' : {finished} ? 'fertig' : {watts} >= 1 ? 'An' : 'Aus'"
+        since = plug + "_since"
+        detail = f"{running} && {ok(since)} ? 'seit ' + dayjs(items.{since}.state).format('HH:mm') : "
+        icon = appliance_icon(front_kind(front), running, size=TILE_NODE)
+    detail += f"{fixed(num(plug + '_energy_today'), 2)} + ' kWh heute'"
+    lit = lambda run, done, rest: f"={running} ? '{run}' : {finished} ? '{done}' : '{rest}'"
+    pill = label(f"={state}",
+                 **{"font-size": "10px", "font-weight": "700", "line-height": "14px", "padding": "0 4px",
+                    "border-radius": PILL_R, "white-space": "nowrap", "position": "relative", "top": "-1px",
+                    "max-width": STATE_PILL_W, "box-sizing": "border-box", "overflow": "hidden",
+                    "text-overflow": "ellipsis", "flex": "0 0 auto",  # a narrow column must not squeeze it
+                    "border": lit("1px solid #1e88e5", "1px solid #43a047", f"1px solid {BADGE_OFF}"),
+                    "background": lit("#1e88e5", "#43a047", "rgba(158, 158, 158, 0.18)"),
+                    "color": lit("#ffffff", "#ffffff", BADGE_OFF)})
+    value = label(f"={kw2(plug + '_power')}", **{"font-size": "13px", "font-weight": "700", "white-space": "nowrap"})
+    lines = [div([value, pill], **{"display": "flex", "align-items": "center", "gap": "8px", "white-space": "nowrap"}),
+             label(GEN_DE[title], **{"font-size": "11px", "opacity": "0.7", "white-space": "nowrap"}),
+             label(f"={detail}", **{"font-size": "11px", "opacity": "0.5", "white-space": "nowrap"})]
+    node = div([icon], **{"flex": "0 0 auto", "display": "flex"})
+    return strip_tile(node, lines, page_link(TILE_LINK, uid))
+
+
+def appliance_strip():
+    """The overview's appliances card: the small tiles in equal columns of at least STRIP_TILE_MIN as the strip's
+    under the star, two on a phone."""
+    return [div([appliance_small_tile(*a) for a in APPLIANCES],
+                **{"display": "grid", "grid-template-columns": f"repeat(auto-fill, minmax({STRIP_TILE_MIN}px, 1fr))",
+                   "gap": "8px", "padding": "12px 16px 16px"})]
 
 
 # ---------------------------------------------------------------- 8a. hot water and heating, beside today's consumption
@@ -11509,7 +11567,7 @@ def overview_cards():
         "weather-card": weather_card(),
         "energy-flow-card": card("Energy Flow", energy_flow(), fill=True),
         "switches-card": card("Switches", [div([switch_tiles()], **{"padding": "12px 16px 16px"})]),
-        "appliances-card": card("Appliances", appliances, fill=True),
+        "appliances-card": card("Appliances", appliance_strip()),
         "heating-card": card("Heating & Hot Water", heating()),
         "electricity-price-card": card("Electricity Price", price, fill=True),
         "heatpump-card": card("Heatpump", heatpump_content(), fill=True),

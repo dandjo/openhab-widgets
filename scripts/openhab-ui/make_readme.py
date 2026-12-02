@@ -51,10 +51,12 @@ OVERVIEW = [
     ("switches-card", "Switches", "The switchable plugs under the energy flow as `switch-tile`s, five abreast, three "
      "on a phone: icon, *On* or *Off*, name, power and today's energy; a tap anywhere switches, and while on a tile is "
      "tinted and outlined in its colour."),
-    ("appliances-card", "Appliances", "Washing machines, dryer and dishwasher as `appliance-tile`s, each drawn inside a "
-     "ring filled with the program progress, the rest of it pulsing and the arc in step with it; drums and paddles turn and the spray arm sprays "
-     "while they run, with a pill for the remaining time; a machine without progress pulses its whole ring and shows "
-     "its power in a dimmed pill beside its state."),
+    ("appliances-card", "Appliances", "Washing machines, dryer and dishwasher as small tiles like the energy flow's "
+     "other consumers: each drawn inside a ring filled with the program progress, the rest of it pulsing and the arc "
+     "in step with it, drums and paddles turning and the spray arm spraying while they run; beside it its power with "
+     "its state in a pill (blue while it runs, green when it has finished, grey otherwise), its name, and when it "
+     "will be done or today's energy. A machine without progress pulses its whole ring. The appliances' popup keeps "
+     "them as `appliance-tile`s."),
     ("heating-card", "Heating and hot water", "Two tiles in the appliances' style, the DHW tank and the heat pump: "
      "the tank drawn as in the heat pump card, its water in three layers (the top in its temperature's colour) with "
      "the Effect Heater beside it, lit while it heats, bubbles rising in its water while it charges (by the "
@@ -554,13 +556,13 @@ config:
   progress: =Number(items.miele_tumble_dryer_twc560wp_program_progress.numericState) || 0
   size: 72
 """, gifs("appliance-icon", "Appliance icons")))
-md.append(section("Appliance tile", "appliance-tile", """An appliance as a tile of the appliances card: its icon, name
+md.append(section("Appliance tile", "appliance-tile", """An appliance as a tile of the appliances' popup: its icon, name
 and state; a tap opens the page `popup` as a popup. A Miele machine comes with the items of its program (`progress`,
 `state`, `program`, `phase`, `finished`, `remaining`, as the Miele binding provides them): the ring shows the
 progress, the state chip is blue while it runs, green when it is finished and grey otherwise, beside it the remaining
 time, and program, phase and end time below. A machine behind a metered plug comes with its `power` and an optional
 `done` switch: it runs above 10 W, is finished while `done` is on, and its ring pulses. Put the tiles in a grid,
-e.g. two columns.""", """
+e.g. two columns. The overview's appliances card had these tiles until 2 December 2026.""", """
 - component: widget:appliance-tile
   config:
     kind: washer

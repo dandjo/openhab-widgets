@@ -9,20 +9,14 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: washingMachine1Power
+    label: Washing Machine 1 Power
+    description: Number:Power item
+    type: TEXT
+    required: true
+    context: item
   - name: washer1OperationState
     label: Miele Washing Machine WWG360 Operation State
-    description: String item
-    type: TEXT
-    required: true
-    context: item
-  - name: washer1ActiveProgram
-    label: Miele Washing Machine WWG360 Active Program
-    description: String item
-    type: TEXT
-    required: true
-    context: item
-  - name: washer1ProgramPhase
-    label: Miele Washing Machine WWG360 Program Phase
     description: String item
     type: TEXT
     required: true
@@ -36,6 +30,12 @@ props:
   - name: washer1ProgramRemainingTime
     label: Miele Washing Machine WWG360 Program Remaining Time
     description: Number item
+    type: TEXT
+    required: true
+    context: item
+  - name: washingMachine1EnergyToday
+    label: Washing Machine 1 Energy Today
+    description: Number:Energy item
     type: TEXT
     required: true
     context: item
@@ -57,26 +57,26 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: washingMachine2EnergyToday
+    label: Washing Machine 2 Energy Today
+    description: Number:Energy item
+    type: TEXT
+    required: true
+    context: item
   - name: dryerProgramProgress
     label: Miele Tumble Dryer TWC560WP Program Progress
     description: Number:Dimensionless item
     type: TEXT
     required: true
     context: item
+  - name: tumbleDryerPower
+    label: Tumble Dryer Power
+    description: Number:Power item
+    type: TEXT
+    required: true
+    context: item
   - name: dryerOperationState
     label: Miele Tumble Dryer TWC560WP Operation State
-    description: String item
-    type: TEXT
-    required: true
-    context: item
-  - name: dryerActiveProgram
-    label: Miele Tumble Dryer TWC560WP Active Program
-    description: String item
-    type: TEXT
-    required: true
-    context: item
-  - name: dryerProgramPhase
-    label: Miele Tumble Dryer TWC560WP Program Phase
     description: String item
     type: TEXT
     required: true
@@ -93,26 +93,26 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: tumbleDryerEnergyToday
+    label: Tumble Dryer Energy Today
+    description: Number:Energy item
+    type: TEXT
+    required: true
+    context: item
   - name: dishwasherProgramProgress
     label: Miele Dishwasher G7465 Program Progress
     description: Number:Dimensionless item
     type: TEXT
     required: true
     context: item
+  - name: dishwasherPower
+    label: Dishwasher Power
+    description: Number:Power item
+    type: TEXT
+    required: true
+    context: item
   - name: dishwasherOperationState
     label: Miele Dishwasher G7465 Operation State
-    description: String item
-    type: TEXT
-    required: true
-    context: item
-  - name: dishwasherActiveProgram
-    label: Miele Dishwasher G7465 Active Program
-    description: String item
-    type: TEXT
-    required: true
-    context: item
-  - name: dishwasherProgramPhase
-    label: Miele Dishwasher G7465 Program Phase
     description: String item
     type: TEXT
     required: true
@@ -129,19 +129,19 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: dishwasherEnergyToday
+    label: Dishwasher Energy Today
+    description: Number:Energy item
+    type: TEXT
+    required: true
+    context: item
   parameterGroups: []
-timestamp: Nov 15, 2026, 9:47:20 AM
+timestamp: Dec 2, 2026, 9:43:34 PM
 component: oh-card
 config:
   title: Appliances
   style:
     height: calc(100% - 2 * var(--f7-card-margin-vertical))
-    display: flex
-    flex-direction: column
-  contentStyle:
-    flex: 1 1 auto
-    display: flex
-    flex-direction: column
   stylesheet: '@keyframes a-soft { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.06; } }
 
     @keyframes a-full { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
@@ -249,51 +249,460 @@ slots:
     config:
       style:
         display: grid
-        grid-template-columns: 1fr 1fr
-        grid-auto-rows: 1fr
-        gap: 10px
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr))
+        gap: 8px
         padding: 16px 16px 16px
-        flex: 1 1 auto
     slots:
       default:
-      - component: widget:appliance-tile
+      - component: div
         config:
-          kind: washer
-          title: Washing Machine 1
-          popup: washing_machine_1
-          progress: =props.washer1ProgramProgress
-          state: =props.washer1OperationState
-          program: =props.washer1ActiveProgram
-          phase: =props.washer1ProgramPhase
-          finished: =props.washer1ProgramFinishedTime
-          remaining: =props.washer1ProgramRemainingTime
-      - component: widget:appliance-tile
+          style:
+            position: relative
+            display: flex
+            align-items: center
+            gap: 8px
+            padding: 8px
+            border-radius: 12px
+            background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
+            min-width: '0'
+        slots:
+          default:
+          - component: div
+            config:
+              style:
+                flex: 0 0 auto
+                display: flex
+            slots:
+              default:
+              - component: widget:appliance-icon
+                config:
+                  kind: washer
+                  running: =(items[props.washer1ProgramProgress].state !== 'UNDEF' && items[props.washer1ProgramProgress].state
+                    !== 'NULL')
+                  size: 54
+                  progress: =(Number(items[props.washer1ProgramProgress].numericState) || 0)
+          - component: div
+            config:
+              style:
+                display: flex
+                flex-direction: column
+                gap: 1px
+                min-width: '0'
+            slots:
+              default:
+              - component: div
+                config:
+                  style:
+                    display: flex
+                    align-items: center
+                    gap: 8px
+                    white-space: nowrap
+                slots:
+                  default:
+                  - component: Label
+                    config:
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine1Power].state) ? ''–'' : ((Number(items[props.washingMachine1Power].numericState)
+                        || 0) / 1000).toFixed(2) + '' kW'')'
+                      style:
+                        font-size: 13px
+                        font-weight: '700'
+                        white-space: nowrap
+                  - component: Label
+                    config:
+                      text: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                        !== ''NULL'') ? ([''NULL'', ''UNDEF''].includes(items[props.washer1ProgramProgress].state) ? ''–''
+                        : (items[props.washer1ProgramProgress].displayState || items[props.washer1ProgramProgress].state))
+                        : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
+                        >= 0)) ? ''done'' : ([''NULL'', ''UNDEF''].includes(items[props.washer1OperationState].state) ? ''–''
+                        : (items[props.washer1OperationState].displayState || items[props.washer1OperationState].state))'
+                      style:
+                        font-size: 10px
+                        font-weight: '700'
+                        line-height: 14px
+                        padding: 0 4px
+                        border-radius: 6px
+                        white-space: nowrap
+                        position: relative
+                        top: -1px
+                        max-width: 40px
+                        box-sizing: border-box
+                        overflow: hidden
+                        text-overflow: ellipsis
+                        flex: 0 0 auto
+                        border: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                          !== ''NULL'') ? ''1px solid #1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' +
+                          items[props.washer1OperationState].state).toLowerCase().indexOf(w) >= 0)) ? ''1px solid #43a047''
+                          : ''1px solid #9e9e9e'''
+                        background: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                          !== ''NULL'') ? ''#1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#43a047'' : ''rgba(158, 158, 158, 0.18)'''
+                        color: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                          !== ''NULL'') ? ''#ffffff'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#ffffff'' : ''#9e9e9e'''
+              - component: Label
+                config:
+                  text: Washing Machine 1
+                  style:
+                    font-size: 11px
+                    opacity: '0.7'
+                    white-space: nowrap
+              - component: Label
+                config:
+                  text: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                    !== ''NULL'') && (items[props.washer1ProgramFinishedTime].state !== ''UNDEF'' && items[props.washer1ProgramFinishedTime].state
+                    !== ''NULL'') ? ''done at '' + dayjs(items[props.washer1ProgramFinishedTime].state).format(''HH:mm'')
+                    : (items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                    !== ''NULL'') && (items[props.washer1ProgramRemainingTime].state !== ''UNDEF'' && items[props.washer1ProgramRemainingTime].state
+                    !== ''NULL'') ? ((Number(items[props.washer1ProgramRemainingTime].numericState) || 0) >= 3600 ? Math.floor((Number(items[props.washer1ProgramRemainingTime].numericState)
+                    || 0) / 3600) + '':'' + (''0'' + Math.floor((Number(items[props.washer1ProgramRemainingTime].numericState)
+                    || 0) % 3600 / 60)).slice(-2) + '' h'' : Math.ceil((Number(items[props.washer1ProgramRemainingTime].numericState)
+                    || 0) / 60) + '' min'') + '' left'' : ((Number(items[props.washingMachine1EnergyToday].numericState) ||
+                    0)).toFixed(2) + '' kWh today'''
+                  style:
+                    font-size: 11px
+                    opacity: '0.5'
+                    white-space: nowrap
+          - component: oh-link
+            config:
+              action: popup
+              actionModal: page:washing_machine_1
+              style:
+                position: absolute
+                inset: '0'
+                display: block
+                border-radius: 12px
+      - component: div
         config:
-          kind: washer
-          title: Washing Machine 2
-          popup: washing_machine_2
-          power: =props.washingMachine2Power
-          done: =props.washingMachine2Finished
-          since: =props.washingMachine2Since
-      - component: widget:appliance-tile
+          style:
+            position: relative
+            display: flex
+            align-items: center
+            gap: 8px
+            padding: 8px
+            border-radius: 12px
+            background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
+            min-width: '0'
+        slots:
+          default:
+          - component: div
+            config:
+              style:
+                flex: 0 0 auto
+                display: flex
+            slots:
+              default:
+              - component: widget:appliance-icon
+                config:
+                  kind: washer
+                  running: =(Number(items[props.washingMachine2Power].numericState) || 0) > 10
+                  size: 54
+          - component: div
+            config:
+              style:
+                display: flex
+                flex-direction: column
+                gap: 1px
+                min-width: '0'
+            slots:
+              default:
+              - component: div
+                config:
+                  style:
+                    display: flex
+                    align-items: center
+                    gap: 8px
+                    white-space: nowrap
+                slots:
+                  default:
+                  - component: Label
+                    config:
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine2Power].state) ? ''–'' : ((Number(items[props.washingMachine2Power].numericState)
+                        || 0) / 1000).toFixed(2) + '' kW'')'
+                      style:
+                        font-size: 13px
+                        font-weight: '700'
+                        white-space: nowrap
+                  - component: Label
+                    config:
+                      text: '=(Number(items[props.washingMachine2Power].numericState) || 0) > 10 ? ''running'' : items[props.washingMachine2Finished].state
+                        === ''ON'' ? ''done'' : (Number(items[props.washingMachine2Power].numericState) || 0) >= 1 ? ''On''
+                        : ''Off'''
+                      style:
+                        font-size: 10px
+                        font-weight: '700'
+                        line-height: 14px
+                        padding: 0 4px
+                        border-radius: 6px
+                        white-space: nowrap
+                        position: relative
+                        top: -1px
+                        max-width: 40px
+                        box-sizing: border-box
+                        overflow: hidden
+                        text-overflow: ellipsis
+                        flex: 0 0 auto
+                        border: '=(Number(items[props.washingMachine2Power].numericState) || 0) > 10 ? ''1px solid #1e88e5''
+                          : items[props.washingMachine2Finished].state === ''ON'' ? ''1px solid #43a047'' : ''1px solid #9e9e9e'''
+                        background: '=(Number(items[props.washingMachine2Power].numericState) || 0) > 10 ? ''#1e88e5'' : items[props.washingMachine2Finished].state
+                          === ''ON'' ? ''#43a047'' : ''rgba(158, 158, 158, 0.18)'''
+                        color: '=(Number(items[props.washingMachine2Power].numericState) || 0) > 10 ? ''#ffffff'' : items[props.washingMachine2Finished].state
+                          === ''ON'' ? ''#ffffff'' : ''#9e9e9e'''
+              - component: Label
+                config:
+                  text: Washing Machine 2
+                  style:
+                    font-size: 11px
+                    opacity: '0.7'
+                    white-space: nowrap
+              - component: Label
+                config:
+                  text: '=(Number(items[props.washingMachine2Power].numericState) || 0) > 10 && (items[props.washingMachine2Since].state
+                    !== ''UNDEF'' && items[props.washingMachine2Since].state !== ''NULL'') ? ''since '' + dayjs(items[props.washingMachine2Since].state).format(''HH:mm'')
+                    : ((Number(items[props.washingMachine2EnergyToday].numericState) || 0)).toFixed(2) + '' kWh today'''
+                  style:
+                    font-size: 11px
+                    opacity: '0.5'
+                    white-space: nowrap
+          - component: oh-link
+            config:
+              action: popup
+              actionModal: page:washing_machine_2
+              style:
+                position: absolute
+                inset: '0'
+                display: block
+                border-radius: 12px
+      - component: div
         config:
-          kind: dryer
-          title: Tumble Dryer
-          popup: tumble_dryer
-          progress: =props.dryerProgramProgress
-          state: =props.dryerOperationState
-          program: =props.dryerActiveProgram
-          phase: =props.dryerProgramPhase
-          finished: =props.dryerProgramFinishedTime
-          remaining: =props.dryerProgramRemainingTime
-      - component: widget:appliance-tile
+          style:
+            position: relative
+            display: flex
+            align-items: center
+            gap: 8px
+            padding: 8px
+            border-radius: 12px
+            background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
+            min-width: '0'
+        slots:
+          default:
+          - component: div
+            config:
+              style:
+                flex: 0 0 auto
+                display: flex
+            slots:
+              default:
+              - component: widget:appliance-icon
+                config:
+                  kind: dryer
+                  running: =(items[props.dryerProgramProgress].state !== 'UNDEF' && items[props.dryerProgramProgress].state
+                    !== 'NULL')
+                  size: 54
+                  progress: =(Number(items[props.dryerProgramProgress].numericState) || 0)
+          - component: div
+            config:
+              style:
+                display: flex
+                flex-direction: column
+                gap: 1px
+                min-width: '0'
+            slots:
+              default:
+              - component: div
+                config:
+                  style:
+                    display: flex
+                    align-items: center
+                    gap: 8px
+                    white-space: nowrap
+                slots:
+                  default:
+                  - component: Label
+                    config:
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.tumbleDryerPower].state) ? ''–'' : ((Number(items[props.tumbleDryerPower].numericState)
+                        || 0) / 1000).toFixed(2) + '' kW'')'
+                      style:
+                        font-size: 13px
+                        font-weight: '700'
+                        white-space: nowrap
+                  - component: Label
+                    config:
+                      text: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
+                        !== ''NULL'') ? ([''NULL'', ''UNDEF''].includes(items[props.dryerProgramProgress].state) ? ''–'' :
+                        (items[props.dryerProgramProgress].displayState || items[props.dryerProgramProgress].state)) : ([''beendet'',
+                        ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
+                        >= 0)) ? ''done'' : ([''NULL'', ''UNDEF''].includes(items[props.dryerOperationState].state) ? ''–''
+                        : (items[props.dryerOperationState].displayState || items[props.dryerOperationState].state))'
+                      style:
+                        font-size: 10px
+                        font-weight: '700'
+                        line-height: 14px
+                        padding: 0 4px
+                        border-radius: 6px
+                        white-space: nowrap
+                        position: relative
+                        top: -1px
+                        max-width: 40px
+                        box-sizing: border-box
+                        overflow: hidden
+                        text-overflow: ellipsis
+                        flex: 0 0 auto
+                        border: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
+                          !== ''NULL'') ? ''1px solid #1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' +
+                          items[props.dryerOperationState].state).toLowerCase().indexOf(w) >= 0)) ? ''1px solid #43a047''
+                          : ''1px solid #9e9e9e'''
+                        background: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
+                          !== ''NULL'') ? ''#1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#43a047'' : ''rgba(158, 158, 158, 0.18)'''
+                        color: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
+                          !== ''NULL'') ? ''#ffffff'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#ffffff'' : ''#9e9e9e'''
+              - component: Label
+                config:
+                  text: Tumble Dryer
+                  style:
+                    font-size: 11px
+                    opacity: '0.7'
+                    white-space: nowrap
+              - component: Label
+                config:
+                  text: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
+                    !== ''NULL'') && (items[props.dryerProgramFinishedTime].state !== ''UNDEF'' && items[props.dryerProgramFinishedTime].state
+                    !== ''NULL'') ? ''done at '' + dayjs(items[props.dryerProgramFinishedTime].state).format(''HH:mm'') :
+                    (items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state !==
+                    ''NULL'') && (items[props.dryerProgramRemainingTime].state !== ''UNDEF'' && items[props.dryerProgramRemainingTime].state
+                    !== ''NULL'') ? ((Number(items[props.dryerProgramRemainingTime].numericState) || 0) >= 3600 ? Math.floor((Number(items[props.dryerProgramRemainingTime].numericState)
+                    || 0) / 3600) + '':'' + (''0'' + Math.floor((Number(items[props.dryerProgramRemainingTime].numericState)
+                    || 0) % 3600 / 60)).slice(-2) + '' h'' : Math.ceil((Number(items[props.dryerProgramRemainingTime].numericState)
+                    || 0) / 60) + '' min'') + '' left'' : ((Number(items[props.tumbleDryerEnergyToday].numericState) || 0)).toFixed(2)
+                    + '' kWh today'''
+                  style:
+                    font-size: 11px
+                    opacity: '0.5'
+                    white-space: nowrap
+          - component: oh-link
+            config:
+              action: popup
+              actionModal: page:tumble_dryer
+              style:
+                position: absolute
+                inset: '0'
+                display: block
+                border-radius: 12px
+      - component: div
         config:
-          kind: dish-washer
-          title: Dishwasher
-          popup: dishwasher
-          progress: =props.dishwasherProgramProgress
-          state: =props.dishwasherOperationState
-          program: =props.dishwasherActiveProgram
-          phase: =props.dishwasherProgramPhase
-          finished: =props.dishwasherProgramFinishedTime
-          remaining: =props.dishwasherProgramRemainingTime
+          style:
+            position: relative
+            display: flex
+            align-items: center
+            gap: 8px
+            padding: 8px
+            border-radius: 12px
+            background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
+            min-width: '0'
+        slots:
+          default:
+          - component: div
+            config:
+              style:
+                flex: 0 0 auto
+                display: flex
+            slots:
+              default:
+              - component: widget:appliance-icon
+                config:
+                  kind: dish-washer
+                  running: =(items[props.dishwasherProgramProgress].state !== 'UNDEF' && items[props.dishwasherProgramProgress].state
+                    !== 'NULL')
+                  size: 54
+                  progress: =(Number(items[props.dishwasherProgramProgress].numericState) || 0)
+          - component: div
+            config:
+              style:
+                display: flex
+                flex-direction: column
+                gap: 1px
+                min-width: '0'
+            slots:
+              default:
+              - component: div
+                config:
+                  style:
+                    display: flex
+                    align-items: center
+                    gap: 8px
+                    white-space: nowrap
+                slots:
+                  default:
+                  - component: Label
+                    config:
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.dishwasherPower].state) ? ''–'' : ((Number(items[props.dishwasherPower].numericState)
+                        || 0) / 1000).toFixed(2) + '' kW'')'
+                      style:
+                        font-size: 13px
+                        font-weight: '700'
+                        white-space: nowrap
+                  - component: Label
+                    config:
+                      text: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
+                        !== ''NULL'') ? ([''NULL'', ''UNDEF''].includes(items[props.dishwasherProgramProgress].state) ? ''–''
+                        : (items[props.dishwasherProgramProgress].displayState || items[props.dishwasherProgramProgress].state))
+                        : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
+                        >= 0)) ? ''done'' : ([''NULL'', ''UNDEF''].includes(items[props.dishwasherOperationState].state) ?
+                        ''–'' : (items[props.dishwasherOperationState].displayState || items[props.dishwasherOperationState].state))'
+                      style:
+                        font-size: 10px
+                        font-weight: '700'
+                        line-height: 14px
+                        padding: 0 4px
+                        border-radius: 6px
+                        white-space: nowrap
+                        position: relative
+                        top: -1px
+                        max-width: 40px
+                        box-sizing: border-box
+                        overflow: hidden
+                        text-overflow: ellipsis
+                        flex: 0 0 auto
+                        border: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
+                          !== ''NULL'') ? ''1px solid #1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' +
+                          items[props.dishwasherOperationState].state).toLowerCase().indexOf(w) >= 0)) ? ''1px solid #43a047''
+                          : ''1px solid #9e9e9e'''
+                        background: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
+                          !== ''NULL'') ? ''#1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#43a047'' : ''rgba(158, 158, 158, 0.18)'''
+                        color: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
+                          !== ''NULL'') ? ''#ffffff'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#ffffff'' : ''#9e9e9e'''
+              - component: Label
+                config:
+                  text: Dishwasher
+                  style:
+                    font-size: 11px
+                    opacity: '0.7'
+                    white-space: nowrap
+              - component: Label
+                config:
+                  text: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
+                    !== ''NULL'') && (items[props.dishwasherProgramFinishedTime].state !== ''UNDEF'' && items[props.dishwasherProgramFinishedTime].state
+                    !== ''NULL'') ? ''done at '' + dayjs(items[props.dishwasherProgramFinishedTime].state).format(''HH:mm'')
+                    : (items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
+                    !== ''NULL'') && (items[props.dishwasherProgramRemainingTime].state !== ''UNDEF'' && items[props.dishwasherProgramRemainingTime].state
+                    !== ''NULL'') ? ((Number(items[props.dishwasherProgramRemainingTime].numericState) || 0) >= 3600 ? Math.floor((Number(items[props.dishwasherProgramRemainingTime].numericState)
+                    || 0) / 3600) + '':'' + (''0'' + Math.floor((Number(items[props.dishwasherProgramRemainingTime].numericState)
+                    || 0) % 3600 / 60)).slice(-2) + '' h'' : Math.ceil((Number(items[props.dishwasherProgramRemainingTime].numericState)
+                    || 0) / 60) + '' min'') + '' left'' : ((Number(items[props.dishwasherEnergyToday].numericState) || 0)).toFixed(2)
+                    + '' kWh today'''
+                  style:
+                    font-size: 11px
+                    opacity: '0.5'
+                    white-space: nowrap
+          - component: oh-link
+            config:
+              action: popup
+              actionModal: page:dishwasher
+              style:
+                position: absolute
+                inset: '0'
+                display: block
+                border-radius: 12px
