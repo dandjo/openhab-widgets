@@ -5459,7 +5459,7 @@ appliances = [div([appliance_tile(*a) for a in APPLIANCES],
                      "padding": "12px 16px 16px", "flex": "1 1 auto"})]
 
 
-# ---------------------------------------------------------------- 8a. hot water and heating, below the appliances
+# ---------------------------------------------------------------- 8a. hot water and heating, beside today's consumption
 
 HEAT_ICON = 2 * HP_ORBIT + 8  # a drawing with its grey ring, one unit a pixel as in the heat pump card
 
@@ -11542,16 +11542,16 @@ def page(now):
     props = overview_widget_props()
     w = lambda uid: widget_ref(uid, **props[uid])  # every item a widget reads comes in as a prop
     return layout_page(PAGE_UID, {"label": "Overview", "stylesheet": SCROLLBAR + "\n" + ONE_COLUMN}, [
-        # the weather bar over the energy flow over the switches beside the appliances over heating and hot water (on
-        # a phone the weather stays on top), the flow taking the height the row leaves; the heat pump beside today's
-        # consumption over the energy per day, which fills the column down to the heat pump's height; the price beside
-        # the temperatures, on one line (user, 2026-10-05: back from two stacked columns); the PV calendar across the
-        # bottom, the grid's daily peak in the same views under it (user, 2026-11-02). The consumers stay in two
-        # columns from 1390 px on and the page is one column below, so the heat pump
-        # and today's consumption with the energy per day come out about the same height
+        # the weather bar over the energy flow over the switches beside the appliances over the heat pump (on a phone
+        # the weather stays on top), the flow taking the height the row leaves; heating and hot water beside today's
+        # consumption over the energy per day, which fills the column down to the row's height (user, 2026-12-02: the
+        # heat pump and heating and hot water swapped); the price beside the temperatures, on one line (user,
+        # 2026-10-05: back from two stacked columns); the PV calendar across the bottom, the grid's daily peak in the
+        # same views under it (user, 2026-11-02). The consumers stay in two columns from 1390 px on and the page is
+        # one column below
         block(row(col([widget_stack(w("weather-card"), w("energy-flow-card"), w("switches-card"), grow=2)]),
-                  col([widget_stack(w("appliances-card"), w("heating-card"))])),
-              row(col([w("heatpump-card")]), col([widget_stack(w("consumption-card"), w("energy-days-card"))])),
+                  col([widget_stack(w("appliances-card"), w("heatpump-card"))])),
+              row(col([w("heating-card")]), col([widget_stack(w("consumption-card"), w("energy-days-card"))])),
               row(col([w("electricity-price-card")]), col([w("temperatures-card")])),
               row(full(w("pv-days-card"))),
               row(full(w("peak-days-card")))),
