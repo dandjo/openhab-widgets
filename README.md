@@ -276,7 +276,7 @@ Washing machines, dryer and dishwasher as small tiles like the energy flow's oth
 filled with the program progress, the rest of it pulsing and the arc in step with it, drums and paddles turning and the
 spray arm spraying while they run; beside it its power with its state in a pill (blue while it runs, green when it has
 finished, grey otherwise), its name, and when it will be done or today's energy. A machine without progress pulses its
-whole ring. The appliances' popup keeps them as `appliance-tile`s.
+whole ring. The appliances' popup keeps them as `appliance-tile`s. The screenshot shows it with demo values.
 
 Needs `appliance-icon`.
 
@@ -1213,7 +1213,7 @@ fades. The dots run a dot radius past both ends, so they slide out from under on
 
 ## Appliances
 
-The appliances card's parts.
+The appliances card's icon and the tiles of its popup.
 
 ### Appliance icon: `appliance-icon`
 
@@ -1250,9 +1250,9 @@ the Miele binding provides them): the ring shows the progress, the state chip is
 finished and grey otherwise, beside it the remaining time, and program, phase and end time below. A machine behind a
 metered plug comes with its `power` and an optional `done` switch: it runs above 10 W, is finished while `done` is on,
 and its ring pulses. Put the tiles in a grid, e.g. two columns. The overview's appliances card had these tiles until 2
-December 2026.
+December 2026. The screenshot shows the appliances' popup with demo values.
 
-![Appliance tiles](screenshots/appliances-card.png)
+![Appliance tiles](screenshots/appliance-tile.png)
 
 ```yaml
 - component: widget:appliance-tile

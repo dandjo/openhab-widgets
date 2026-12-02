@@ -11,6 +11,7 @@ EN = {
     "Ø Leistung pro Tag": "Ø Power per Day", "PV-Ertrag pro Tag": "PV Yield per Day",
     "PV-Ertrag": "PV yield", "Temperaturen": "Temperatures", "Temperaturen heute": "Temperatures today",
     "Verbrauch heute": "Consumption Today", "Widget-Galerie": "Widget Gallery", "Regelung": "Control",
+    "Geräte": "Appliances", "Zählerstände": "Meter readings",
     "Wäsche & Geschirr": "Laundry & Dishes", "Terrasse & Fahrräder": "Terrace & Bicycles", "Terrasse": "Terrace",
     "Fahrräder": "Bicycles", "Medien": "Media", "Weitere Verbraucher": "Other consumers",
     "Büros": "Offices", "Kaffee": "Coffee", "Verbraucher": "Consumers", "Sollwerte": "Setpoints", "Modi": "Modes",

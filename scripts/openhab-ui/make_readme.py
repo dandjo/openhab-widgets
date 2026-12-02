@@ -56,7 +56,7 @@ OVERVIEW = [
      "in step with it, drums and paddles turning and the spray arm spraying while they run; beside it its power with "
      "its state in a pill (blue while it runs, green when it has finished, grey otherwise), its name, and when it "
      "will be done or today's energy. A machine without progress pulses its whole ring. The appliances' popup keeps "
-     "them as `appliance-tile`s."),
+     "them as `appliance-tile`s. The screenshot shows it with demo values."),
     ("heating-card", "Heating and hot water", "Two tiles in the appliances' style, the DHW tank and the heat pump: "
      "the tank drawn as in the heat pump card, its water in three layers (the top in its temperature's colour) with "
      "the Effect Heater beside it, lit while it heats, bubbles rising in its water while it charges (by the "
@@ -543,7 +543,7 @@ out from under one node's rim and back under the other's. `color` and `forward` 
 line green and outward while it exports.""", shot=gifs("flow-link", "Flow lines between three nodes")))
 md.append("""## Appliances
 
-The appliances card's parts.
+The appliances card's icon and the tiles of its popup.
 
 """ + section("Appliance icon", "appliance-icon", """A washer, dryer or dishwasher (`kind`: `washer`, `dryer`,
 `dish-washer`) drawn inside a ring: the drum's laundry, the dryer's paddles or the dishwasher's spray arm turn while
@@ -562,7 +562,8 @@ and state; a tap opens the page `popup` as a popup. A Miele machine comes with t
 progress, the state chip is blue while it runs, green when it is finished and grey otherwise, beside it the remaining
 time, and program, phase and end time below. A machine behind a metered plug comes with its `power` and an optional
 `done` switch: it runs above 10 W, is finished while `done` is on, and its ring pulses. Put the tiles in a grid,
-e.g. two columns. The overview's appliances card had these tiles until 2 December 2026.""", """
+e.g. two columns. The overview's appliances card had these tiles until 2 December 2026. The screenshot shows
+the appliances' popup with demo values.""", """
 - component: widget:appliance-tile
   config:
     kind: washer
@@ -581,7 +582,7 @@ e.g. two columns. The overview's appliances card had these tiles until 2 Decembe
     popup: washing_machine_2
     power: washing_machine_2_power
     done: washing_machine_2_finished
-""", img("appliances-card.png", "Appliance tiles")))
+""", img("appliance-tile.png", "Appliance tiles")))
 md.append("""## Weather
 
 """ + section("Weather icon", "weather-icon", """The weather drawn from a symbol in the style of the energy flow's

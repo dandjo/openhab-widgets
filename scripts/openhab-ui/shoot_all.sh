@@ -5,7 +5,7 @@
 # every today reads close to nothing); needs the page widget_gallery (widget_gallery.py writes it, to be POSTed to
 # ui:page). The energy flow, the
 # heat pump card, the heating card and the weather page's warnings are shot with demo values (demo_flow.js: powers and
-# states only, demo_heatpump.js, demo_weather.js), set in the browser only
+# states only, demo_heatpump.js, demo_weather.js, demo_appliances.js), set in the browser only
 set -u
 B=${BASE:-http://127.0.0.1:18081}/page
 O=shots/v4; R=$O/repo; mkdir -p $O $R
@@ -18,7 +18,7 @@ python3 cdp_shot.py $B/overview $R/overview-dark.png 16 1600 full dark >/dev/nul
 python3 cdp_shot.py $B/overview $R/overview-phone.png 16 390 full >/dev/null
 step cards; python3 cdp_cards.py $B/overview $O/ov 1400 >/dev/null
 python3 cdp_cards.py $B/overview $O/ovd 1400 dark >/dev/null
-cp $(shot ov appliances) $R/appliances-card.png; cp $(shot ov electricity-price) $R/electricity-price-card.png
+cp $(shot ov electricity-price) $R/electricity-price-card.png
 cp $(shot ov switches) $R/switches-card.png
 cp $(shot ov consumption-today*) $R/consumption-card.png; cp $(shot ov energy-per-day) $R/energy-days-card.png
 cp $(shot ov pv-yield*) $R/pv-days-card.png; cp $(shot ov temperatures) $R/temperatures-card.png
@@ -34,10 +34,29 @@ PRE_JS=demo_flow.js FPS=20 python3 cdp_gif.py $B/overview 1 1400 $R/energy-flow-
 step heatpump; PRE_JS=demo_heatpump.js FPS=20 python3 cdp_gif.py $B/overview 4 1400 $R/heatpump-card.gif 4 light 1
 PRE_JS=demo_heatpump.js FPS=20 python3 cdp_gif.py $B/overview 4 1400 $R/heatpump-card-dark.gif 4 dark 1
 # the heating card on the heat pump card's demo values: a space heating run, the tank not charging; at 1600 px, where
-# its two rings stand side by side with room for the English pill (vs. yesterday is longer than zu gestern)
+# its two tiles have room for the English pills (vs. yesterday is longer than zu gestern)
 python3 cdp_cards_js.py $B/overview $O/ovhp-dark 1600 dark "$(cat demo_heatpump.js)" >/dev/null
 python3 cdp_cards_js.py $B/overview $O/ovhp 1600 light "$(cat demo_heatpump.js)" >/dev/null
 cp $(shot ovhp heating-hot-water) $R/heating-card.png; cp $(shot ovhp-dark heating-hot-water) $R/heating-card-dark.png
+# the heating card stretches beside the taller column of Consumption Today and Energy per Day: cut the empty band below
+# its content down to the 66 px the other cards keep there (2026-12-02)
+python3 -c "
+from PIL import Image
+for f in ('$R/heating-card.png', '$R/heating-card-dark.png'):
+    s = Image.open(f).convert('RGB'); w, h = s.size
+    bg, page = s.getpixel((w // 2, h - 40)), s.getpixel((w // 2, h - 1))
+    border = next(y for y in range(h - 1, 0, -1) if s.getpixel((w // 2, y)) != page)
+    last = next(y for y in range(border - 3, 0, -1) if any(s.getpixel((x, y)) != bg for x in range(60, w - 60, 2)))
+    cut = border - last - 66
+    if cut > 0:
+        t = Image.new('RGB', (w, h - cut)); t.paste(s.crop((0, 0, w, last + 30)), (0, 0))
+        t.paste(s.crop((0, last + 30 + cut, w, h)), (0, last + 30)); t.save(f)"
+# the appliances card's small tiles and the large ones of its popup (page flow_appliances, the README's appliance
+# tile) on demo values (demo_appliances.js): two machines running, one done, one off
+step appliances; python3 cdp_cards_js.py $B/overview $O/ovap 1400 light "$(cat demo_appliances.js)" >/dev/null
+cp $(shot ovap appliances) $R/appliances-card.png
+python3 cdp_cards_js.py $B/flow_appliances $O/fa 1400 light "$(cat demo_appliances.js)" >/dev/null
+cp $(shot fa appliances) $R/appliance-tile.png
 # the quick popups as the heat pump card's tiles and figures open them, each as tall as its content
 step popups
 for spec in "Heat Pump|Control|heatpump-control-quick" "Heat Pump|Indoor Unit|heatpump-indoor-quick" \
