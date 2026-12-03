@@ -710,7 +710,8 @@ config:
 """ + table("value-tile") + "\n")
 md.append("""## E-car page
 
-The page of my Škoda Enyaq iV, two cards side by side: the controls, and the car as it last reported itself. Its data
+The page of my Škoda Enyaq iV: the controls in two cards, the climate's over the charging's, and beside them the car
+as it last reported itself, with a button that reads the API at once. Its data
 come from the official MyŠkoda Public API through the rule in
 [`scripts/openhab-ui/applied/skoda_enyaq.py`](scripts/openhab-ui/applied/skoda_enyaq.py) (with `skoda_enyaq.js`),
 which reads it every 5 minutes while the car charges or drives and every 15 otherwise, and sends the charge target,

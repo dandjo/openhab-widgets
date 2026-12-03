@@ -10140,7 +10140,8 @@ def e_car_now():
     under it, while it charges the time left and when it is done at the right end of the charge's line, the charge
     target at the right end of the report's line; the charge's bar and the cable's and the
     plug's tiles are left out, two tiles from the trips (trip_tiles()) follow the other four, and the tiles reach
-    down to the card's end, which is the end of the controls' card beside it on a desktop."""
+    down to the card's end, which is the end of the two control cards beside it on a desktop. Between the texts and the
+    tiles the reads, e_car_reads() (user, 2026-12-04)."""
     soc, state, plug = skoda("soc"), skoda("charging_state"), skoda("plug")
     # charging at home shows on the circuit at once, elsewhere only in what the car reports
     power = f"Math.max({num(ECAR)}, {SKODA_CHARGING} ? {num(skoda('charge_power'))} * 1000 : 0)"
@@ -10176,7 +10177,7 @@ def e_car_now():
                    f"{hm(SINCE_REPORT)} + ' · hochgerechnet').split(' ').join('\u00a0') : '')",
                    **{"font-size": "14px"})])
     # the mark at the charge target, the value set in the car that it charges to (user, 2026-10-25); under the bar on
-    # the left, while it charges, the time left and when it reaches the target as in the Steuerung card ("noch 1:35 h ·
+    # the left, while it charges, the time left and when it reaches the target as in the Laden card ("noch 1:35 h ·
     # fertig 21:59", user, 2026-11-04; it said "fertig ca." before), each part breaking only after its "·", on
     # the right the target and, while battery care is on, "Akkuschonung" (user, 2026-10-26: the target stays as set
     # with battery care on, a 50 % target stayed 50 %; without "aktiv" since 2026-11-04, user)
@@ -10223,23 +10224,23 @@ def e_car_now():
                                                    "white-space": "nowrap"})],
                         **{"display": "flex", "flex-wrap": "wrap", "align-items": "baseline", "gap": "2px 12px",
                            "align-self": "stretch"})
-        # with two tiles from the trips, two abreast at every width, the card is about as high as the controls
-        # beside it, whose picture grows with the card as this one's does; the tiles take what is left, so both
-        # cards end level on a desktop
+        # with two tiles from the trips, two abreast at every width, the card is about as high as the climate's and
+        # the charging's cards beside it, whose cockpit grows with the width as this card's picture does; the tiles
+        # take what is left, so both columns end level on a desktop
         tiles = value_grid([lock_tile, place_tile, km_tile(), climate_tile, *trip_tiles(place_popup)])
         tiles["config"]["style"].update({"flex": "1 1 auto", "grid-template-columns": "repeat(2, minmax(0, 1fr))"})
         return [div([enyaq_side()], **{"padding": "8px 12px 0"}),
                 # a little room between the picture and the charge (user, 2026-11-14)
                 div([hero_texts(caption, value, [state_chips, stand_row], aside=time_left)],
                     **{"padding": "14px 16px 10px"}),
-                tiles]
+                e_car_reads(), tiles]
     tiles = two_on_phone(value_grid([lock_tile, place_tile,
                         km_tile(),
                         climate_tile,
                         vtile("Ladekabel", skoda("plug"), color=ECAR_COLOR),
                         vtile("Ladestecker", skoda("plug_locked"), color=ECAR_COLOR)]), 200)
     return [hero("material:electric_car", ECAR_COLOR, *head, picture=icon),
-            target_bar(vt_clamp(SOC_NOW), skoda("charge_target"), ECAR_COLOR, *ends), tiles]
+            target_bar(vt_clamp(SOC_NOW), skoda("charge_target"), ECAR_COLOR, *ends), e_car_reads(), tiles]
 
 
 KM_POPUP = "e_car_km"
@@ -10280,19 +10281,58 @@ def climate_degrees(item):
     return f"(!{ok(item)} ? '–' : {n} <= 15.5 ? 'LO' : {n} >= 30 ? 'HI' : {degrees(item)})"
 
 
-def e_car_controls():
-    """The commands the API takes for the car (user, 2026-10-25), each action over its setting, the two one under the
-    other at every width (user, 2026-11-01: side by side their detail lines were cut on a desktop):
-    Laden as a boost pill, Starten and Stoppen, while a cable is plugged in or it charges, a hint without, and
-    Klimatisierung, on with the target temperature below or off. Under them the settings as pill sliders: the charge
-    target set in the car (Ladeziel), the value it charges to, 50 to 100 % in steps of 10, whose context gives the
-    estimated range at the target, and the target
-    temperature, LO, 16 to 29.5 °C in steps of 0.5 and HI, sent with the start
-    or, while the air conditioning runs, at once. Last how the last command went. The rule skoda_enyaq_status sends
-    the commands; their items change once Škoda accepted them. With the car's pictures (ENYAQ_PHOTO) the cockpit,
-    enyaq_dash(), stands over the climate's pill. Under the groups a button reads the API at once
-    (skoda_enyaq_refresh), beside it when the API was last read and when the rule reads next, and under them the
-    requests used of the hour's quota; the last line holds the last command's result."""
+# the box of a control card on the e-car page: each action over its setting, with a little room between them
+E_CAR_BOX = {"display": "flex", "flex-direction": "column", "gap": "6px", "min-width": "0", "padding": "16px 16px 12px"}
+
+
+def e_car_last_slider(slider):
+    """A slider closing its card: the room of a slider row (pill-slider's row) without the row's line under it."""
+    return div([slider], **{"padding": "4px 2px 10px"})
+
+
+def e_car_result(where):
+    """The last command's result (skoda_enyaq_command_result, the German texts of the rule skoda_enyaq_status) in the
+    card whose control sent it (user, 2026-12-04, the controls in cards of their own): Laden and Ladeziel in the
+    charging's, a read's (Abfrage ...) in the car's under the reads, the others, Klimatisierung and Zieltemperatur, in
+    the climate's. The words tested are none the English export translates."""
+    last = skoda("command_result")
+    text = f"('' + items.{last}.state)"
+    charging, reads = f"{text}.startsWith('Lade')", f"{text}.startsWith('Abfrage')"
+    test = {"charging": charging, "reads": reads, "climate": f"!{charging} && !{reads}"}[where]
+    return label(f"=items.{last}.state", f"={ok(last)} && {test}",
+                 **{"font-size": "12px", "opacity": "0.65", "padding": "6px 2px 0"})
+
+
+def e_car_climate():
+    """The air conditioning as the API takes it (user, 2026-10-25), in a card of its own on top of the page (user,
+    2026-12-04: the controls grouped in cards, the climate first; they were one card Steuerung): with the car's
+    pictures (ENYAQ_PHOTO) the cockpit, enyaq_dash(), then Klima as a boost pill, Starten and Stoppen, on with the
+    target temperature below or off, directly over its setting (user, 2026-10-25): the target temperature as a pill
+    slider, LO, 16 to 29.5 °C in steps of 0.5 and HI, sent with the start or, while the air conditioning runs, at
+    once; last how its last command went. The rule skoda_enyaq_status sends the commands; their items change once
+    Škoda accepted them."""
+    climate, climate_target = skoda("climate"), skoda("climate_target")
+    climate_pill = boost_pill(climate, "material:thermostat", ECAR_COLOR, "Klima",
+                              f"{disp(skoda('climate_state'))} + ' · ' + {climate_degrees(climate_target)}")
+    climate_context = (f"items.{climate}.state === 'ON' ? 'das Auto klimatisiert auf diesen Wert' : "
+                       f"'gilt beim nächsten Start'")
+    # LO, 16 to 29.5 °C and HI as the MyŠkoda app offers them (user, 2026-10-25), LO and HI sent as 15.5 and 30 °C
+    climate_slider = pill_slider(climate_target, ECAR_COLOR, 15.5, 30, 0.5, "Zieltemperatur",
+                                 climate_degrees(climate_target), climate_context,
+                                 [(15.5, "LO"), (20, "20 °C"), (25, "25 °C"), (30, "HI")], "°C",
+                                 icon="material:device_thermostat")
+    # with the car's pictures the cockpit over the climate's controls (user, 2026-11-14), the card's first part
+    cockpit = [div([enyaq_dash()], **{"margin": "0 0 4px"})] if ENYAQ_PHOTO else []
+    return div([*cockpit, climate_pill, e_car_last_slider(climate_slider), e_car_result("climate")], **E_CAR_BOX)
+
+
+def e_car_charging():
+    """Charging as the API takes it (user, 2026-10-25), in a card of its own under the climate's (user, 2026-12-04):
+    Laden as a boost pill, Starten and Stoppen, while a cable is plugged in or it charges, a hint without, directly
+    over its setting (user, 2026-10-25): the charge target set in the car (Ladeziel) as a pill slider, the value it
+    charges to, 50 to 100 % in steps of 10, whose line gives the estimated range at the target; last how its last
+    command went. Each action stands over its setting, the cards one under the other at every width (user,
+    2026-11-01: side by side their detail lines were cut on a desktop)."""
     plug, charging, target = skoda("plug"), skoda("charging"), skoda("charge_target")
     plugged = f"(items.{plug}.state === 'ON' || items.{charging}.state === 'ON' || {SKODA_CHARGING})"
     # while it charges the time left until the charge target and the clock it will be reached at (user, 2026-10-25); the
@@ -10318,19 +10358,17 @@ def e_car_controls():
                f"{num(target)} / 5) * 5 + ' km Reichweite' : '–')")
     slider = pill_slider(target, ECAR_COLOR, 50, 100, 10, "Ladeziel", f"Math.round({num(target)}) + ' %'", context,
                          [(50, "50 %"), (60, "60"), (70, "70"), (80, "80"), (90, "90"), (100, "100 %")], "%",
-                         icon="material:battery_charging_full", row=True)
-    climate, climate_target = skoda("climate"), skoda("climate_target")
-    climate_pill = boost_pill(climate, "material:thermostat", ECAR_COLOR, "Klima",
-                              f"{disp(skoda('climate_state'))} + ' · ' + {climate_degrees(climate_target)}")
-    climate_context = (f"items.{climate}.state === 'ON' ? 'das Auto klimatisiert auf diesen Wert' : "
-                       f"'gilt beim nächsten Start'")
-    # LO, 16 to 29.5 °C and HI as the MyŠkoda app offers them (user, 2026-10-25), LO and HI sent as 15.5 and 30 °C
-    climate_slider = pill_slider(climate_target, ECAR_COLOR, 15.5, 30, 0.5, "Zieltemperatur",
-                                 climate_degrees(climate_target), climate_context,
-                                 [(15.5, "LO"), (20, "20 °C"), (25, "25 °C"), (30, "HI")], "°C",
-                                 icon="material:device_thermostat", row=True)
-    # a read at once (user, 2026-11-14: a button "jetzt aktualisieren"), a row as the air conditioner's restart: the
-    # rule reads the API on the command and reports below like the other commands
+                         icon="material:battery_charging_full")
+    return div([pill, hint, e_car_last_slider(slider), e_car_result("charging")], **E_CAR_BOX)
+
+
+def e_car_reads():
+    """The reads, in the car's card under the report's time (user, 2026-12-04: out of the controls, which command the
+    car, to the data a read renews): a button reading the API at once (skoda_enyaq_refresh; user, 2026-11-14: a
+    button "jetzt aktualisieren"), beside it when the API was last read and when the rule reads next, under them
+    the requests used of the hour's quota; under the row a read's failure from the last command's result."""
+    # a read at once, a row as the air conditioner's restart: the rule reads the API on the command and reports a
+    # failure under it
     left, reset = skoda("api_requests_left"), skoda("api_quota_reset_at")
     quota = (f"=((over) => {ok(left)} ? 'API-Kontingent ' + (over ? 0 : Math.max(0, {SKODA_REQUESTS_PER_HOUR} - "
              f"Math.round({num(left)}))) + ' von {SKODA_REQUESTS_PER_HOUR}' : '')"
@@ -10353,19 +10391,8 @@ def e_car_controls():
                                       "actionFeedback": "Abfrage gesendet", "outline": True, "small": True,
                                       "style": {"flex": "0 0 auto", "width": "auto", "padding": "0 10px",
                                                 "color": ECAR_COLOR, "border-color": ECAR_COLOR}})],
-                  **{"display": "flex", "align-items": "center", "gap": "8px", "padding": "8px 2px 0"})
-    last = skoda("command_result")
-    outcome = label(f"=items.{last}.state", f"={ok(last)}",
-                    **{"font-size": "12px", "opacity": "0.65", "padding": "6px 2px 0"})
-    # each action directly over its setting (user, 2026-10-25: Laden over Ladeziel, Klima over Zieltemperatur), the
-    # two groups one under the other on a desktop as on a phone (user, 2026-11-01)
-    group = {"display": "flex", "flex-direction": "column", "gap": "6px", "min-width": "0"}
-    # with the car's pictures the cockpit over the climate's controls (user, 2026-11-14)
-    cockpit = [div([enyaq_dash()], **{"margin": "10px 0 4px"})] if ENYAQ_PHOTO else []
-    groups = div([div([pill, hint, slider], **group), div([*cockpit, climate_pill, climate_slider], **group)],
-                 **{"display": "grid", "gap": "6px", "grid-template-columns": "minmax(0, 1fr)"})
-    # no box of controls: the groups have no room of their own above, as the other boxes' rows have
-    return div([groups, refresh, outcome], **{"padding": "16px 16px 12px"})
+                  **{"display": "flex", "align-items": "center", "gap": "8px", "padding": "0 2px"})
+    return div([refresh, e_car_result("reads")], **{"padding": "4px 14px 16px"})
 
 
 E_CAR_CHART_H = 300
@@ -10385,7 +10412,8 @@ def e_car_charge_chart():
 
 
 def e_car_blocks():
-    """The E-Auto's page (user, 2026-10-25): on top the controls beside the car's own report, under them the charge of
+    """The E-Auto's page (user, 2026-10-25): on top the controls, the climate's card over the charging's (user,
+    2026-12-04), beside the car's own report, under them the charge of
     the week across the page; below the charging at home as the Shelly EM of the air conditioner's circuit measures it (plug_refs()):
     the plug card over its electrical values on the left, the day's power over the energy per day on the right at
     their own heights (the day's power had stretched to the plug card's), and the Diagnose card under them (the API's
@@ -10410,8 +10438,10 @@ def e_car_blocks():
                            vtile("Schlüssel gültig bis", skoda("api_key_expiry")),
                            vtile("Akkuschonung", skoda("battery_care"))]), 200)
     # the controls beside the car's report, about as high as each other, the week's charge across the page under them;
-    # on a phone the controls, the car's report and the chart in this order (user, 2026-10-25)
-    top = [two(card("Steuerung", [e_car_controls()]), card("Škoda Enyaq", e_car_now(), fill=bool(ENYAQ_PHOTO))),
+    # on a phone the controls, the car's report and the chart in this order (user, 2026-10-25); the controls in two
+    # cards, the climate's over the charging's (user, 2026-12-04: they were one card, Steuerung)
+    top = [two(stack(card("Klimatisierung", [e_car_climate()]), card("Laden", [e_car_charging()])),
+               card("Škoda Enyaq", e_car_now(), fill=bool(ENYAQ_PHOTO))),
            one(card("Ladestand", [e_car_charge_chart()]))]
     now, power, days, electric = plug_refs(
         "e_car", "material:electric_car", ECAR_COLOR, title="E-Auto", meter="Shelly EM", controllable=False, range_=20,
@@ -11351,7 +11381,7 @@ def order_energy_storage(c):
 
 
 def order_e_car(c):
-    return [heading("Jetzt"), abreast(c["Steuerung"], c["Škoda Enyaq"]),
+    return [heading("Jetzt"), abreast(widget_stack(c["Klimatisierung"], c["Laden"]), c["Škoda Enyaq"]),
             heading("Verlauf"), across(c["Ladestand"]),
             heading("Laden zu Hause"),
             abreast(widget_stack(c["plug-card"], share_card(*plug_of(c)), grow=2),
