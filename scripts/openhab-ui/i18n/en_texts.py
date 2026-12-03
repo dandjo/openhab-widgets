@@ -377,7 +377,9 @@ EN.update({"Ladestand": "Charge", "Ladeziel": "Charge target", "Akkuschonung": "
 LISTS.update({"(n === 1 ? ' Fahrt' : ' Fahrten')": "(n === 1 ? ' trip' : ' trips')", "'dd HH:mm'": "'ddd HH:mm'",
               "'DD.MM. HH:mm'": "'D MMM HH:mm'", "'dd DD.MM.'": "'ddd D MMM'"})
 # the appliances card's small tiles: a plug machine's running pill is at most 40 px wide, too narrow for running (user,
-# 2026-12-02: on); the large tiles of the appliances' popup keep running
+# 2026-12-02: on), as a Miele machine's since it says a word, not its progress (2026-12-03); the large tiles of the
+# appliances' popup keep running
 LISTS["> 10 ? 'läuft' : items[props.washingMachine2Finished]"] = "> 10 ? 'on' : items[props.washingMachine2Finished]"
+LISTS["OperationState].state).toLowerCase()) ? 'läuft' :"] = "OperationState].state).toLowerCase()) ? 'on' :"
 # a German word before a duration in parentheses, the English word after it: 'vor ' + (…) as (…) + ' ago' (en.py)
 SUFFIXED = {"vor": "ago", "noch": "left"}

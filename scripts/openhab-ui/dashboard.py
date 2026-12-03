@@ -5465,7 +5465,7 @@ appliances = [div([appliance_tile(*a) for a in APPLIANCES],
                   **{"display": "grid", "grid-template-columns": "1fr 1fr", "grid-auto-rows": "1fr", "gap": "10px",
                      "padding": "12px 16px 16px", "flex": "1 1 auto"})]
 
-# px, a state pill's widest: fertig, 100 % and Pause fit, beside a power of two decimals in a phone's tile; a longer
+# px, a state pill's widest: fertig, läuft and Pause fit, beside a power of two decimals in a phone's tile; a longer
 # Miele state ends in an ellipsis
 STATE_PILL_W = "40px"
 
@@ -5474,13 +5474,21 @@ def appliance_small_tile(uid, title, front, p, plug):
     """An appliance as a small tile of the overview's appliances card, built like the strip's under the star
     (strip_tile(); user, 2026-12-02: "zu kleinen Kacheln ähnlich wie Weitere Verbraucher", the variant with power and
     state): its icon with the program's progress in the ring; beside it its power in kW to two decimals (the strip's
-    three would leave no room for fertig on a phone) with its state in a pill, filled blue while it runs, green when
-    it has finished and grey tinted otherwise; its name; while it runs when it will be done (a plug machine: since when
-    it runs), else today's energy. A tap anywhere opens its page as a popup."""
+    three would leave no room for fertig on a phone) with its state as a word in a pill (läuft, fertig, a Miele
+    machine's operation state such as Pause or Startaufschub, a plug machine's An or Aus), green when it has finished,
+    blue while a program is on (a Miele machine reports progress, in a pause too) and grey tinted otherwise; never the
+    progress in per cent, which beside a power read as the share of the house's power that the strip's pills give
+    (user, 2026-12-03; the ring shows the progress); its name; while it runs when it will be done (a plug machine:
+    since when it runs), else today's energy. A tap anywhere opens its page as a popup."""
     watts = num(plug + "_power")
     if p:
         running, finished = ok(f"{p}_program_progress"), miele_finished(p)
-        state = f"{running} ? {disp(p + '_program_progress')} : {finished} ? 'fertig' : {disp(p + '_operation_state')}"
+        # the word follows the operation state: the binding reports progress in a pause, a delayed start and at the
+        # end too
+        operating = (f"['in betrieb', 'running', 'in use'].includes(('' + items.{p}_operation_state.state)"
+                     ".toLowerCase())")
+        state = f"{finished} ? 'fertig' : {operating} ? 'läuft' : {disp(p + '_operation_state')}"
+        lit = lambda run, done, rest: f"={finished} ? '{done}' : {running} ? '{run}' : '{rest}'"
         end, left = p + "_program_finished_time", p + "_program_remaining_time"
         detail = (f"{running} && {ok(end)} ? 'fertig um ' + dayjs(items.{end}.state).format('HH:mm') : "
                   f"{running} && {ok(left)} ? 'noch ' + {duration(left)} : ")
@@ -5488,11 +5496,11 @@ def appliance_small_tile(uid, title, front, p, plug):
     else:
         running, finished = f"{watts} > 10", f"items.{plug}_finished.state === 'ON'"
         state = f"{running} ? 'läuft' : {finished} ? 'fertig' : {watts} >= 1 ? 'An' : 'Aus'"
+        lit = lambda run, done, rest: f"={running} ? '{run}' : {finished} ? '{done}' : '{rest}'"
         since = plug + "_since"
         detail = f"{running} && {ok(since)} ? 'seit ' + dayjs(items.{since}.state).format('HH:mm') : "
         icon = appliance_icon(front_kind(front), running, size=TILE_NODE)
     detail += f"{fixed(num(plug + '_energy_today'), 2)} + ' kWh heute'"
-    lit = lambda run, done, rest: f"={running} ? '{run}' : {finished} ? '{done}' : '{rest}'"
     pill = label(f"={state}",
                  **{"font-size": "10px", "font-weight": "700", "line-height": "14px", "padding": "0 4px",
                     "border-radius": PILL_R, "white-space": "nowrap", "position": "relative", "top": "-1px",

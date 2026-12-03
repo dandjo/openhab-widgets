@@ -136,7 +136,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 2, 2026, 10:49:13 PM
+timestamp: Dec 3, 2026, 1:15:47 PM
 component: oh-card
 config:
   title: Appliances
@@ -309,12 +309,10 @@ slots:
                         white-space: nowrap
                   - component: Label
                     config:
-                      text: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
-                        !== ''NULL'') ? ([''NULL'', ''UNDEF''].includes(items[props.washer1ProgramProgress].state) ? ''–''
-                        : (items[props.washer1ProgramProgress].displayState || items[props.washer1ProgramProgress].state))
-                        : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
-                        >= 0)) ? ''done'' : ([''NULL'', ''UNDEF''].includes(items[props.washer1OperationState].state) ? ''–''
-                        : (items[props.washer1OperationState].displayState || items[props.washer1OperationState].state))'
+                      text: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
+                        >= 0)) ? ''done'' : [''in betrieb'', ''running'', ''in use''].includes(('''' + items[props.washer1OperationState].state).toLowerCase())
+                        ? ''on'' : ([''NULL'', ''UNDEF''].includes(items[props.washer1OperationState].state) ? ''–'' : (items[props.washer1OperationState].displayState
+                        || items[props.washer1OperationState].state))'
                       style:
                         font-size: 10px
                         font-weight: '700'
@@ -329,16 +327,15 @@ slots:
                         overflow: hidden
                         text-overflow: ellipsis
                         flex: 0 0 auto
-                        border: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
-                          !== ''NULL'') ? ''1px solid #1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' +
-                          items[props.washer1OperationState].state).toLowerCase().indexOf(w) >= 0)) ? ''1px solid #43a047''
-                          : ''1px solid #9e9e9e'''
-                        background: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
-                          !== ''NULL'') ? ''#1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
-                          >= 0)) ? ''#43a047'' : ''rgba(158, 158, 158, 0.18)'''
-                        color: '=(items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
-                          !== ''NULL'') ? ''#ffffff'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
-                          >= 0)) ? ''#ffffff'' : ''#9e9e9e'''
+                        border: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''1px solid #43a047'' : (items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                          !== ''NULL'') ? ''1px solid #1e88e5'' : ''1px solid #9e9e9e'''
+                        background: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#43a047'' : (items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                          !== ''NULL'') ? ''#1e88e5'' : ''rgba(158, 158, 158, 0.18)'''
+                        color: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.washer1OperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#ffffff'' : (items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
+                          !== ''NULL'') ? ''#ffffff'' : ''#9e9e9e'''
               - component: Label
                 config:
                   text: Washing Machine 1
@@ -527,12 +524,10 @@ slots:
                         white-space: nowrap
                   - component: Label
                     config:
-                      text: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
-                        !== ''NULL'') ? ([''NULL'', ''UNDEF''].includes(items[props.dryerProgramProgress].state) ? ''–'' :
-                        (items[props.dryerProgramProgress].displayState || items[props.dryerProgramProgress].state)) : ([''beendet'',
-                        ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
-                        >= 0)) ? ''done'' : ([''NULL'', ''UNDEF''].includes(items[props.dryerOperationState].state) ? ''–''
-                        : (items[props.dryerOperationState].displayState || items[props.dryerOperationState].state))'
+                      text: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
+                        >= 0)) ? ''done'' : [''in betrieb'', ''running'', ''in use''].includes(('''' + items[props.dryerOperationState].state).toLowerCase())
+                        ? ''on'' : ([''NULL'', ''UNDEF''].includes(items[props.dryerOperationState].state) ? ''–'' : (items[props.dryerOperationState].displayState
+                        || items[props.dryerOperationState].state))'
                       style:
                         font-size: 10px
                         font-weight: '700'
@@ -547,16 +542,15 @@ slots:
                         overflow: hidden
                         text-overflow: ellipsis
                         flex: 0 0 auto
-                        border: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
-                          !== ''NULL'') ? ''1px solid #1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' +
-                          items[props.dryerOperationState].state).toLowerCase().indexOf(w) >= 0)) ? ''1px solid #43a047''
-                          : ''1px solid #9e9e9e'''
-                        background: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
-                          !== ''NULL'') ? ''#1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
-                          >= 0)) ? ''#43a047'' : ''rgba(158, 158, 158, 0.18)'''
-                        color: '=(items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
-                          !== ''NULL'') ? ''#ffffff'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
-                          >= 0)) ? ''#ffffff'' : ''#9e9e9e'''
+                        border: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''1px solid #43a047'' : (items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
+                          !== ''NULL'') ? ''1px solid #1e88e5'' : ''1px solid #9e9e9e'''
+                        background: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#43a047'' : (items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
+                          !== ''NULL'') ? ''#1e88e5'' : ''rgba(158, 158, 158, 0.18)'''
+                        color: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dryerOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#ffffff'' : (items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
+                          !== ''NULL'') ? ''#ffffff'' : ''#9e9e9e'''
               - component: Label
                 config:
                   text: Tumble Dryer
@@ -644,12 +638,10 @@ slots:
                         white-space: nowrap
                   - component: Label
                     config:
-                      text: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
-                        !== ''NULL'') ? ([''NULL'', ''UNDEF''].includes(items[props.dishwasherProgramProgress].state) ? ''–''
-                        : (items[props.dishwasherProgramProgress].displayState || items[props.dishwasherProgramProgress].state))
-                        : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
-                        >= 0)) ? ''done'' : ([''NULL'', ''UNDEF''].includes(items[props.dishwasherOperationState].state) ?
-                        ''–'' : (items[props.dishwasherOperationState].displayState || items[props.dishwasherOperationState].state))'
+                      text: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
+                        >= 0)) ? ''done'' : [''in betrieb'', ''running'', ''in use''].includes(('''' + items[props.dishwasherOperationState].state).toLowerCase())
+                        ? ''on'' : ([''NULL'', ''UNDEF''].includes(items[props.dishwasherOperationState].state) ? ''–'' :
+                        (items[props.dishwasherOperationState].displayState || items[props.dishwasherOperationState].state))'
                       style:
                         font-size: 10px
                         font-weight: '700'
@@ -664,16 +656,16 @@ slots:
                         overflow: hidden
                         text-overflow: ellipsis
                         flex: 0 0 auto
-                        border: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
-                          !== ''NULL'') ? ''1px solid #1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' +
-                          items[props.dishwasherOperationState].state).toLowerCase().indexOf(w) >= 0)) ? ''1px solid #43a047''
-                          : ''1px solid #9e9e9e'''
-                        background: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
-                          !== ''NULL'') ? ''#1e88e5'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
-                          >= 0)) ? ''#43a047'' : ''rgba(158, 158, 158, 0.18)'''
-                        color: '=(items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
-                          !== ''NULL'') ? ''#ffffff'' : ([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
-                          >= 0)) ? ''#ffffff'' : ''#9e9e9e'''
+                        border: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''1px solid #43a047'' : (items[props.dishwasherProgramProgress].state !== ''UNDEF'' &&
+                          items[props.dishwasherProgramProgress].state !== ''NULL'') ? ''1px solid #1e88e5'' : ''1px solid
+                          #9e9e9e'''
+                        background: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#43a047'' : (items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
+                          !== ''NULL'') ? ''#1e88e5'' : ''rgba(158, 158, 158, 0.18)'''
+                        color: '=([''beendet'', ''finish'', ''end''].some((w) => ('''' + items[props.dishwasherOperationState].state).toLowerCase().indexOf(w)
+                          >= 0)) ? ''#ffffff'' : (items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
+                          !== ''NULL'') ? ''#ffffff'' : ''#9e9e9e'''
               - component: Label
                 config:
                   text: Dishwasher
