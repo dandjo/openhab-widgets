@@ -35,8 +35,20 @@ props:
     description: 'A line under the value, e.g. today''s energy; usually an expression; empty: none'
     type: TEXT
     required: false
+  - name: share
+    label: Share
+    description: 'A share in a pill beside the value, e.g. the device''s share of the house''s power as 12 %; usually an expression;
+      empty: none'
+    type: TEXT
+    required: false
+  - name: shareOn
+    label: Share lit
+    description: Whether the share's pill is filled in a light shade of the colour (else grey), e.g. while the device draws
+      power; usually an expression
+    type: TEXT
+    required: false
   parameterGroups: []
-timestamp: Oct 25, 2026, 2:07:58 PM
+timestamp: Dec 4, 2026, 4:33:44 PM
 component: div
 config:
   style:
@@ -47,6 +59,7 @@ config:
     min-width: '0'
     display: flex
     flex-direction: column
+    container-type: inline-size
     background: '=items[props.item].state === ''ON'' ? ''color-mix(in srgb, var(--tile-color) 20%, transparent)'' : ''color-mix(in
       srgb, var(--f7-text-color) 6%, transparent)'''
     box-shadow: '=items[props.item].state === ''ON'' ? ''inset 0 0 0 1.5px color-mix(in srgb, var(--tile-color) 60%, transparent)''
@@ -151,7 +164,9 @@ config:
 
     .a-bubble-r { transform-box: fill-box; transform-origin: center; animation: a-bubble-r 2.6s linear infinite; }
 
-    '
+
+    @container (max-width: 91.9px) { .switch-value { flex-direction: column !important; align-items: flex-start !important;
+    gap: 3px !important; } }'
 slots:
   default:
   - component: div
@@ -159,7 +174,7 @@ slots:
       style:
         display: flex
         justify-content: space-between
-        align-items: flex-start
+        align-items: center
     slots:
       default:
       - component: oh-icon
@@ -168,13 +183,28 @@ slots:
           state: =items[props.item].state
           width: 22
           height: 22
-      - component: Label
+      - component: div
         config:
-          text: '=items[props.item].state === ''ON'' ? ''On'' : ''Off'''
           style:
-            font-size: 11px
-            font-weight: '700'
-            opacity: '0.7'
+            width: 20px
+            height: 20px
+            flex: 0 0 auto
+            box-sizing: border-box
+            border-radius: 50%
+            display: flex
+            align-items: center
+            justify-content: center
+            border: '=items[props.item].state === ''ON'' ? ''1.5px solid var(--tile-color)'' : ''1.5px solid #9e9e9e'''
+            background: '=items[props.item].state === ''ON'' ? ''var(--tile-color)'' : ''rgba(158, 158, 158, 0.14)'''
+            color: '=items[props.item].state === ''ON'' ? ''#ffffff'' : ''#9e9e9e'''
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease
+        slots:
+          default:
+          - component: oh-icon
+            config:
+              icon: material:power_settings_new
+              width: 14
+              height: 14
   - component: Label
     config:
       text: =props.title
@@ -186,16 +216,45 @@ slots:
         font-weight: '600'
         margin-top: 5px
         line-height: 16px
-  - component: Label
+  - component: div
     config:
-      text: =props.value || ''
       style:
-        white-space: nowrap
-        overflow: hidden
-        text-overflow: ellipsis
-        font-size: 12px
-        opacity: '0.7'
-        line-height: 15px
+        display: flex
+        align-items: center
+        gap: 8px
+        min-width: '0'
+      class: switch-value
+    slots:
+      default:
+      - component: Label
+        config:
+          text: =props.value || ''
+          style:
+            white-space: nowrap
+            overflow: hidden
+            text-overflow: ellipsis
+            font-size: 12px
+            opacity: '0.7'
+            line-height: 15px
+            flex: 0 1 auto
+            min-width: '0'
+      - component: Label
+        config:
+          text: =props.share
+          style:
+            font-size: 10px
+            font-weight: '700'
+            line-height: 14px
+            padding: 0 4px
+            border-radius: 6px
+            white-space: nowrap
+            position: relative
+            top: -1px
+            border: '=props.shareOn ? ''1px solid color-mix(in srgb, var(--tile-color) 55%, #ffffff)'' : ''1px solid #9e9e9e'''
+            background: '=props.shareOn ? ''color-mix(in srgb, var(--tile-color) 55%, #ffffff)'' : ''rgba(158, 158, 158, 0.18)'''
+            color: '=props.shareOn ? ''#212121'' : ''#9e9e9e'''
+            flex: none
+          visible: =!!props.share
   - component: Label
     config:
       text: =props.energy || ''

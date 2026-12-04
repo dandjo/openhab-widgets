@@ -21,6 +21,12 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: homePower
+    label: Home Active Power
+    description: Number:Power item
+    type: TEXT
+    required: true
+    context: item
   - name: bicycleBatteriesSwitch
     label: Bicycle Batteries Switch
     description: Switch item
@@ -94,7 +100,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Nov 15, 2026, 9:47:20 AM
+timestamp: Dec 4, 2026, 4:33:44 PM
 component: oh-card
 config:
   title: Switches
@@ -225,6 +231,9 @@ slots:
               color: '#8d6e63'
               value: =Math.round((Number(items[props.coffeeMachinePower].numericState) || 0)) + ' W'
               energy: =((Number(items[props.coffeeMachineEnergyToday].numericState) || 0)).toFixed(2) + ' kWh'
+              share: '=((v) => v > 0 && v < 1 ? ''<1 %'' : Math.round(v) + '' %'')(Math.min(100, Math.max(0, (Number(items[props.coffeeMachinePower].numericState)
+                || 0)) / Math.max(1, (Number(items[props.homePower].numericState) || 0)) * 100))'
+              shareOn: =Math.abs((Number(items[props.coffeeMachinePower].numericState) || 0)) > 2
           - component: widget:switch-tile
             config:
               item: =props.bicycleBatteriesSwitch
@@ -233,6 +242,9 @@ slots:
               color: '#7cb342'
               value: =Math.round((Number(items[props.bicycleBatteriesPower].numericState) || 0)) + ' W'
               energy: =((Number(items[props.bicycleBatteriesEnergyToday].numericState) || 0)).toFixed(2) + ' kWh'
+              share: '=((v) => v > 0 && v < 1 ? ''<1 %'' : Math.round(v) + '' %'')(Math.min(100, Math.max(0, (Number(items[props.bicycleBatteriesPower].numericState)
+                || 0)) / Math.max(1, (Number(items[props.homePower].numericState) || 0)) * 100))'
+              shareOn: =Math.abs((Number(items[props.bicycleBatteriesPower].numericState) || 0)) > 2
           - component: widget:switch-tile
             config:
               item: =props.office1Switch
@@ -241,6 +253,9 @@ slots:
               color: '#ab47bc'
               value: =Math.round((Number(items[props.office1Power].numericState) || 0)) + ' W'
               energy: =((Number(items[props.office1EnergyToday].numericState) || 0)).toFixed(2) + ' kWh'
+              share: '=((v) => v > 0 && v < 1 ? ''<1 %'' : Math.round(v) + '' %'')(Math.min(100, Math.max(0, (Number(items[props.office1Power].numericState)
+                || 0)) / Math.max(1, (Number(items[props.homePower].numericState) || 0)) * 100))'
+              shareOn: =Math.abs((Number(items[props.office1Power].numericState) || 0)) > 2
           - component: widget:switch-tile
             config:
               item: =props.office2Switch
@@ -249,6 +264,9 @@ slots:
               color: '#ab47bc'
               value: =Math.round((Number(items[props.office2Power].numericState) || 0)) + ' W'
               energy: =((Number(items[props.office2EnergyToday].numericState) || 0)).toFixed(2) + ' kWh'
+              share: '=((v) => v > 0 && v < 1 ? ''<1 %'' : Math.round(v) + '' %'')(Math.min(100, Math.max(0, (Number(items[props.office2Power].numericState)
+                || 0)) / Math.max(1, (Number(items[props.homePower].numericState) || 0)) * 100))'
+              shareOn: =Math.abs((Number(items[props.office2Power].numericState) || 0)) > 2
           - component: widget:switch-tile
             config:
               item: =props.terraceLightSwitch
@@ -257,3 +275,6 @@ slots:
               color: '#fbc02d'
               value: =Math.round((Number(items[props.terraceLightPower].numericState) || 0)) + ' W'
               energy: =((Number(items[props.terraceLightEnergyToday].numericState) || 0)).toFixed(2) + ' kWh'
+              share: '=((v) => v > 0 && v < 1 ? ''<1 %'' : Math.round(v) + '' %'')(Math.min(100, Math.max(0, (Number(items[props.terraceLightPower].numericState)
+                || 0)) / Math.max(1, (Number(items[props.homePower].numericState) || 0)) * 100))'
+              shareOn: =Math.abs((Number(items[props.terraceLightPower].numericState) || 0)) > 2

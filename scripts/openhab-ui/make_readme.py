@@ -49,8 +49,9 @@ OVERVIEW = [
      "`flow-link` and `flow-node`. The recording and the dark screenshot show it with demo powers; today's energies "
      "and the comparisons are those of the moment shown."),
     ("switches-card", "Switches", "The switchable plugs under the energy flow as `switch-tile`s, five abreast, three "
-     "on a phone: icon, *On* or *Off*, name, power and today's energy; a tap anywhere switches, and while on a tile is "
-     "tinted and outlined in its colour."),
+     "on a phone: icon, a round on/off badge, name, power with its share of the house's power in a pill (filled "
+     "while it draws more than 2 W) and today's energy; a tap anywhere switches, and while on a tile is tinted and "
+     "outlined in its colour."),
     ("appliances-card", "Appliances", "Washing machines, dryer and dishwasher as small tiles like the energy flow's "
      "other consumers: each drawn inside a ring filled with the program progress, the rest of it pulsing and the arc "
      "in step with it, drums and paddles turning and the spray arm spraying while they run; beside it its power with "
@@ -389,9 +390,12 @@ config:
   options: 1=1;2=2;3=3
   color: "#26a69a"
 """, img("state-bars.png", "Segmented bars")))
-md.append(section("Switch tile", "switch-tile", """A plug or device as a small tile: its icon, *On* or *Off*, the name
-and a value such as its power; a tap anywhere switches it. While on it is tinted and outlined in its colour. Put
-several in a grid, e.g. `grid-template-columns: repeat(auto-fill, minmax(120px, 1fr))`.""", """
+md.append(section("Switch tile", "switch-tile", """A plug or device as a small tile: its icon, a round on/off badge
+with the power symbol (filled in its colour while on, grey while off), the name and a value such as its power; a tap
+anywhere switches it. While on it is tinted and outlined in its colour. An optional `share` (e.g. its share of the
+house's power, `12 %`) stands in a pill beside the value (under it in a tile narrower than 110 px), filled in a
+light shade of the colour while `shareOn` is true, grey otherwise. Put several in a grid, e.g.
+`grid-template-columns: repeat(auto-fill, minmax(120px, 1fr))`.""", """
 component: widget:switch-tile
 config:
   item: coffee_machine_switch

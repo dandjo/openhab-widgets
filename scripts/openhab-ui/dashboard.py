@@ -1616,6 +1616,20 @@ def ring_badge(x, y, name, color, on, r=12, text=False):
                      mark])
 
 
+def power_badge(on, color):
+    """A round on/off badge with the power symbol in a tile, as ring_badge() draws one on the star's ring: 20 px,
+    filled in color with a white symbol while on (an expression without '='), grey while off (outline and symbol grey
+    on a faint grey); color a CSS colour, e.g. var(--tile-color). In the switch tiles instead of An or Aus (user,
+    2026-12-04)."""
+    return div([comp("oh-icon", {"icon": "material:power_settings_new", "width": 14, "height": 14})],
+               **{"width": "20px", "height": "20px", "flex": "0 0 auto", "box-sizing": "border-box",
+                  "border-radius": "50%", "display": "flex", "align-items": "center", "justify-content": "center",
+                  "border": f"={on} ? '1.5px solid {color}' : '1.5px solid {BADGE_OFF}'",
+                  "background": f"={on} ? '{color}' : '{rgba(BADGE_OFF, 0.14)}'",
+                  "color": f"={on} ? '#ffffff' : '{BADGE_OFF}'",
+                  "transition": "background 0.2s ease, border-color 0.2s ease, color 0.2s ease"})
+
+
 def active_ring(xy, color, active, arc):
     """What a working node shows on its ring: the whole ring pulsing strongly in its colour (a-full), swelling at
     its brightest; where an arc
@@ -1934,14 +1948,21 @@ def with_share(value, power, color=None, threshold=None, gap="8px"):
     more than threshold, grey tinted at rest; always at rest without color. gap apart (user, 2026-12-02: 4 px, then
     6 px, then a touch more) and raised 1 px: centred on its box, it stood about 0.7 px below the middle of the
     power's digits, which the space a line keeps for descenders pushes up (user: "vertikal mittig zum Text")."""
-    on = flowing(power, threshold) if color else None
-    pick = (lambda lit, rest: f"={on} ? '{lit}' : '{rest}'") if on else (lambda lit, rest: rest)
-    share = label(f"={share_text(power)}",
-                  **{"font-size": "10px", "font-weight": "700", "line-height": "14px", "padding": "0 4px",
-                     "border-radius": PILL_R, "white-space": "nowrap", "position": "relative", "top": "-1px",
-                     "border": pick(f"1px solid {color}", f"1px solid {BADGE_OFF}"),
-                     "background": pick(color, "rgba(158, 158, 158, 0.18)"), "color": pick(SHARE_INK, BADGE_OFF)})
+    share = share_badge(f"={share_text(power)}", flowing(power, threshold) if color else None, color)
     return div([value, share], **{"display": "flex", "align-items": "center", "gap": gap, "white-space": "nowrap"})
+
+
+def share_badge(text, on=None, fill=None, visible=None, **style):
+    """The pill of a share beside a power (with_share(), switch_tile_widget()): text 10 px bold; filled in fill with
+    dark text while on (an expression), grey tinted with grey text at rest; always at rest without on. Raised 1 px,
+    so it stands in the middle of the power's digits; style: more CSS after its own."""
+    pick = (lambda lit, rest: f"={on} ? '{lit}' : '{rest}'") if on else (lambda lit, rest: rest)
+    return label(text, visible,
+                 **{"font-size": "10px", "font-weight": "700", "line-height": "14px", "padding": "0 4px",
+                    "border-radius": PILL_R, "white-space": "nowrap", "position": "relative", "top": "-1px",
+                    "border": pick(f"1px solid {fill}", f"1px solid {BADGE_OFF}"),
+                    "background": pick(fill, "rgba(158, 158, 158, 0.18)"), "color": pick(SHARE_INK, BADGE_OFF),
+                    **style})
 
 
 def strip_lines(power, name, energy, share=True, color=None, threshold=None):
@@ -4640,40 +4661,68 @@ def role_widget(uid, builder):
     return comp(f"widget:{uid}", {p: i for i, p in props.items()})
 
 
+# a switch tile's share pill while lit: its colour lightened as the strip's pastel colours are, so the dark text of
+# every share pill reads on it (on the full colours it would not on the purple and brown ones, white not on the
+# yellow and green ones)
+SWITCH_SHARE_FILL = "color-mix(in srgb, var(--tile-color) 55%, #ffffff)"
+SWITCH_STANDBY = 2  # W, at most what a switched-on plug draws idle (the coffee machine's 1 to 2 W): its pill at rest
+# a switch tile too narrow for a four-digit power and its share's pill side by side (about 89 px with "100 %"; 92 px
+# of content is a tile of 110 px: the overview's two columns up to about 1650 px window width): the pill under the
+# power instead of cutting it (container query on the tile, which measures its content box)
+SWITCH_NARROW = ("@container (max-width: 91.9px) { .switch-value { flex-direction: column !important; "
+                 "align-items: flex-start !important; gap: 3px !important; } }")
+
+
 def switch_tile_widget():
-    """The widget every switch tile is an instance of: a plug or device as a small card, its icon and An or Aus, name,
-    a value and an optional second one (e.g. power and today's energy); a tap anywhere switches it; while on it is
-    tinted and outlined in its colour."""
+    """The widget every switch tile is an instance of: a plug or device as a small card, its icon and a round on/off
+    badge (power_badge(); An or Aus before 2026-12-04), name, a value and an optional second one (e.g. power and
+    today's energy); a tap anywhere switches it; while on it is tinted and outlined in its colour. With share, a
+    share (e.g. of the house's power) in a pill beside the value as the tiles under the energy flow show theirs
+    (share_badge(); user, 2026-12-04): filled in a light shade of the tile's colour while shareOn, grey at rest; under
+    the value where the tile is too narrow for both (SWITCH_NARROW)."""
     on = "items[props.item].state === 'ON'"
     line = {"white-space": "nowrap", "overflow": "hidden", "text-overflow": "ellipsis"}
-    return div([div([comp("oh-icon", {"icon": "=props.icon", "state": "=items[props.item].state", "width": 22,
+    value = div([label("=props.value || ''", **{**line, "font-size": "12px", "opacity": "0.7", "line-height": "15px",
+                                                "flex": "0 1 auto", "min-width": "0"}),
+                 share_badge("=props.share", "props.shareOn", SWITCH_SHARE_FILL, "=!!props.share", flex="none")],
+                **{"display": "flex", "align-items": "center", "gap": "8px", "min-width": "0"})
+    value["config"]["class"] = "switch-value"
+    tile = div([div([comp("oh-icon", {"icon": "=props.icon", "state": "=items[props.item].state", "width": 22,
                                       "height": 22}),
-                     label(f"={on} ? 'An' : 'Aus'", **{"font-size": "11px", "font-weight": "700", "opacity": "0.7"})],
-                    **{"display": "flex", "justify-content": "space-between", "align-items": "flex-start"}),
+                     power_badge(on, "var(--tile-color)")],
+                    **{"display": "flex", "justify-content": "space-between", "align-items": "center"}),
                 label("=props.title", **{**line, "font-size": "13px", "font-weight": "600", "margin-top": "5px",
                                          "line-height": "16px"}),
-                label("=props.value || ''", **{**line, "font-size": "12px", "opacity": "0.7", "line-height": "15px"}),
+                value,
                 label("=props.energy || ''", visible="=!!props.energy",
                       **{**line, "font-size": "11px", "opacity": "0.55", "line-height": "14px"}),
                 toggle_link("=props.item", "12px")],
                **{"--tile-color": "=props.color || '#78909c'", "position": "relative", "padding": "8px 9px",
                   "border-radius": "12px", "min-width": "0", "display": "flex", "flex-direction": "column",
+                  "container-type": "inline-size",
                   "background": f"={on} ? 'color-mix(in srgb, var(--tile-color) 20%, transparent)' : '{TILE_BG}'",
                   "box-shadow": f"={on} ? 'inset 0 0 0 1.5px color-mix(in srgb, var(--tile-color) 60%, transparent)' : "
                                 "'none'"})
+    tile["config"]["stylesheet"] = SWITCH_NARROW
+    return tile
 
 
-def switch_tile(title, icon, item, color, value, energy=None):
+def switch_tile(title, icon, item, color, value, energy=None, share=None, share_on=None):
     cfg = {"item": item, "title": title, "icon": icon, "color": color, "value": value}
     if energy:
         cfg["energy"] = energy
+    if share:
+        cfg["share"], cfg["shareOn"] = share, share_on
     return comp("widget:switch-tile", cfg)
 
 
 def switch_tiles():
-    """The switches under the energy flow, five abreast, three on a phone, with power and today's energy."""
+    """The switches under the energy flow, five abreast, three on a phone, with power, its share of the house's power
+    now in a pill (lit above SWITCH_STANDBY; user, 2026-12-04) and today's energy."""
     tiles = [switch_tile(title, icon, item, color, value,
-                         f"={fixed(num(item.replace('_switch', '_energy_today')), 2)} + ' kWh'")
+                         f"={fixed(num(item.replace('_switch', '_energy_today')), 2)} + ' kWh'",
+                         f"={share_text(num(item.replace('_switch', '_power')))}",
+                         f"={flowing(num(item.replace('_switch', '_power')), SWITCH_STANDBY)}")
              for title, icon, item, color, value in SWITCHES]
     return div(tiles, **{"display": "grid", "gap": "6px",
                          "grid-template-columns": f"={NARROW} ? 'repeat(3, minmax(0, 1fr))' : "
@@ -12438,7 +12487,11 @@ SWITCH_TILE_PARAMS = [SWITCH_ITEM, param("title", "Title", "Name of the plug or 
                       param("color", "Colour", "Colour of the tile while on as #rrggbb", default="#78909c"),
                       param("value", "Value", "A line under the name, e.g. the power; usually an expression"),
                       param("energy", "Second value", "A line under the value, e.g. today's energy; usually an "
-                            "expression; empty: none")]
+                            "expression; empty: none"),
+                      param("share", "Share", "A share in a pill beside the value, e.g. the device's share of the "
+                            "house's power as 12 %; usually an expression; empty: none"),
+                      param("shareOn", "Share lit", "Whether the share's pill is filled in a light shade of the "
+                            "colour (else grey), e.g. while the device draws power; usually an expression")]
 SWITCH_ROW_PARAMS = [
     dict(param("item", "Item", "The switch item", required=True), context="item"),
     param("title", "Title", "Name of the switch", required=True),

@@ -240,21 +240,23 @@ Needs `flow-link`, `flow-node`.
 
 ### Switches: `switches-card`
 
-The switchable plugs under the energy flow as `switch-tile`s, five abreast, three on a phone: icon, *On* or *Off*, name,
-power and today's energy; a tap anywhere switches, and while on a tile is tinted and outlined in its colour.
+The switchable plugs under the energy flow as `switch-tile`s, five abreast, three on a phone: icon, a round on/off
+badge, name, power with its share of the house's power in a pill (filled while it draws more than 2 W) and today's
+energy; a tap anywhere switches, and while on a tile is tinted and outlined in its colour.
 
 Needs `switch-tile`.
 
 ![Switches](screenshots/switches-card.png)
 
 <details>
-<summary>15 props</summary>
+<summary>16 props</summary>
 
 | Prop | Item | Item type |
 |---|---|---|
 | `coffeeMachineSwitch` | Coffee Machine Switch | Switch |
 | `coffeeMachinePower` | Coffee Machine Power | Number:Power |
 | `coffeeMachineEnergyToday` | Coffee Machine Energy Today | Number:Energy |
+| `homePower` | Home Active Power | Number:Power |
 | `bicycleBatteriesSwitch` | Bicycle Batteries Switch | Switch |
 | `bicycleBatteriesPower` | Bicycle Batteries Power | Number:Power |
 | `bicycleBatteriesEnergyToday` | Bicycle Batteries Energy Today | Number:Energy |
@@ -954,9 +956,11 @@ config:
 
 ### Switch tile: `switch-tile`
 
-A plug or device as a small tile: its icon, *On* or *Off*, the name and a value such as its power; a tap anywhere
-switches it. While on it is tinted and outlined in its colour. Put several in a grid, e.g. `grid-template-columns:
-repeat(auto-fill, minmax(120px, 1fr))`.
+A plug or device as a small tile: its icon, a round on/off badge with the power symbol (filled in its colour while on,
+grey while off), the name and a value such as its power; a tap anywhere switches it. While on it is tinted and outlined
+in its colour. An optional `share` (e.g. its share of the house's power, `12 %`) stands in a pill beside the value
+(under it in a tile narrower than 110 px), filled in a light shade of the colour while `shareOn` is true, grey
+otherwise. Put several in a grid, e.g. `grid-template-columns: repeat(auto-fill, minmax(120px, 1fr))`.
 
 ![Switch tiles](screenshots/switch-tiles.png)
 
@@ -978,6 +982,8 @@ config:
 | `color` | Colour of the tile while on as #rrggbb | TEXT | `#78909c` |
 | `value` | A line under the name, e.g. the power; usually an expression | TEXT |  |
 | `energy` | A line under the value, e.g. today's energy; usually an expression; empty: none | TEXT |  |
+| `share` | A share in a pill beside the value, e.g. the device's share of the house's power as 12 %; usually an expression; empty: none | TEXT |  |
+| `shareOn` | Whether the share's pill is filled in a light shade of the colour (else grey), e.g. while the device draws power; usually an expression | TEXT |  |
 
 ### On/off pill: `power-pill`
 
