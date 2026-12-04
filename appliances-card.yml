@@ -52,7 +52,7 @@ props:
     required: true
     context: item
   - name: washingMachine2Since
-    label: Washing Machine 2 Running Since
+    label: Washer 2 Running Since
     description: DateTime item
     type: TEXT
     required: true
@@ -142,7 +142,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 4, 2026, 6:19:22 PM
+timestamp: Dec 4, 2026, 7:18:04 PM
 component: oh-card
 config:
   title: Appliances
@@ -296,6 +296,13 @@ slots:
                 min-width: '0'
             slots:
               default:
+              - component: Label
+                config:
+                  text: Washer 1
+                  style:
+                    font-size: 11px
+                    font-weight: '700'
+                    white-space: nowrap
               - component: div
                 config:
                   style:
@@ -310,8 +317,8 @@ slots:
                       text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine1Power].state) ? ''–'' : ((Number(items[props.washingMachine1Power].numericState)
                         || 0) / 1000).toFixed(3) + '' kW'')'
                       style:
-                        font-size: 13px
-                        font-weight: '700'
+                        font-size: 11px
+                        opacity: '0.5'
                         white-space: nowrap
                   - component: Label
                     config:
@@ -332,13 +339,6 @@ slots:
                           : ''rgba(158, 158, 158, 0.18)'''
                         color: '=Math.abs((Number(items[props.washingMachine1Power].numericState) || 0)) > 10 ? ''#212121''
                           : ''#9e9e9e'''
-              - component: Label
-                config:
-                  text: Washing Machine 1
-                  style:
-                    font-size: 11px
-                    opacity: '0.7'
-                    white-space: nowrap
               - component: div
                 config:
                   style:
@@ -421,6 +421,13 @@ slots:
                 min-width: '0'
             slots:
               default:
+              - component: Label
+                config:
+                  text: Washer 2
+                  style:
+                    font-size: 11px
+                    font-weight: '700'
+                    white-space: nowrap
               - component: div
                 config:
                   style:
@@ -435,8 +442,8 @@ slots:
                       text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine2Power].state) ? ''–'' : ((Number(items[props.washingMachine2Power].numericState)
                         || 0) / 1000).toFixed(3) + '' kW'')'
                       style:
-                        font-size: 13px
-                        font-weight: '700'
+                        font-size: 11px
+                        opacity: '0.5'
                         white-space: nowrap
                   - component: Label
                     config:
@@ -457,13 +464,6 @@ slots:
                           : ''rgba(158, 158, 158, 0.18)'''
                         color: '=Math.abs((Number(items[props.washingMachine2Power].numericState) || 0)) > 10 ? ''#212121''
                           : ''#9e9e9e'''
-              - component: Label
-                config:
-                  text: Washing Machine 2
-                  style:
-                    font-size: 11px
-                    opacity: '0.7'
-                    white-space: nowrap
               - component: div
                 config:
                   style:
@@ -537,6 +537,13 @@ slots:
                 min-width: '0'
             slots:
               default:
+              - component: Label
+                config:
+                  text: Tumble Dryer
+                  style:
+                    font-size: 11px
+                    font-weight: '700'
+                    white-space: nowrap
               - component: div
                 config:
                   style:
@@ -551,8 +558,8 @@ slots:
                       text: '=([''NULL'', ''UNDEF''].includes(items[props.tumbleDryerPower].state) ? ''–'' : ((Number(items[props.tumbleDryerPower].numericState)
                         || 0) / 1000).toFixed(3) + '' kW'')'
                       style:
-                        font-size: 13px
-                        font-weight: '700'
+                        font-size: 11px
+                        opacity: '0.5'
                         white-space: nowrap
                   - component: Label
                     config:
@@ -573,13 +580,6 @@ slots:
                           : ''rgba(158, 158, 158, 0.18)'''
                         color: '=Math.abs((Number(items[props.tumbleDryerPower].numericState) || 0)) > 10 ? ''#212121'' :
                           ''#9e9e9e'''
-              - component: Label
-                config:
-                  text: Tumble Dryer
-                  style:
-                    font-size: 11px
-                    opacity: '0.7'
-                    white-space: nowrap
               - component: div
                 config:
                   style:
@@ -664,6 +664,13 @@ slots:
                 min-width: '0'
             slots:
               default:
+              - component: Label
+                config:
+                  text: Dishwasher
+                  style:
+                    font-size: 11px
+                    font-weight: '700'
+                    white-space: nowrap
               - component: div
                 config:
                   style:
@@ -678,8 +685,8 @@ slots:
                       text: '=([''NULL'', ''UNDEF''].includes(items[props.dishwasherPower].state) ? ''–'' : ((Number(items[props.dishwasherPower].numericState)
                         || 0) / 1000).toFixed(3) + '' kW'')'
                       style:
-                        font-size: 13px
-                        font-weight: '700'
+                        font-size: 11px
+                        opacity: '0.5'
                         white-space: nowrap
                   - component: Label
                     config:
@@ -699,13 +706,6 @@ slots:
                         background: '=Math.abs((Number(items[props.dishwasherPower].numericState) || 0)) > 10 ? ''#aed581''
                           : ''rgba(158, 158, 158, 0.18)'''
                         color: '=Math.abs((Number(items[props.dishwasherPower].numericState) || 0)) > 10 ? ''#212121'' : ''#9e9e9e'''
-              - component: Label
-                config:
-                  text: Dishwasher
-                  style:
-                    font-size: 11px
-                    opacity: '0.7'
-                    white-space: nowrap
               - component: div
                 config:
                   style:

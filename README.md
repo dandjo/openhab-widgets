@@ -138,29 +138,29 @@ A regular star around the house: PV, heat pump, air conditioner, E-Car, the hous
 battery and grid, each with its power and today's energy; each consumer's share of the house's power in a pill on its
 line, and the house's ring as a pie of that power, the rest no known consumer draws in grey. Under the star a strip
 names that rest, the house's power less the star's consumers as Other consumers with its share of the house's power in a
-pill, over a row of tiles: first the house, its node as the star draws it beside its power and today's energy, then the
+pill, over a row of tiles: first the house, its node as in the star beside its name, power and today's energy, then the
 consumers outside the star that no switch tile shows (network, media, refrigerator) as tiles like the house's, each with
-its device drawn as a node of the star that pulses while it draws more than its standby, its power with its share of the
-house's power in a pill, name and today's energy, opening its device's page with a tap, and what no meter counts; all
-tiles equally wide in columns, sorted by power. Every node is one grey ring around its drawing, the ring carrying what
-the node shows beyond it; a working ring and its arc swell inwards and outwards at their brightest, about half again as
-wide as at rest. Dots run along the lines in the direction of the flow at four speeds and slide under the node rims;
-while power flows through a node, its ring pulses in its colour. The icons move with the power (sun rays, dots down the
-air streams and along the pylon's wires, a pulsing bolt over the middle of the charging car, sparkles twinkling while
-the appliances run, the battery filled to its state of charge, the ventilation unit's fan turning and its air arrows
-flowing, fresh air in and used air out), the heat pump, outdoor and indoor unit, its fan with its compressor: while only
-its electric heaters run it stands and the energy only flows. Badges just outside the rings tell what the heat pump does
-(space heating, hot water, defrost, a red bolt while only its electric heaters run), the air conditioner's mode
-(heating, cooling, drying, fan, automatic) and the ventilation's level; a badge is filled in its colour while its device
-works and grey otherwise. A running timer covers its device's ring with an arc, full at what it was last set to, the
-battery's ring is filled with its state of charge, and the heat pump's, while it charges the tank, towards the charge's
-expected end; beside such an arc the rest of the ring pulses softly and, while the node works, the arc pulses in step
-with it, brightest and widest with it. A tap on a node opens its device's page of my installation, on the house and the
-appliances a popup of their own. Under the star a tile: the house as its node inside the pie of what the consumers draw,
-with its power and today's energy against yesterday's at this time in a pill (the difference in kWh). PV's energy is the
-strings' generation: a hybrid inverter's own day yield counts the battery's discharge and leaves out what charges the
-battery. The card places its lines and nodes as `flow-link` and `flow-node`. The recording and the dark screenshot show
-it with demo powers; today's energies and the comparisons are those of the moment shown.
+its device drawn as a node of the star that pulses while it draws more than its standby, its name, its power with its
+share of the house's power in a pill and today's energy, opening its device's page with a tap, and what no meter counts;
+all tiles equally wide in columns, sorted by power. Every node is one grey ring around its drawing, the ring carrying
+what the node shows beyond it; a working ring and its arc swell inwards and outwards at their brightest, about half
+again as wide as at rest. Dots run along the lines in the direction of the flow at four speeds and slide under the node
+rims; while power flows through a node, its ring pulses in its colour. The icons move with the power (sun rays, dots
+down the air streams and along the pylon's wires, a pulsing bolt over the middle of the charging car, sparkles twinkling
+while the appliances run, the battery filled to its state of charge, the ventilation unit's fan turning and its air
+arrows flowing, fresh air in and used air out), the heat pump, outdoor and indoor unit, its fan with its compressor:
+while only its electric heaters run it stands and the energy only flows. Badges just outside the rings tell what the
+heat pump does (space heating, hot water, defrost, a red bolt while only its electric heaters run), the air
+conditioner's mode (heating, cooling, drying, fan, automatic) and the ventilation's level; a badge is filled in its
+colour while its device works and grey otherwise. A running timer covers its device's ring with an arc, full at what it
+was last set to, the battery's ring is filled with its state of charge, and the heat pump's, while it charges the tank,
+towards the charge's expected end; beside such an arc the rest of the ring pulses softly and, while the node works, the
+arc pulses in step with it, brightest and widest with it. A tap on a node opens its device's page of my installation, on
+the house and the appliances a popup of their own. Under the star a tile: the house as its node inside the pie of what
+the consumers draw, with its power and today's energy against yesterday's at this time in a pill (the difference in
+kWh). PV's energy is the strings' generation: a hybrid inverter's own day yield counts the battery's discharge and
+leaves out what charges the battery. The card places its lines and nodes as `flow-link` and `flow-node`. The recording
+and the dark screenshot show it with demo powers; today's energies and the comparisons are those of the moment shown.
 
 Needs `flow-link`, `flow-node`.
 
@@ -276,10 +276,10 @@ Needs `switch-tile`.
 
 Washing machines, dryer and dishwasher as small tiles like the energy flow's other consumers: each drawn inside a ring
 filled with the program progress, the rest of it pulsing and the arc in step with it, drums and paddles turning and the
-spray arm spraying while they run; beside it its power with its share of the house's power in a pill as the other
-consumers', its name, and when it will be done with the time left (the plug machine: since when it runs and for how
-long), "done" once it is, or today's energy. A machine without progress pulses its whole ring. The appliances' popup
-keeps them as `appliance-tile`s. The screenshot shows it with demo values.
+spray arm spraying while they run; beside it its name, its power with its share of the house's power in a pill as the
+other consumers', and when it will be done with the time left (the plug machine: since when it runs and for how long),
+"done" once it is, or today's energy. A machine without progress pulses its whole ring. The appliances' popup keeps them
+as `appliance-tile`s. The screenshot shows it with demo values.
 
 Needs `appliance-icon`.
 
@@ -298,7 +298,7 @@ Needs `appliance-icon`.
 | `washer1ProgramRemainingTime` | Miele Washing Machine WWG360 Program Remaining Time | Number |
 | `washingMachine1EnergyToday` | Washing Machine 1 Energy Today | Number:Energy |
 | `washingMachine2Power` | Washing Machine 2 Power | Number:Power |
-| `washingMachine2Since` | Washing Machine 2 Running Since | DateTime |
+| `washingMachine2Since` | Washer 2 Running Since | DateTime |
 | `washingMachine2Finished` | Washing Machine 2 Finished | Switch |
 | `washingMachine2EnergyToday` | Washing Machine 2 Energy Today | Number:Energy |
 | `dryerProgramProgress` | Miele Tumble Dryer TWC560WP Program Progress | Number:Dimensionless |

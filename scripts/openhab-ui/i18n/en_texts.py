@@ -42,7 +42,8 @@ EN = {
     "Herkunft": "Source",
     "Strompreis gesamt": "Electricity price", "Läuft": "Running", "nichts": "nothing", "lädt": "charging",
     "CO₂": "CO₂", "Luftfeuchtigkeit": "Humidity", "Stufe": "Level", "Timer": "Timer", "Geschirrspüler": "Dishwasher",
-    "Waschmaschine 1": "Washing Machine 1", "Waschmaschine 2": "Washing Machine 2",
+    # "Washer", not "Washing Machine": the bold name fits the appliances' small tiles (user, 2026-12-04)
+    "Waschmaschine 1": "Washer 1", "Waschmaschine 2": "Washer 2",
     "Wäschetrockner": "Tumble Dryer", "Kühlschrank": "Refrigerator", "Kaffeemaschine": "Coffee Machine",
     "Netzwerk": "Network", "Büro 1": "Office 1", "Büro 2": "Office 2", "Wohnzimmer Medien": "Living Room Media",
     "Fahrradakkus": "Bicycle Batteries", "E-Bikes": "E-Bikes", "Terrassenlicht": "Terrace Light", "E-Auto": "E-Car",
@@ -170,7 +171,7 @@ EN = {
     "Klimaanlage Geräteenergie heute": "Air Conditioning Unit Energy Today",
     "Klimaanlage Geräteenergie gesamt": "Air Conditioning Unit Energy Total",
     "Klimaanlage Timer eingestellt": "Air Conditioning Timer Set", "Lüftung Timer eingestellt": "Ventilation Timer Set",
-    "Waschmaschine 2 läuft seit": "Washing Machine 2 Running Since", "Wetter": "Weather",
+    "Waschmaschine 2 läuft seit": "Washer 2 Running Since", "Wetter": "Weather",
     "Wetter Stundenprognose": "Weather Hourly Forecast", "Wetter Tag": "Weather Day",
     "Wetter Stunden der fünf Tage": "Weather Hours of the Five Days",
     "Wetter Viertelstunden der fünf Tage": "Weather Quarter Hours of the Five Days",

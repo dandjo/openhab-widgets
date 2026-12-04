@@ -1970,19 +1970,25 @@ def share_badge(text, on=None, fill=None, visible=None, **style):
                     **style})
 
 
+# a small tile's name on top and the plain lines under it (strip_lines(), appliance_small_tile()); user, 2026-12-04:
+# the name bold, the power under it as the line under that (the power in 13 px bold on top, the name in 11 px at 70 %
+# under it before); the name stays 11 px: in 13 px Waschmaschine 1 would stand 21 px over a tile of 172 px
+TILE_NAME = {"font-size": "11px", "font-weight": "700", "white-space": "nowrap"}
+TILE_TEXT = {"font-size": "11px", "opacity": "0.5", "white-space": "nowrap"}
+
+
 def strip_lines(power, name, energy, share=True, color=None, threshold=None):
-    """A tile's lines: its power with its share of the house's power in a pill (with_share(); not for the house
-    itself, share False), its name and today's energy."""
-    value = label(f"={power_text(power)}", **{"font-size": "13px", "font-weight": "700", "white-space": "nowrap"})
-    return [with_share(value, power, color, threshold) if share else value,
-            label(name, **{"font-size": "11px", "opacity": "0.7", "white-space": "nowrap"}),
-            label(kwh(energy), **{"font-size": "11px", "opacity": "0.5", "white-space": "nowrap"})]
+    """A tile's lines: its name in bold (TILE_NAME), under it its power with its share of the house's power in a
+    pill (with_share(); not for the house itself, share False) and today's energy in plain text (TILE_TEXT)."""
+    value = label(f"={power_text(power)}", **TILE_TEXT)
+    return [label(name, **TILE_NAME), with_share(value, power, color, threshold) if share else value,
+            label(kwh(energy), **TILE_TEXT)]
 
 
 def others_tile(name, kind, power, energy, color, standby, page=None):
     """A tile of the strip as the house's beside it: the device's node as the star draws a consumer's (its grey ring
-    pulsing in color while it draws more than standby, the device's drawing inside); beside it the power with its
-    share of the house's power, the name and today's energy. Tiles of more power stand first (CSS order). kind None:
+    pulsing in color while it draws more than standby, the device's drawing inside); beside it the name, the power
+    with its share of the house's power and today's energy. Tiles of more power stand first (CSS order). kind None:
     what no meter counts, a question mark in the node, never pulsing, always last. With page, a tap anywhere on it
     opens that page as a popup."""
     if kind:
@@ -4673,9 +4679,13 @@ SWITCH_SHARE_FILL = "color-mix(in srgb, var(--tile-color) 55%, #ffffff)"
 SWITCH_STANDBY = 2  # W, at most what a switched-on plug draws idle (the coffee machine's 1 to 2 W): its pill at rest
 # a switch tile too narrow for a four-digit power and its share's pill side by side (about 89 px with "100 %"; 92 px
 # of content is a tile of 110 px: the overview's two columns up to about 1650 px window width): the pill under the
-# power instead of cutting it (container query on the tile, which measures its content box)
+# power instead of cutting it (container query on the tile, which measures its content box); there 5 px under the
+# power and no room over it, as the power keeps the name's distance
 SWITCH_NARROW = ("@container (max-width: 91.9px) { .switch-value { flex-direction: column !important; "
-                 "align-items: flex-start !important; gap: 3px !important; } }")
+                 "align-items: flex-start !important; gap: 5px !important; margin-top: 0 !important; } }")
+# the share pill's air: about 3 px from the glyphs above and below it (it reaches 2 px into the name's above and
+# touched today's energy below without; user, 2026-12-04: "sitzt etwas knapp"), as the strip's pill keeps about 4 px
+SWITCH_PILL_AIR = "5px 0 3px"
 
 
 def switch_tile_widget():
@@ -4684,13 +4694,14 @@ def switch_tile_widget():
     today's energy); a tap anywhere switches it; while on it is tinted and outlined in its colour. With share, a
     share (e.g. of the house's power) in a pill beside the value as the tiles under the energy flow show theirs
     (share_badge(); user, 2026-12-04): filled in a light shade of the tile's colour while shareOn, grey at rest; under
-    the value where the tile is too narrow for both (SWITCH_NARROW)."""
+    the value where the tile is too narrow for both (SWITCH_NARROW), with room above and below (SWITCH_PILL_AIR)."""
     on = "items[props.item].state === 'ON'"
     line = {"white-space": "nowrap", "overflow": "hidden", "text-overflow": "ellipsis"}
     value = div([label("=props.value || ''", **{**line, "font-size": "12px", "opacity": "0.7", "line-height": "15px",
                                                 "flex": "0 1 auto", "min-width": "0"}),
                  share_badge("=props.share", "props.shareOn", SWITCH_SHARE_FILL, "=!!props.share", flex="none")],
-                **{"display": "flex", "align-items": "center", "gap": "8px", "min-width": "0"})
+                **{"display": "flex", "align-items": "center", "gap": "8px", "min-width": "0",
+                   "margin": f"=props.share ? '{SWITCH_PILL_AIR}' : '0'"})
     value["config"]["class"] = "switch-value"
     tile = div([div([comp("oh-icon", {"icon": "=props.icon", "state": "=items[props.item].state", "width": 22,
                                       "height": 22}),
@@ -5529,11 +5540,12 @@ def appliance_small_tile(uid, title, front, p, plug):
     (strip_tile(); user, 2026-12-02: "zu kleinen Kacheln ähnlich wie Weitere Verbraucher"): its icon with the
     program's progress in the ring and no An/Aus badge (user, 2026-12-04: the ring shows whether it runs; for a few
     hours that day a round badge with the power symbol stood by the ring, power_badge(), a pill with the state as a
-    word before, which said läuft, fertig, Pause, An or Aus); beside the icon its power in kW to three
-    decimals as the strip's (user, 2026-12-04; two before) with its share of the house's power now in a pill as the
-    strip's (with_share(); user, 2026-12-04),
-    filled in the consumption card's colour of the appliances while it draws more than APPL_ON, grey at rest; its
-    name; "fertig" once it is finished (user, 2026-12-04, with the badge gone: a Miele machine while its operation
+    word before, which said läuft, fertig, Pause, An or Aus); beside the icon its name in bold and under it its
+    power in kW to three decimals as the strip's (user, 2026-12-04; two before) in plain text as the line under it
+    (TILE_TEXT; user, 2026-12-04: the power on top in bold and the name under it before) with its share of the
+    house's power now in a pill as the strip's (with_share(); user, 2026-12-04), filled in the consumption card's
+    colour of the appliances while it draws more than APPL_ON, grey at
+    rest; "fertig" once it is finished (user, 2026-12-04, with the badge gone: a Miele machine while its operation
     state says so, miele_finished(), before its progress, which the Miele cloud reports at the end too; a plug
     machine while its finished switch is on and it does not run); while it runs "fertig um 01:04 (1:05)", when it will
     be done and how long until then (without an end time from the Miele cloud: now and its remaining time), a plug
@@ -5560,15 +5572,13 @@ def appliance_small_tile(uid, title, front, p, plug):
                   f"items.{plug}_finished.state === 'ON' ? 'fertig' : ")
         icon = appliance_icon(front_kind(front), running, size=TILE_NODE)
     detail += f"{fixed(num(plug + '_energy_today'), 2)} + ' kWh heute'"
-    value = label(f"={kw2(plug + '_power', digits=3)}",
-                  **{"font-size": "13px", "font-weight": "700", "white-space": "nowrap"})
+    value = label(f"={kw2(plug + '_power', digits=3)}", **TILE_TEXT)
     # the third line: the time in brackets beside the text, under it where the tile is too narrow for both
     third = div([label(f"={detail}", **{"white-space": "nowrap"}),
                  label(f"='(' + {h_mm(rest)} + ')'", f"={timed}", **{"white-space": "nowrap"})],
                 **{"display": "flex", "flex-wrap": "wrap", "column-gap": "0.3em", "font-size": "11px",
                    "opacity": "0.5"})
-    lines = [with_share(value, watts, APPL_SHARE_C, APPL_ON),
-             label(GEN_DE[title], **{"font-size": "11px", "opacity": "0.7", "white-space": "nowrap"}), third]
+    lines = [label(GEN_DE[title], **TILE_NAME), with_share(value, watts, APPL_SHARE_C, APPL_ON), third]
     node = div([icon], **{"flex": "0 0 auto", "display": "flex"})
     return strip_tile(node, lines, page_link(TILE_LINK, uid))
 

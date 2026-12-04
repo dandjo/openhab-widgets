@@ -48,7 +48,7 @@ props:
     type: TEXT
     required: false
   parameterGroups: []
-timestamp: Dec 4, 2026, 4:33:44 PM
+timestamp: Dec 4, 2026, 7:18:04 PM
 component: div
 config:
   style:
@@ -166,7 +166,7 @@ config:
 
 
     @container (max-width: 91.9px) { .switch-value { flex-direction: column !important; align-items: flex-start !important;
-    gap: 3px !important; } }'
+    gap: 5px !important; margin-top: 0 !important; } }'
 slots:
   default:
   - component: div
@@ -223,6 +223,7 @@ slots:
         align-items: center
         gap: 8px
         min-width: '0'
+        margin: '=props.share ? ''5px 0 3px'' : ''0'''
       class: switch-value
     slots:
       default:
