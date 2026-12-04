@@ -142,7 +142,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 4, 2026, 8:56:28 PM
+timestamp: Dec 4, 2026, 9:32:56 PM
 component: oh-card
 config:
   title: Appliances
@@ -412,6 +412,9 @@ slots:
                   kind: washer
                   running: =(Number(items[props.washingMachine2Power].numericState) || 0) > 10
                   size: 54
+                  progress: '=(((Number(items[props.washingMachine2Power].numericState) || 0) > 10) && (items[props.washingMachine2Since].state
+                    !== ''UNDEF'' && items[props.washingMachine2Since].state !== ''NULL'') ? Math.min(95, Math.max(0, dayjs().diff(dayjs(items[props.washingMachine2Since].state),
+                    ''second'') / 5400 * 100)) : '''')'
           - component: div
             config:
               style:

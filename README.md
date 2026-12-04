@@ -278,8 +278,9 @@ Washing machines, dryer and dishwasher as small tiles like the energy flow's oth
 filled with the program progress, the rest of it pulsing and the arc in step with it, drums and paddles turning and the
 spray arm spraying while they run; beside it its name, its power with its share of the house's power in a pill as the
 other consumers', and when it will be done with the time left (the plug machine: since when it runs and for how long),
-"done" once it is, or today's energy. A machine without progress pulses its whole ring. The appliances' popup keeps them
-as `appliance-tile`s. The screenshot shows it with demo values.
+"done" once it is, or today's energy. The plug machine, which reports no progress, fills its ring roughly, over 90
+minutes from its start (the median of its runs), held at 95 % until it is done. The appliances' popup keeps them as
+`appliance-tile`s. The screenshot shows it with demo values.
 
 Needs `appliance-icon`.
 

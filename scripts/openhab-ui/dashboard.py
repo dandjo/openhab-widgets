@@ -5356,10 +5356,14 @@ def appliance_icon_widget():
                height="=props.size || 72")
 
 
-def appliance_icon(front_kind, running, progress=None, size=72):
+def appliance_icon(front_kind, running, progress=None, size=72, progress_expr=None):
+    """An appliance icon; its ring filled to the item progress (a Miele machine's) or to progress_expr (a plug
+    machine's rough one, plug_progress())."""
     cfg = {"kind": front_kind, "running": f"={running}", "size": size}
     if progress:
         cfg["progress"] = f"={num(progress)}"
+    elif progress_expr:
+        cfg["progress"] = f"={progress_expr}"
     return comp("widget:appliance-icon", cfg)
 
 
@@ -5457,13 +5461,29 @@ WM2_FINISHED = "items.washing_machine_2_finished.state === 'ON'"
 WM2_STATUS = (f"={WM2_RUNNING} ? 'läuft' : {WM2_FINISHED} ? 'fertig' : "
               f"{WM2_POWER} >= 1 ? 'An' : 'Aus'")
 WM2_COLOR = f"={WM2_RUNNING} ? '#1e88e5' : {WM2_FINISHED} ? '#43a047' : '#9e9e9e'"
+# washing machine 2 reports no progress: a rough one fills its ring over WM2_TYPICAL minutes from its start, the
+# median of its 529 runs from 2024-09 to 2026-12 (the usual program 1:26-1:44, short ones about 1:12, long ones about
+# 2:15), held at WM2_PROGRESS_MAX % until it is done (user, 2026-12-04: "eine grobe Abschätzung für den prozentualen
+# Kreis"; it pulsed its whole ring before; estimating each program's end from its power profile was declined)
+WM2_TYPICAL, WM2_PROGRESS_MAX = 90, 95
+
+
+def plug_progress(since_state, since_ok, running):
+    """A plug machine's rough progress in % from its start (since_state, the state of its since item), '' while it
+    does not run or its start is unknown (its ring then pulses as a whole)."""
+    gone = f"dayjs().diff(dayjs({since_state}), 'second') / {WM2_TYPICAL * 60} * 100"
+    return f"(({running}) && {since_ok} ? Math.min({WM2_PROGRESS_MAX}, Math.max(0, {gone})) : '')"
+
+
+WM2_PROGRESS = plug_progress("items.washing_machine_2_since.state", ok("washing_machine_2_since"), WM2_RUNNING)
 
 
 def appliance_tile_widget():
     """The widget every appliance tile is an instance of: the appliance's icon, its name and state, a tap opening its
     page as a popup. A Miele machine (progress given) shows program progress in the ring, its state as a chip in blue while
     it runs, green when it is finished, grey otherwise, the remaining time, and program, phase and end time while it
-    runs; a machine behind a metered plug (power given) runs above 10 W, is finished when done is on, and pulses."""
+    runs; a machine behind a metered plug (power given) runs above 10 W, is finished when done is on, and fills its
+    ring roughly from its start (since; plug_progress())."""
     it = lambda key: f"items[props.{key}]"
     ok_ = lambda key: f"(!!props.{key} && {it(key)}.state !== 'UNDEF' && {it(key)}.state !== 'NULL')"
     shown = lambda key: (f"(['NULL', 'UNDEF'].includes({it(key)}.state) ? '–' : "
@@ -5481,8 +5501,9 @@ def appliance_tile_widget():
     details = (f"=({ok_('program')} ? {it('program')}.state : '') + "
                f"({ok_('program')} && {ok_('phase')} ? ' · ' : '') + ({ok_('phase')} ? {it('phase')}.state : '') + "
                f"({ok_('finished')} ? ' · fertig ' + dayjs({it('finished')}.state).format('HH:mm') : '')")
-    icon = comp("widget:appliance-icon", {"kind": "=props.kind", "running": f"={running}",
-                                          "progress": f"={miele} ? Number({it('progress')}.numericState) || 0 : ''"})
+    rough = plug_progress(f"{it('since')}.state", ok_("since"), running)
+    progress_ = f"={miele} ? Number({it('progress')}.numericState) || 0 : {rough}"
+    icon = comp("widget:appliance-icon", {"kind": "=props.kind", "running": f"={running}", "progress": progress_})
     state_chips = chips(chip(status, color), remaining_chip_)
     state_chips["config"]["visible"] = f"={miele}"
     # a plug machine: its state, beside it while it runs its power, dimmed as a Miele's remaining time (user, 2026-10-04)
@@ -5522,7 +5543,7 @@ def machine_icon(front, p, size=72):
     """An appliance icon: a Miele machine's with its program progress, else the plug machine's, pulsing."""
     if p:
         return appliance_icon(front_kind(front), miele_state(p)[0], f"{p}_program_progress", size)
-    return appliance_icon(front_kind(front), WM2_RUNNING, size=size)
+    return appliance_icon(front_kind(front), WM2_RUNNING, size=size, progress_expr=WM2_PROGRESS)
 
 
 # the large tiles of the appliances' popup (the overview's too until 2026-12-02)
@@ -5540,7 +5561,8 @@ def appliance_small_tile(uid, title, front, p, plug):
     (strip_tile(); user, 2026-12-02: "zu kleinen Kacheln ähnlich wie Weitere Verbraucher"): its icon with the
     program's progress in the ring and no An/Aus badge (user, 2026-12-04: the ring shows whether it runs; for a few
     hours that day a round badge with the power symbol stood by the ring, power_badge(), a pill with the state as a
-    word before, which said läuft, fertig, Pause, An or Aus); beside the icon its name in bold and under it its
+    word before, which said läuft, fertig, Pause, An or Aus; a plug machine's ring roughly by plug_progress(), user,
+    2026-12-04); beside the icon its name in bold and under it its
     power in kW to three decimals as the strip's (user, 2026-12-04; two before) in plain text as the line under it
     (TILE_TEXT; user, 2026-12-04: the power on top in bold and the name under it before) with its share of the
     house's power now in a pill as the strip's (with_share(); user, 2026-12-04), filled in the consumption card's
@@ -5570,7 +5592,8 @@ def appliance_small_tile(uid, title, front, p, plug):
         rest = f"Math.max(0, dayjs().diff(dayjs(items.{since}.state), 'minute'))"
         detail = (f"{timed} ? 'läuft seit ' + dayjs(items.{since}.state).format('HH:mm') : {running} ? 'läuft' : "
                   f"items.{plug}_finished.state === 'ON' ? 'fertig' : ")
-        icon = appliance_icon(front_kind(front), running, size=TILE_NODE)
+        icon = appliance_icon(front_kind(front), running, size=TILE_NODE,
+                              progress_expr=plug_progress(f"items.{since}.state", ok(since), running))
     detail += f"{fixed(num(plug + '_energy_today'), 2)} + ' kWh heute'"
     value = label(f"={kw2(plug + '_power', digits=3)}", **TILE_TEXT)
     # the third line: the time in brackets beside the text, under it where the tile is too narrow for both
@@ -11237,7 +11260,8 @@ DEVICE_PAGES = {
                                     "washing_machine_1", [("Zieltemperatur", "target_temperature"),
                                                           ("Schleuderdrehzahl", "spinning_speed")],
                                     "material:local_laundry_service", "#42a5f5"),
-    "washing_machine_2": plug_page("washing_machine_2", "material:local_laundry_service", "#42a5f5", kind="washer"),
+    "washing_machine_2": plug_page("washing_machine_2", "material:local_laundry_service", "#42a5f5", kind="washer",
+                                   progress=WM2_PROGRESS),
     "tumble_dryer": miele_page("tumble_dryer", "Wäschetrockner", dryer_front, "miele_tumble_dryer_twc560wp",
                                "tumble_dryer", [("Trocknungsziel", "drying_target")], "material:dry_cleaning", "#ffa726"),
     "refrigerator": plug_page("refrigerator", "material:kitchen", "#78909c", kind="refrigerator"),

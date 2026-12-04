@@ -81,7 +81,7 @@ props:
     required: false
     context: item
   parameterGroups: []
-timestamp: Oct 25, 2026, 2:07:58 PM
+timestamp: Dec 4, 2026, 9:32:56 PM
 component: div
 config:
   style:
@@ -203,7 +203,10 @@ slots:
       kind: =props.kind
       running: '=(!!props.progress ? (!!props.progress && items[props.progress].state !== ''UNDEF'' && items[props.progress].state
         !== ''NULL'') : (Number(items[props.power].numericState) || 0) > 10)'
-      progress: '=!!props.progress ? Number(items[props.progress].numericState) || 0 : '''''
+      progress: '=!!props.progress ? Number(items[props.progress].numericState) || 0 : (((!!props.progress ? (!!props.progress
+        && items[props.progress].state !== ''UNDEF'' && items[props.progress].state !== ''NULL'') : (Number(items[props.power].numericState)
+        || 0) > 10)) && (!!props.since && items[props.since].state !== ''UNDEF'' && items[props.since].state !== ''NULL'')
+        ? Math.min(95, Math.max(0, dayjs().diff(dayjs(items[props.since].state), ''second'') / 5400 * 100)) : '''')'
   - component: Label
     config:
       text: =props.title
