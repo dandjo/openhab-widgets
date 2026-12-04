@@ -2,7 +2,8 @@
   // demo values for the appliances card and the tiles of its popup, in this browser only: washing machine 1 at 42 %
   // and the dishwasher at 78 % running, washing machine 2 done (its plug alone tells), the dryer off; the state
   // tracking stops, so no update from openHAB overwrites them; nothing is sent to openHAB. Times count from the
-  // browser's clock, which ui_proxy.py sets back to the demo moment
+  // browser's clock, which ui_proxy.py sets back to the demo moment. The house draws what the machines and a base
+  // load of about 700 W make (at the demo moment it drew 936 W), so the small tiles' share pills add up (2026-12-04)
   const st = document.querySelector("#app").__vue_app__.config.globalProperties.$pinia._s.get("states");
   st.stopTrackingStates();
   const q = (v, unit, digits) => ({ state: `${v} ${unit}`, numericState: v, unit, type: "Quantity",
@@ -28,6 +29,7 @@
     [dish + "program_finished_time"]: at(25),
     [dish + "program_remaining_time"]: { state: "1500", numericState: 1500, displayState: "1500", type: "Decimal" },
     dishwasher_power: q(12.4, "W", 1),
+    home_active_power: q(2860, "W", 0),
   };
   await new Promise(r => setTimeout(r, 500));
   for (const [name, state] of Object.entries(demo)) st.setItemState(name, state);

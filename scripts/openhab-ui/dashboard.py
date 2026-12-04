@@ -5323,7 +5323,7 @@ def appliance_icon_widget():
     running = "!!props.running"
     has_progress = "(props.progress !== undefined && props.progress !== null && props.progress !== '')"
     # the ring as the energy flow's: at rest SWELL times thinner than at its widest (4), swelling around its middle
-    w, r = round(4 / SWELL, 2), round(26 + 4 / SWELL / 2, 2)
+    w, r = round(4 / SWELL, 2), round(26 + 4 / SWELL / 2, 2)  # r: APPL_ICON_RING
     progressing = f"={running} && {has_progress}"
     track = svg("circle", cx=32, cy=32, r=r, **stroke(w, "#9e9e9e", **{"stroke-opacity": "0.25"}))
     arc = animated(svg("circle", cx=32, cy=32, r=r, transform="rotate(-90 32 32)", visible=progressing, pathLength=100,
@@ -5514,10 +5514,16 @@ appliances = [div([appliance_tile(*a) for a in APPLIANCES],
                   **{"display": "grid", "grid-template-columns": "1fr 1fr", "grid-auto-rows": "1fr", "gap": "10px",
                      "padding": "12px 16px 16px", "flex": "1 1 auto"})]
 
-# the round An/Aus badge of an appliance's small tile: blue as its ring while the machine is on; on its ring upper
-# right, as the star's badges stand on its nodes' rings, a little outside it
+# the round An/Aus badge of an appliance's small tile: blue as its ring while the machine is on; upper left (user,
+# 2026-12-04; upper right before, the same day) a little outside its ring, as the star's badges stand outside their
+# nodes' rings (ON_RING), the ventilation's upper left, so it covers none of the machine (user, 2026-12-04: on the
+# ring's middle it lay on the drawing): the star's offset at 45° against its ring, taken to the appliance icon's ring
+# (its middle at APPL_ICON_RING of the icon's 64 units), less half the 20-px badge; about 4 px beyond the icon's box,
+# into the tile's padding (3 px clear of every drawing, measured)
 APPL_BADGE_C = "#1e88e5"
-APPL_BADGE_AT = {"top": "0", "right": "0"}
+APPL_ICON_RING = 26 + 4 / SWELL / 2
+APPL_BADGE_OUT = round(TILE_NODE / 2 - ON_RING / RING_R * APPL_ICON_RING * TILE_NODE / 64 - 10, 1)
+APPL_BADGE_AT = {"top": f"{APPL_BADGE_OUT}px", "left": f"{APPL_BADGE_OUT}px"}
 # the tile's face, opaque: under the badge, so the ring does not show through its grey while the machine is off
 TILE_FACE = "color-mix(in srgb, var(--f7-text-color) 6%, var(--f7-card-bg-color, #fff))"
 # the share pill beside an appliance's power: the consumption card's colour of the appliances, as the strip's pills
@@ -5528,9 +5534,10 @@ APPL_SHARE_C = dict((name, color) for name, _, color in parts)["Wäsche & Geschi
 def appliance_small_tile(uid, title, front, p, plug):
     """An appliance as a small tile of the overview's appliances card, built like the strip's under the star
     (strip_tile(); user, 2026-12-02: "zu kleinen Kacheln ähnlich wie Weitere Verbraucher"): its icon with the
-    program's progress in the ring, and on the ring, upper right, a round An/Aus badge with the power symbol as the
-    switch tiles have (power_badge(); user, 2026-12-04: instead of a pill with its state as a word, which said läuft,
-    fertig, Pause, An or Aus): blue as the ring while the machine is on (a Miele machine: any operation state but
+    program's progress in the ring, and upper left, a little outside the ring as the star's badges stand
+    (APPL_BADGE_AT), a round An/Aus badge with the power symbol as the switch tiles have (power_badge(); user,
+    2026-12-04: instead of a pill with its state as a word, which said läuft, fertig, Pause, An or Aus): blue as the
+    ring while the machine is on (a Miele machine: any operation state but
     Aus; a plug machine: 1 W or more, its display's standby), grey otherwise; beside the icon its power in kW to two
     decimals with its share of the house's power now in a pill as the strip's (with_share(); user, 2026-12-04),
     filled in the consumption card's colour of the appliances while it draws more than APPL_ON, grey at rest; its

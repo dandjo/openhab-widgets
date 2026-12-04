@@ -55,7 +55,7 @@ OVERVIEW = [
     ("appliances-card", "Appliances", "Washing machines, dryer and dishwasher as small tiles like the energy flow's "
      "other consumers: each drawn inside a ring filled with the program progress, the rest of it pulsing and the arc "
      "in step with it, drums and paddles turning and the spray arm spraying while they run, and a round on/off "
-     "badge with the power symbol on the ring, blue while the machine is on; beside it its power with its "
+     "badge with the power symbol upper left by the ring, blue while the machine is on; beside it its power with its "
      "share of the house's power in a pill as the other consumers', its name, and when it will be done or "
      "today's energy. A machine without progress pulses its whole ring. The appliances' popup keeps "
      "them as `appliance-tile`s. The screenshot shows it with demo values."),

@@ -136,7 +136,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 4, 2026, 4:41:39 PM
+timestamp: Dec 4, 2026, 5:08:55 PM
 component: oh-card
 config:
   title: Appliances
@@ -286,8 +286,8 @@ slots:
                 config:
                   style:
                     position: absolute
-                    top: '0'
-                    right: '0'
+                    top: -4.2px
+                    left: -4.2px
                     display: flex
                     border-radius: 50%
                     background: 'color-mix(in srgb, var(--f7-text-color) 6%, var(--f7-card-bg-color, #fff))'
@@ -428,8 +428,8 @@ slots:
                 config:
                   style:
                     position: absolute
-                    top: '0'
-                    right: '0'
+                    top: -4.2px
+                    left: -4.2px
                     display: flex
                     border-radius: 50%
                     background: 'color-mix(in srgb, var(--f7-text-color) 6%, var(--f7-card-bg-color, #fff))'
@@ -561,8 +561,8 @@ slots:
                 config:
                   style:
                     position: absolute
-                    top: '0'
-                    right: '0'
+                    top: -4.2px
+                    left: -4.2px
                     display: flex
                     border-radius: 50%
                     background: 'color-mix(in srgb, var(--f7-text-color) 6%, var(--f7-card-bg-color, #fff))'
@@ -705,8 +705,8 @@ slots:
                 config:
                   style:
                     position: absolute
-                    top: '0'
-                    right: '0'
+                    top: -4.2px
+                    left: -4.2px
                     display: flex
                     border-radius: 50%
                     background: 'color-mix(in srgb, var(--f7-text-color) 6%, var(--f7-card-bg-color, #fff))'
