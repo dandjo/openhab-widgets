@@ -54,11 +54,11 @@ OVERVIEW = [
      "outlined in its colour."),
     ("appliances-card", "Appliances", "Washing machines, dryer and dishwasher as small tiles like the energy flow's "
      "other consumers: each drawn inside a ring filled with the program progress, the rest of it pulsing and the arc "
-     "in step with it, drums and paddles turning and the spray arm spraying while they run, and a round on/off "
-     "badge with the power symbol upper left by the ring, blue while the machine is on; beside it its power with its "
-     "share of the house's power in a pill as the other consumers', its name, and when it will be done or "
-     "today's energy. A machine without progress pulses its whole ring. The appliances' popup keeps "
-     "them as `appliance-tile`s. The screenshot shows it with demo values."),
+     "in step with it, drums and paddles turning and the spray arm spraying while they run; beside it its power "
+     "with its share of the house's power in a pill as the other consumers', its name, and when it will be done "
+     "with the time left (the plug machine: since when it runs and for how long), \"done\" once it is, or today's "
+     "energy. A machine without progress pulses its whole ring. The appliances' "
+     "popup keeps them as `appliance-tile`s. The screenshot shows it with demo values."),
     ("heating-card", "Heating and hot water", "Two tiles in the appliances' style, the DHW tank and the heat pump: "
      "the tank drawn as in the heat pump card, its water in three layers (the top in its temperature's colour) with "
      "the Effect Heater beside it, lit while it heats, bubbles rising in its water while it charges (by the "

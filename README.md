@@ -276,39 +276,40 @@ Needs `switch-tile`.
 
 Washing machines, dryer and dishwasher as small tiles like the energy flow's other consumers: each drawn inside a ring
 filled with the program progress, the rest of it pulsing and the arc in step with it, drums and paddles turning and the
-spray arm spraying while they run, and a round on/off badge with the power symbol upper left by the ring, blue while the
-machine is on; beside it its power with its share of the house's power in a pill as the other consumers', its name, and
-when it will be done or today's energy. A machine without progress pulses its whole ring. The appliances' popup keeps
-them as `appliance-tile`s. The screenshot shows it with demo values.
+spray arm spraying while they run; beside it its power with its share of the house's power in a pill as the other
+consumers', its name, and when it will be done with the time left (the plug machine: since when it runs and for how
+long), "done" once it is, or today's energy. A machine without progress pulses its whole ring. The appliances' popup
+keeps them as `appliance-tile`s. The screenshot shows it with demo values.
 
 Needs `appliance-icon`.
 
 ![Appliances](screenshots/appliances-card.png)
 
 <details>
-<summary>22 props</summary>
+<summary>23 props</summary>
 
 | Prop | Item | Item type |
 |---|---|---|
 | `washer1ProgramProgress` | Miele Washing Machine WWG360 Program Progress | Number:Dimensionless |
-| `washer1OperationState` | Miele Washing Machine WWG360 Operation State | String |
 | `washingMachine1Power` | Washing Machine 1 Power | Number:Power |
 | `homePower` | Home Active Power | Number:Power |
+| `washer1OperationState` | Miele Washing Machine WWG360 Operation State | String |
 | `washer1ProgramFinishedTime` | Miele Washing Machine WWG360 Program Finished Time | DateTime |
 | `washer1ProgramRemainingTime` | Miele Washing Machine WWG360 Program Remaining Time | Number |
 | `washingMachine1EnergyToday` | Washing Machine 1 Energy Today | Number:Energy |
 | `washingMachine2Power` | Washing Machine 2 Power | Number:Power |
 | `washingMachine2Since` | Washing Machine 2 Running Since | DateTime |
+| `washingMachine2Finished` | Washing Machine 2 Finished | Switch |
 | `washingMachine2EnergyToday` | Washing Machine 2 Energy Today | Number:Energy |
 | `dryerProgramProgress` | Miele Tumble Dryer TWC560WP Program Progress | Number:Dimensionless |
-| `dryerOperationState` | Miele Tumble Dryer TWC560WP Operation State | String |
 | `tumbleDryerPower` | Tumble Dryer Power | Number:Power |
+| `dryerOperationState` | Miele Tumble Dryer TWC560WP Operation State | String |
 | `dryerProgramFinishedTime` | Miele Tumble Dryer TWC560WP Program Finished Time | DateTime |
 | `dryerProgramRemainingTime` | Miele Tumble Dryer TWC560WP Program Remaining Time | Number |
 | `tumbleDryerEnergyToday` | Tumble Dryer Energy Today | Number:Energy |
 | `dishwasherProgramProgress` | Miele Dishwasher G7465 Program Progress | Number:Dimensionless |
-| `dishwasherOperationState` | Miele Dishwasher G7465 Operation State | String |
 | `dishwasherPower` | Dishwasher Power | Number:Power |
+| `dishwasherOperationState` | Miele Dishwasher G7465 Operation State | String |
 | `dishwasherProgramFinishedTime` | Miele Dishwasher G7465 Program Finished Time | DateTime |
 | `dishwasherProgramRemainingTime` | Miele Dishwasher G7465 Program Remaining Time | Number |
 | `dishwasherEnergyToday` | Dishwasher Energy Today | Number:Energy |

@@ -61,6 +61,7 @@ EN = {
     "Zusatzheizung Speicher": "Booster heater", "Heizstab": "Backup heater", "Heizstab Stufe 1": "Backup heater step 1",
     "Heizstab Stufe 2": "Backup heater step 2", "Warmwasserladung · fertig": "Hot water charge · done at",
     "WW fertig um": "DHW done at", "seit": "since", "Läuft seit": "Running since", "noch": "left",
+    "läuft seit": "on since",  # appliances' small tiles: "running since 19:56" overflows a 172-px tile
     "Heizen seit": "Heating since", "Laden seit": "Charging since", "Außen": "Outdoor", "Innen": "Indoor",
     "außen": "outdoor", "Außenluft": "Outdoor air", "Außentemperatur": "Outdoor temperature", "Raum": "Room",
     "Raumtemperatur": "Room temperature", "Raum Sollwert": "Room setpoint", "Vorlauf": "Flow", "Rücklauf": "Return",
