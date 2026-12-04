@@ -5514,55 +5514,51 @@ appliances = [div([appliance_tile(*a) for a in APPLIANCES],
                   **{"display": "grid", "grid-template-columns": "1fr 1fr", "grid-auto-rows": "1fr", "gap": "10px",
                      "padding": "12px 16px 16px", "flex": "1 1 auto"})]
 
-# px, a state pill's widest: fertig, läuft and Pause fit, beside a power of two decimals in a phone's tile; a longer
-# Miele state ends in an ellipsis
-STATE_PILL_W = "40px"
+# the round An/Aus badge of an appliance's small tile: blue as its ring while the machine is on; on its ring upper
+# right, as the star's badges stand on its nodes' rings, a little outside it
+APPL_BADGE_C = "#1e88e5"
+APPL_BADGE_AT = {"top": "0", "right": "0"}
+# the tile's face, opaque: under the badge, so the ring does not show through its grey while the machine is off
+TILE_FACE = "color-mix(in srgb, var(--f7-text-color) 6%, var(--f7-card-bg-color, #fff))"
+# the share pill beside an appliance's power: the consumption card's colour of the appliances, as the strip's pills
+# take their groups'
+APPL_SHARE_C = dict((name, color) for name, _, color in parts)["Wäsche & Geschirr"]
 
 
 def appliance_small_tile(uid, title, front, p, plug):
     """An appliance as a small tile of the overview's appliances card, built like the strip's under the star
-    (strip_tile(); user, 2026-12-02: "zu kleinen Kacheln ähnlich wie Weitere Verbraucher", the variant with power and
-    state): its icon with the program's progress in the ring; beside it its power in kW to two decimals (the strip's
-    three would leave no room for fertig on a phone) with its state as a word in a pill (läuft, fertig, a Miele
-    machine's operation state such as Pause or Startaufschub, a plug machine's An or Aus), green when it has finished,
-    blue while a program is on (a Miele machine reports progress, in a pause too) and grey tinted otherwise; never the
-    progress in per cent, which beside a power read as the share of the house's power that the strip's pills give
-    (user, 2026-12-03; the ring shows the progress); its name; while it runs when it will be done (a plug machine:
-    since when it runs), else today's energy. A tap anywhere opens its page as a popup."""
+    (strip_tile(); user, 2026-12-02: "zu kleinen Kacheln ähnlich wie Weitere Verbraucher"): its icon with the
+    program's progress in the ring, and on the ring, upper right, a round An/Aus badge with the power symbol as the
+    switch tiles have (power_badge(); user, 2026-12-04: instead of a pill with its state as a word, which said läuft,
+    fertig, Pause, An or Aus): blue as the ring while the machine is on (a Miele machine: any operation state but
+    Aus; a plug machine: 1 W or more, its display's standby), grey otherwise; beside the icon its power in kW to two
+    decimals with its share of the house's power now in a pill as the strip's (with_share(); user, 2026-12-04),
+    filled in the consumption card's colour of the appliances while it draws more than APPL_ON, grey at rest; its
+    name; while it runs when it will be done (a plug machine: since when it runs), else today's energy. A tap
+    anywhere opens its page as a popup."""
     watts = num(plug + "_power")
     if p:
-        running, finished = ok(f"{p}_program_progress"), miele_finished(p)
-        # the word follows the operation state: the binding reports progress in a pause, a delayed start and at the
-        # end too
-        operating = (f"['in betrieb', 'running', 'in use'].includes(('' + items.{p}_operation_state.state)"
-                     ".toLowerCase())")
-        state = f"{finished} ? 'fertig' : {operating} ? 'läuft' : {disp(p + '_operation_state')}"
-        lit = lambda run, done, rest: f"={finished} ? '{done}' : {running} ? '{run}' : '{rest}'"
+        running = ok(f"{p}_program_progress")
+        state = f"('' + items.{p}_operation_state.state).toLowerCase()"
+        on = f"({ok(p + '_operation_state')} && !['aus', 'off'].includes({state}))"
         end, left = p + "_program_finished_time", p + "_program_remaining_time"
         detail = (f"{running} && {ok(end)} ? 'fertig um ' + dayjs(items.{end}.state).format('HH:mm') : "
                   f"{running} && {ok(left)} ? 'noch ' + {duration(left)} : ")
         icon = appliance_icon(front_kind(front), running, f"{p}_program_progress", TILE_NODE)
     else:
-        running, finished = f"{watts} > 10", f"items.{plug}_finished.state === 'ON'"
-        state = f"{running} ? 'läuft' : {finished} ? 'fertig' : {watts} >= 1 ? 'An' : 'Aus'"
-        lit = lambda run, done, rest: f"={running} ? '{run}' : {finished} ? '{done}' : '{rest}'"
+        running, on = f"{watts} > 10", f"{watts} >= 1"
         since = plug + "_since"
         detail = f"{running} && {ok(since)} ? 'seit ' + dayjs(items.{since}.state).format('HH:mm') : "
         icon = appliance_icon(front_kind(front), running, size=TILE_NODE)
     detail += f"{fixed(num(plug + '_energy_today'), 2)} + ' kWh heute'"
-    pill = label(f"={state}",
-                 **{"font-size": "10px", "font-weight": "700", "line-height": "14px", "padding": "0 4px",
-                    "border-radius": PILL_R, "white-space": "nowrap", "position": "relative", "top": "-1px",
-                    "max-width": STATE_PILL_W, "box-sizing": "border-box", "overflow": "hidden",
-                    "text-overflow": "ellipsis", "flex": "0 0 auto",  # a narrow column must not squeeze it
-                    "border": lit("1px solid #1e88e5", "1px solid #43a047", f"1px solid {BADGE_OFF}"),
-                    "background": lit("#1e88e5", "#43a047", "rgba(158, 158, 158, 0.18)"),
-                    "color": lit("#ffffff", "#ffffff", BADGE_OFF)})
     value = label(f"={kw2(plug + '_power')}", **{"font-size": "13px", "font-weight": "700", "white-space": "nowrap"})
-    lines = [div([value, pill], **{"display": "flex", "align-items": "center", "gap": "8px", "white-space": "nowrap"}),
+    lines = [with_share(value, watts, APPL_SHARE_C, APPL_ON),
              label(GEN_DE[title], **{"font-size": "11px", "opacity": "0.7", "white-space": "nowrap"}),
              label(f"={detail}", **{"font-size": "11px", "opacity": "0.5", "white-space": "nowrap"})]
-    node = div([icon], **{"flex": "0 0 auto", "display": "flex"})
+    badge = div([power_badge(on, APPL_BADGE_C)],
+                **{"position": "absolute", **APPL_BADGE_AT, "display": "flex", "border-radius": "50%",
+                   "background": TILE_FACE})
+    node = div([icon, badge], **{"flex": "0 0 auto", "display": "flex", "position": "relative"})
     return strip_tile(node, lines, page_link(TILE_LINK, uid))
 
 
