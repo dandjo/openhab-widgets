@@ -5538,8 +5538,9 @@ def appliance_small_tile(uid, title, front, p, plug):
     (APPL_BADGE_AT), a round An/Aus badge with the power symbol as the switch tiles have (power_badge(); user,
     2026-12-04: instead of a pill with its state as a word, which said läuft, fertig, Pause, An or Aus): blue as the
     ring while the machine is on (a Miele machine: any operation state but
-    Aus; a plug machine: 1 W or more, its display's standby), grey otherwise; beside the icon its power in kW to two
-    decimals with its share of the house's power now in a pill as the strip's (with_share(); user, 2026-12-04),
+    Aus; a plug machine: 1 W or more, its display's standby), grey otherwise; beside the icon its power in kW to three
+    decimals as the strip's (user, 2026-12-04; two before) with its share of the house's power now in a pill as the
+    strip's (with_share(); user, 2026-12-04),
     filled in the consumption card's colour of the appliances while it draws more than APPL_ON, grey at rest; its
     name; while it runs when it will be done (a plug machine: since when it runs), else today's energy. A tap
     anywhere opens its page as a popup."""
@@ -5558,7 +5559,8 @@ def appliance_small_tile(uid, title, front, p, plug):
         detail = f"{running} && {ok(since)} ? 'seit ' + dayjs(items.{since}.state).format('HH:mm') : "
         icon = appliance_icon(front_kind(front), running, size=TILE_NODE)
     detail += f"{fixed(num(plug + '_energy_today'), 2)} + ' kWh heute'"
-    value = label(f"={kw2(plug + '_power')}", **{"font-size": "13px", "font-weight": "700", "white-space": "nowrap"})
+    value = label(f"={kw2(plug + '_power', digits=3)}",
+                  **{"font-size": "13px", "font-weight": "700", "white-space": "nowrap"})
     lines = [with_share(value, watts, APPL_SHARE_C, APPL_ON),
              label(GEN_DE[title], **{"font-size": "11px", "opacity": "0.7", "white-space": "nowrap"}),
              label(f"={detail}", **{"font-size": "11px", "opacity": "0.5", "white-space": "nowrap"})]

@@ -136,7 +136,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 4, 2026, 5:08:55 PM
+timestamp: Dec 4, 2026, 5:28:00 PM
 component: oh-card
 config:
   title: Appliances
@@ -342,7 +342,7 @@ slots:
                   - component: Label
                     config:
                       text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine1Power].state) ? ''–'' : ((Number(items[props.washingMachine1Power].numericState)
-                        || 0) / 1000).toFixed(2) + '' kW'')'
+                        || 0) / 1000).toFixed(3) + '' kW'')'
                       style:
                         font-size: 13px
                         font-weight: '700'
@@ -480,7 +480,7 @@ slots:
                   - component: Label
                     config:
                       text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine2Power].state) ? ''–'' : ((Number(items[props.washingMachine2Power].numericState)
-                        || 0) / 1000).toFixed(2) + '' kW'')'
+                        || 0) / 1000).toFixed(3) + '' kW'')'
                       style:
                         font-size: 13px
                         font-weight: '700'
@@ -617,7 +617,7 @@ slots:
                   - component: Label
                     config:
                       text: '=([''NULL'', ''UNDEF''].includes(items[props.tumbleDryerPower].state) ? ''–'' : ((Number(items[props.tumbleDryerPower].numericState)
-                        || 0) / 1000).toFixed(2) + '' kW'')'
+                        || 0) / 1000).toFixed(3) + '' kW'')'
                       style:
                         font-size: 13px
                         font-weight: '700'
@@ -761,7 +761,7 @@ slots:
                   - component: Label
                     config:
                       text: '=([''NULL'', ''UNDEF''].includes(items[props.dishwasherPower].state) ? ''–'' : ((Number(items[props.dishwasherPower].numericState)
-                        || 0) / 1000).toFixed(2) + '' kW'')'
+                        || 0) / 1000).toFixed(3) + '' kW'')'
                       style:
                         font-size: 13px
                         font-weight: '700'
