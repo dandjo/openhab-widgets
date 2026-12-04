@@ -142,7 +142,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 4, 2026, 7:18:04 PM
+timestamp: Dec 4, 2026, 8:56:28 PM
 component: oh-card
 config:
   title: Appliances
@@ -356,7 +356,7 @@ slots:
                         >= 0)) && (items[props.washer1ProgramProgress].state !== ''UNDEF'' && items[props.washer1ProgramProgress].state
                         !== ''NULL'') && ((items[props.washer1ProgramFinishedTime].state !== ''UNDEF'' && items[props.washer1ProgramFinishedTime].state
                         !== ''NULL'') || (items[props.washer1ProgramRemainingTime].state !== ''UNDEF'' && items[props.washer1ProgramRemainingTime].state
-                        !== ''NULL'')) ? ''done at '' + ((items[props.washer1ProgramFinishedTime].state !== ''UNDEF'' && items[props.washer1ProgramFinishedTime].state
+                        !== ''NULL'')) ? ''done '' + ((items[props.washer1ProgramFinishedTime].state !== ''UNDEF'' && items[props.washer1ProgramFinishedTime].state
                         !== ''NULL'') ? dayjs(items[props.washer1ProgramFinishedTime].state) : dayjs().add((Number(items[props.washer1ProgramRemainingTime].numericState)
                         || 0), ''second'')).format(''HH:mm'') : ((Number(items[props.washingMachine1EnergyToday].numericState)
                         || 0)).toFixed(2) + '' kWh today'''
@@ -597,7 +597,7 @@ slots:
                         >= 0)) && (items[props.dryerProgramProgress].state !== ''UNDEF'' && items[props.dryerProgramProgress].state
                         !== ''NULL'') && ((items[props.dryerProgramFinishedTime].state !== ''UNDEF'' && items[props.dryerProgramFinishedTime].state
                         !== ''NULL'') || (items[props.dryerProgramRemainingTime].state !== ''UNDEF'' && items[props.dryerProgramRemainingTime].state
-                        !== ''NULL'')) ? ''done at '' + ((items[props.dryerProgramFinishedTime].state !== ''UNDEF'' && items[props.dryerProgramFinishedTime].state
+                        !== ''NULL'')) ? ''done '' + ((items[props.dryerProgramFinishedTime].state !== ''UNDEF'' && items[props.dryerProgramFinishedTime].state
                         !== ''NULL'') ? dayjs(items[props.dryerProgramFinishedTime].state) : dayjs().add((Number(items[props.dryerProgramRemainingTime].numericState)
                         || 0), ''second'')).format(''HH:mm'') : ((Number(items[props.tumbleDryerEnergyToday].numericState)
                         || 0)).toFixed(2) + '' kWh today'''
@@ -723,10 +723,10 @@ slots:
                         >= 0)) && (items[props.dishwasherProgramProgress].state !== ''UNDEF'' && items[props.dishwasherProgramProgress].state
                         !== ''NULL'') && ((items[props.dishwasherProgramFinishedTime].state !== ''UNDEF'' && items[props.dishwasherProgramFinishedTime].state
                         !== ''NULL'') || (items[props.dishwasherProgramRemainingTime].state !== ''UNDEF'' && items[props.dishwasherProgramRemainingTime].state
-                        !== ''NULL'')) ? ''done at '' + ((items[props.dishwasherProgramFinishedTime].state !== ''UNDEF'' &&
-                        items[props.dishwasherProgramFinishedTime].state !== ''NULL'') ? dayjs(items[props.dishwasherProgramFinishedTime].state)
-                        : dayjs().add((Number(items[props.dishwasherProgramRemainingTime].numericState) || 0), ''second'')).format(''HH:mm'')
-                        : ((Number(items[props.dishwasherEnergyToday].numericState) || 0)).toFixed(2) + '' kWh today'''
+                        !== ''NULL'')) ? ''done '' + ((items[props.dishwasherProgramFinishedTime].state !== ''UNDEF'' && items[props.dishwasherProgramFinishedTime].state
+                        !== ''NULL'') ? dayjs(items[props.dishwasherProgramFinishedTime].state) : dayjs().add((Number(items[props.dishwasherProgramRemainingTime].numericState)
+                        || 0), ''second'')).format(''HH:mm'') : ((Number(items[props.dishwasherEnergyToday].numericState)
+                        || 0)).toFixed(2) + '' kWh today'''
                       style:
                         white-space: nowrap
                   - component: Label
