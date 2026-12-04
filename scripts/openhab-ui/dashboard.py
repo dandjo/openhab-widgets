@@ -5535,10 +5535,11 @@ def appliance_small_tile(uid, title, front, p, plug):
     filled in the consumption card's colour of the appliances while it draws more than APPL_ON, grey at rest; its
     name; "fertig" once it is finished (user, 2026-12-04, with the badge gone: a Miele machine while its operation
     state says so, miele_finished(), before its progress, which the Miele cloud reports at the end too; a plug
-    machine while its finished switch is on and it does not run); while it runs "fertig 01:04 (1:05)", when it will
+    machine while its finished switch is on and it does not run); while it runs "fertig um 01:04 (1:05)", when it will
     be done and how long until then (without an end time from the Miele cloud: now and its remaining time), a plug
     machine "läuft seit 19:56 (0:25)", "läuft" without its start (user, 2026-12-04: the time in brackets as h:mm,
-    under the text where the tile is too narrow for both; "fertig um 01:04", "noch 1:05 h", "seit 19:56" before);
+    under the text where the tile is too narrow for both; "fertig um 01:04" alone, "noch 1:05 h", "seit 19:56" before;
+    "fertig 01:04 (1:05)" for an hour, user: "fertig um" is clearer);
     else today's energy. A tap anywhere opens its page as a popup."""
     watts = num(plug + "_power")
     if p:
@@ -5548,7 +5549,7 @@ def appliance_small_tile(uid, title, front, p, plug):
         ready = f"({ok(end)} ? dayjs(items.{end}.state) : dayjs().add({num(left)}, 'second'))"
         rest = (f"({ok(end)} ? Math.max(0, Math.ceil(dayjs(items.{end}.state).diff(dayjs(), 'second') / 60)) : "
                 f"Math.ceil({num(left)} / 60))")
-        detail = f"{miele_finished(p)} ? 'fertig' : {timed} ? 'fertig ' + {ready}.format('HH:mm') : "
+        detail = f"{miele_finished(p)} ? 'fertig' : {timed} ? 'fertig um ' + {ready}.format('HH:mm') : "
         icon = appliance_icon(front_kind(front), running, f"{p}_program_progress", TILE_NODE)
     else:
         running = f"{watts} > 10"
