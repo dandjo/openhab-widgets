@@ -9,7 +9,8 @@
 - huawei_optimizers_east_energy_total: string 1's lifetime yield (east, without optimizers) estimated by the rule from
   the optimizers' counters and the strings' measured ratio, restored by MapDB;
 - huawei_optimizers_status (how many run, which do not, alarms), huawei_optimizers_updated (the newest reading's time)
-  and huawei_optimizers_state (the gap still to read and the serial numbers, JSON), restored by MapDB.
+  and huawei_optimizers_state (the gap still to read, the serial numbers and the failures reported, JSON), restored
+  by MapDB.
 The series are in no InfluxDB persistence group: the rule persists every reading with its time, and openHAB would store
 the states again with the time they were set.
 apply creates or updates the equipment, its items, their metadata and the rule.

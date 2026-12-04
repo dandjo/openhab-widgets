@@ -19,8 +19,11 @@
 //   lifetime yield estimated from the optimizers' counters by the strings' measured ratio (string 1 has none);
 // - a broadcast when an optimizer fails, that is, it does not run while at least half of its plane does and delivers
 //   MIN_PLANE_POWER on average, or it reports an alarm, in two readings in a row; once, until it runs again in two
-//   readings, which is reported too. Not running in weaker light counts neither way. A broadcast as well when no
-//   reading comes in for an hour while string 2 produces;
+//   readings, which is reported too. Not running in weaker light counts neither way. While snow lies by the weather
+//   model (weather_snow_depth, written by the rule weather_forecast), one that is offline or in standby without an
+//   alarm is reported as not delivering, probably under snow, and as failed when it still does not run once no snow
+//   lies. What was reported is kept in huawei_optimizers_state too, so a restart does not report it again. A
+//   broadcast as well when no reading comes in for an hour while string 2 produces;
 // - once a day the optimizers' system information (file 0x45): a serial number that changed at an address is reported,
 //   as the plane of each address is fixed here.
 const HOST = '127.0.0.1';
@@ -39,6 +42,12 @@ const RUNNING = 4;
 // dawn and dusk some start later or stop earlier, the others then at 3.5 W on average at most (19 September to 23
 // October 2026; 1.0.2 offline at dawn on 23 October was reported as failed)
 const MIN_PLANE_POWER = 10;
+// the snow lying on the ground by the weather model in cm, from the rule weather_forecast, and the s after which it no
+// longer counts (the rule writes it every 30 minutes)
+const SNOW = 'weather_snow_depth';
+const SNOW_FRESH = 6 * 3600;
+// the states of an optimizer whose module gives no voltage, as under snow: offline and standby
+const DARK = [0, 1];
 // the alarm bits as huawei-solar knows them; bit 31 is set in every reading of all optimizers (a flag, not an alarm)
 // and, like any other bit not listed, ignored
 const ALARMS_DE = [[0x1, 'Eingangsüberspannung'], [0x2, 'Eingangsunterspannung'], [0x8, 'Ausgangsüberspannung'],
@@ -296,8 +305,12 @@ function problemOf(r, a) {
 }
 
 // the broadcasts for a live reading; fail carries per optimizer the readings in a row with and without a problem and
-// whether its failure was reported
-function failures(r, fail) {
+// what was reported: told false, 'snow' or true (failed). snow is the cm of snow lying by the weather model, null while
+// unknown. An optimizer that is offline or in standby without an alarm while snow lies is reported as not delivering,
+// probably under snow: the model's snow is the ground's, not the roof's (4 December 2026: 1.0.7 and 1.0.11 ran again
+// with 4 cm on the ground), so it is reported all the same, only worded so. Once no snow lies, one that still does not
+// run is reported as failed; while the snow is unknown, nothing more is said of it
+function failures(r, fail, snow) {
   const notices = [];
   for (const a of ADDRESSES) {
     const f = fail[a] || (fail[a] = { bad: 0, good: 0, told: false });
@@ -308,12 +321,23 @@ function failures(r, fail) {
     if (problem) {
       f.bad++;
       f.good = 0;
-      if (f.bad >= 2 && !f.told) {
+      const o = r.opt[a];
+      const dark = !!o && alarmsOf(o).length === 0 && DARK.includes(o.status);
+      const covered = dark && snow > 0;
+      const waiting = f.told === 'snow' && (covered || (dark && snow === null));
+      if (f.bad >= 2 && f.told !== true && !waiting) {
         const plane = PLANES[planeOf(a)].filter((x) => x !== a && r.opt[x] && r.opt[x].status === RUNNING);
         const mean = plane.length ? Math.round(plane.reduce((s, x) => s + r.opt[x].power, 0) / plane.length) : 0;
-        notices.push(`PV-Optimierer ${nameOf(a)} ausgefallen: ${problem}. Die übrigen Module ${PLANE_DE[planeOf(a)]} `
-          + `liefern im Schnitt ${mean} W.`);
-        f.told = true;
+        const others = `Die übrigen Module ${PLANE_DE[planeOf(a)]} liefern im Schnitt ${mean} W.`;
+        if (covered) {
+          notices.push(`PV-Optimierer ${nameOf(a)} liefert nicht (${problem}) – vermutlich Schnee, laut Wetterdaten `
+            + `${snow} cm am Boden. ${others}`);
+          f.told = 'snow';
+        } else {
+          const thawed = f.told === 'snow' && snow === 0 ? ', obwohl laut Wetterdaten kein Schnee mehr liegt' : '';
+          notices.push(`PV-Optimierer ${nameOf(a)} ausgefallen: ${problem}${thawed}. ${others}`);
+          f.told = true;
+        }
       }
     } else {
       f.good++;
@@ -352,6 +376,13 @@ function run() {
   const notify = (text) => {
     actions.NotificationAction.sendBroadcastNotification(text);
     console.info(`Optimierer: ${text}`);
+  };
+  // the snow lying by the weather model in cm, null while unknown or older than SNOW_FRESH
+  const snowDepth = () => {
+    const item = items.getItem(SNOW, true);
+    const at = item === null ? null : item.lastStateUpdateTimestamp;
+    const cm = item === null ? null : item.numericState;
+    return at === null || cm === null || now - at.toInstant().toEpochMilli() / 1000 > SNOW_FRESH ? null : cm;
   };
 
   const updated = items.getItem(P + 'updated');
@@ -568,12 +599,15 @@ function run() {
           .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
         store.put('memory', memory);
         store.put('silent', false);
-        // failures only from live readings
-        const fail = store.get('fail') || {};
+        // failures only from live readings; what was reported from the state item after a restart or a new script,
+        // which clear the rule's cache
+        const fail = store.get('fail') || state.fail || {};
+        const snow = snowDepth();
         for (const r of readings.filter((x) => now - toUtc(x.t) <= BEHIND)) {
-          failures(r, fail).forEach(notify);
+          failures(r, fail, snow).forEach(notify);
         }
         store.put('fail', fail);
+        state.fail = fail;
       }
     } else {
       // a piece of the gap, oldest first; empty pieces (nights) are skipped, up to 8 in a run. A piece that fails in

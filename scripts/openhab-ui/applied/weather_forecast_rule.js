@@ -33,6 +33,8 @@
 // weather_quarter_hours: [[epoch seconds, temperature °C, precipitation of the quarter before in mm, wind km/h,
 //                          wind direction °], ...]; AROME has its own quarter hours for about two and a half days,
 //                          the best match's later ones are interpolated from its hours by Open-Meteo
+// weather_snow_depth: the snow lying on the ground now by the best match in cm (AROME has none), for the rule
+// huawei_optimizers, which reports a module that gives no voltage while snow lies as probably under snow
 // the house's location from openHAB's own settings (Settings, Regional Settings), rounded to 2 decimals, about 1 km
 // and finer than the weather models' grid, so that no coordinates stand in the script
 const HERE = (() => {
@@ -44,7 +46,7 @@ const HERE = (() => {
 })();
 const BASE = `https://api.open-meteo.com/v1/forecast?latitude=${HERE.lat}&longitude=${HERE.lon}&timezone=Europe%2FVienna`
   + '&forecast_days=5&timeformat=unixtime'
-  + '&current=weather_code,is_day,precipitation,cloud_cover_low,cloud_cover_mid,cloud_cover_high'
+  + '&current=weather_code,is_day,precipitation,cloud_cover_low,cloud_cover_mid,cloud_cover_high,snow_depth'
   + '&hourly=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,weather_code,is_day'
   + ',cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,sunshine_duration'
   + '&minutely_15=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m';
@@ -235,6 +237,11 @@ if (current) {
   items.weather_symbol.postUpdate(hourSymbol(current.weather_code, current.precipitation == null ? null
     : current.precipitation > 0, current.cloud_cover_low, current.cloud_cover_mid, current.cloud_cover_high));
   items.weather_is_day.postUpdate(current.is_day ? 'ON' : 'OFF');
+}
+// in m, from the first model that has it; kept as it was when none has
+const snow = models.map((m) => m && m.current && m.current.snow_depth).find((v) => v != null);
+if (snow != null) {
+  items.weather_snow_depth.postUpdate(Math.round(snow * 100) + ' cm');
 }
 
 // the times of a part (hourly, minutely_15) that either model gives, sorted
