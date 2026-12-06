@@ -92,7 +92,7 @@ props:
     type: BOOLEAN
     required: false
   parameterGroups: []
-timestamp: Oct 25, 2026, 2:07:58 PM
+timestamp: Dec 6, 2026, 5:01:40 PM
 component: div
 config:
   stylesheet: "@keyframes a-soft { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.06; } }\n@keyframes a-full { 0%, 100% { opacity:\
@@ -267,18 +267,26 @@ slots:
         min-height: 32px
     slots:
       default:
-      - component: oh-slider
+      - component: oh-repeater
         config:
-          item: =props.item
-          min: =Number(props.min)
-          max: =Number(props.max)
-          step: =Number(props.step)
-          releaseOnly: true
-          label: true
-          unit: =props.unit
-          limitKnobPosition: true
-          draggableBar: false
-          visible: =!Number.isNaN(Number.parseFloat(items[props.item].state))
+          for: fresh
+          sourceType: array
+          in: =[items[props.item].state]
+          fragment: true
+        slots:
+          default:
+          - component: oh-slider
+            config:
+              item: =props.item
+              min: =Number(props.min)
+              max: =Number(props.max)
+              step: =Number(props.step)
+              releaseOnly: true
+              label: true
+              unit: =props.unit
+              limitKnobPosition: true
+              draggableBar: false
+              visible: =!Number.isNaN(Number.parseFloat(items[props.item].state))
   - component: div
     config:
       style:

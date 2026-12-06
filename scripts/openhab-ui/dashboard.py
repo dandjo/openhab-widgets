@@ -3999,11 +3999,16 @@ def pill_slider_widget():
     # isNaN or parseFloat, and an expression that fails counts as visible, hence Number.isNaN(Number.parseFloat(…)).
     # Only the knob can be dragged (draggableBar off): otherwise a finger that lands on the bar while scrolling a phone
     # sets the value there, and oh-slider sends it when the finger lifts
-    slider = div([comp("oh-slider", {"item": "=props.item", "min": "=Number(props.min)", "max": "=Number(props.max)",
-                                     "step": "=Number(props.step)", "releaseOnly": True, "label": True,
-                                     "unit": "=props.unit", "limitKnobPosition": True, "draggableBar": False,
-                                     "visible": "=!Number.isNaN(Number.parseFloat(items[props.item].state))"})],
-                 **{"min-height": "32px"})
+    knob = comp("oh-slider", {"item": "=props.item", "min": "=Number(props.min)", "max": "=Number(props.max)",
+                              "step": "=Number(props.step)", "releaseOnly": True, "label": True,
+                              "unit": "=props.unit", "limitKnobPosition": True, "draggableBar": False,
+                              "visible": "=!Number.isNaN(Number.parseFloat(items[props.item].state))"})
+    # built anew whenever the item's state changes, in an oh-repeater over it (it keys its children by the values):
+    # MainUI 5.3's oh-slider does not send the value it sent last a second time and on release sends the item's state
+    # instead, so a value set again after the item fell back went out as the old one (2026-12-06: the Enyaq's charge
+    # target set to 80 % a second time, after a read had brought back the car's 70 %, went to the car as 70 %)
+    slider = div([comp("oh-repeater", {"for": "fresh", "sourceType": "array", "in": "=[items[props.item].state]",
+                                       "fragment": True}, default=[knob])], **{"min-height": "32px"})
     span = "(Number(props.max) - Number(props.min))"
     mark = label("=loop.mark.split('=')[1]", **{
         "position": "absolute", "left": f"=(Number(loop.mark.split('=')[0]) - Number(props.min)) / {span} * 100 + '%'",

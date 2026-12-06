@@ -9,7 +9,8 @@
 // every request counts, failed ones and commands too): a read every 5 minutes (user, 2026-12-06; every 15 before
 // while the car neither charged nor drove), none while the quota is down to a reserve, which
 // is left for commands. A command checks what it can first (a cable to charge, a valid value) and is not sent when
-// it could not succeed or would change nothing; 90 seconds after a command the state is read again.
+// it could not succeed or would change nothing, nor a charge target a read replaced moments before (sent by a page
+// that still showed it); 90 seconds after a command the state is read again.
 const CREDENTIALS = '/var/lib/openhab/credentials/skoda-api.json';
 const VEHICLE_URL = 'https://public.api.connect.skoda-auto.cz/api/v1/vehicles/';
 const P = 'skoda_enyaq_';
@@ -24,6 +25,8 @@ const HOME_RADIUS_METERS = 200;
 const KEY_WARNING_DAYS = 7;
 const REFRESH_AFTER_COMMAND_MS = 90000;
 const REFRESH_MIN_MS = 20000; // a read asked for from the page, not sooner after the last request
+// a charge target sent within this time after a read replaced that very value is not sent (setLimit)
+const STALE_COMMAND_MS = 10000;
 // the charge limits the car takes: 50 to 100 % in steps of 10
 const LIMIT_MIN = 50;
 const LIMIT_MAX = 100;
@@ -203,7 +206,13 @@ function applyCharging(charging) {
   // the charge target (Ladeziel) is the value set in the car, the one it charges to, with battery care on too (user,
   // 2026-10-26: a 50 % target stayed 50 %); the battery care target is that mode's value as the API reports it
   post('battery_care', onOff(settings.chargingCareMode, 'ACTIVATED', 'DEACTIVATED'));
+  // a read that changes the charge target notes the value it replaced, for setLimit
+  const targetBefore = items.getItem(P + 'charge_target').numericState;
   postQuantity('charge_target', settings.targetStateOfChargeInPercent, '%');
+  if (typeof settings.targetStateOfChargeInPercent === 'number' && targetBefore !== null &&
+      targetBefore !== settings.targetStateOfChargeInPercent) {
+    store.put('targetReplaced', { from: targetBefore, at: Date.now() });
+  }
   postQuantity('battery_care_target', settings.batteryCareModeTargetValueInPercent, '%');
 }
 
@@ -829,6 +838,13 @@ function setLimit(command) {
   const current = items.getItem(P + 'charge_target').numericState;
   if (current === percent) {
     result(`Ladeziel ist schon ${percent} %`);
+    return;
+  }
+  // the value a read replaced moments ago, from a page that still showed it: the command waited for that read's run
+  // to end (2026-12-06: MainUI's slider sent 70 % 2 s after a read had brought the car's 80 %, and the car took it)
+  const replaced = store.get('targetReplaced');
+  if (replaced && replaced.from === percent && Date.now() - replaced.at < STALE_COMMAND_MS) {
+    result(`Ladeziel ${percent} % nicht gesendet: das Auto meldet eben ${current} %`);
     return;
   }
   sendToCar('PUT', '/charging/limit', { targetStateOfChargeInPercent: percent }, `Ladeziel ${percent} % gesetzt`,

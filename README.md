@@ -1045,7 +1045,9 @@ knob can be dragged, so scrolling across a slider on a phone leaves it alone. Ab
 bar an icon in a tinted circle (for a timer, `ring: true`, a ring around a timer icon that empties as the item runs
 down to 0, full at `ringFull`, e.g. the minutes it was last set to, or at `max`), the title with a line of context and the value large on the right; `marks` puts labels below the bar.
 `value` and `context` are expressions, evaluated where the slider is placed. The slider is only built once the item
-has a numeric state, because MainUI's slider starts at its minimum and a touch ending on it sends its value.
+has a numeric state, because MainUI's slider starts at its minimum and a touch ending on it sends its value. It is
+built anew whenever that state changes: MainUI 5.3's slider does not send the value it sent last a second time and
+on release sends the item's state instead, so a value set again after the item had fallen back went out as the old one.
 
 ```yaml
 component: widget:pill-slider
