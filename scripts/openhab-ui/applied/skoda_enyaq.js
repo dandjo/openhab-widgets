@@ -5,20 +5,18 @@
 // it reports again by itself; a command goes to the car. The API key (created in the MyŠkoda app; it expires) and the
 // VIN come from a JSON file, {"apiKey": "...", "vin": "..."}, so that neither stands in this script and a new key
 // needs no change here.
-// Requests are limited per vehicle (20 an hour, every request counts, failed ones and commands too): reads every 5
-// minutes while the car charges or drives, otherwise every 15, and none while the quota is down to a reserve, which
+// Requests are limited per vehicle (50 an hour since December 2026, 20 before; every answer tells the limit, and
+// every request counts, failed ones and commands too): a read every 5 minutes (user, 2026-12-06; every 15 before
+// while the car neither charged nor drove), none while the quota is down to a reserve, which
 // is left for commands. A command checks what it can first (a cable to charge, a valid value) and is not sent when
 // it could not succeed or would change nothing; 90 seconds after a command the state is read again.
 const CREDENTIALS = '/var/lib/openhab/credentials/skoda-api.json';
 const VEHICLE_URL = 'https://public.api.connect.skoda-auto.cz/api/v1/vehicles/';
 const P = 'skoda_enyaq_';
-const ACTIVE_MINUTES = 5;
-const IDLE_MINUTES = 15;
+const READ_MINUTES = 5;
 const TURN_MS = 5 * 60000; // the rule's turns, as its cron trigger has them: every 5 minutes,
 const TURN_SECOND = 20;    // 20 s past
 const QUOTA_RESERVE = 4;
-// watts on the car's circuit (rule air_conditioning_circuit_power) from which it counts as charging at home
-const HOME_CHARGING_WATTS = 100;
 // the car's reported charge power over time per percent of charge it gave: 44.8 kWh for 53 % over 14 spans between two
 // reports at home (2026-11-02; the circuit's meter counted 0.864, 77 kWh usable would be 0.77)
 const KWH_PER_PERCENT = 0.85;
@@ -126,6 +124,7 @@ function request(credentials, method, path, body, timeoutSeconds) {
     return {
       status: response.statusCode(),
       body: String(response.body()),
+      limit: header('ratelimit-limit'),
       remaining: header('ratelimit-remaining'),
       reset: header('ratelimit-reset'),
       retryAfter: header('retry-after'),
@@ -149,6 +148,12 @@ function noteHeaders(response) {
     post('api_requests_left', remaining);
     // when the hour's quota is full again, for the page's "Reset in … min"; to the second, as the header gives seconds
     postTime('api_quota_reset_at', new Date(Math.round(resetAt / 1000) * 1000).toISOString());
+  }
+  // the hour's limit, for the page's "N von 50": 20 until December 2026, 50 since (user, 2026-12-06: the page still
+  // counted against 20 and showed none used)
+  const limit = parseInt(response.limit, 10);
+  if (Number.isFinite(limit)) {
+    post('api_requests_limit', limit);
   }
   if (response.keyExpiresAt) {
     postTime('api_key_expiry', response.keyExpiresAt);
@@ -336,10 +341,7 @@ function blocked(reserve) {
 // from when on a read is due: the interval after the last request, less a minute's slack, so the cron's own jitter
 // does not skip a turn
 function dueAt() {
-  const active = state('charging_state') === 'CHARGING' || state('parking_state') === 'IN_MOTION' ||
-    (items.getItem('e_car_power').numericState || 0) > HOME_CHARGING_WATTS;
-  const minutes = active ? ACTIVE_MINUTES : IDLE_MINUTES;
-  return (store.get('lastRequest') || 0) + (minutes - 1) * 60000;
+  return (store.get('lastRequest') || 0) + (READ_MINUTES - 1) * 60000;
 }
 
 function due() {
@@ -348,7 +350,7 @@ function due() {
 
 // when the next regular read goes out, for the page (user, 2026-11-14): the rule's first turn (every 5 minutes, 20 s
 // past) from when a read is due, not before a 429's wait or, with only the reserve left, the quota's reset has
-// passed. As things stand now: a charge or a drive that starts shortens it at the next turn
+// passed
 function nextRead() {
   const now = Date.now();
   let from = Math.max(now, dueAt(), store.get('retryAt') || 0);

@@ -10459,9 +10459,9 @@ def e_car_reads():
     # a read at once, a row as the air conditioner's restart: the rule reads the API on the command and reports a
     # failure under it
     left, reset = skoda("api_requests_left"), skoda("api_quota_reset_at")
-    quota = (f"=((over) => {ok(left)} ? 'API-Kontingent ' + (over ? 0 : Math.max(0, {SKODA_REQUESTS_PER_HOUR} - "
-             f"Math.round({num(left)}))) + ' von {SKODA_REQUESTS_PER_HOUR}' : '')"
-             f"({ok(reset)} && !dayjs(items.{reset}.state).isAfter(dayjs()))")
+    quota = (f"=((over, limit) => {ok(left)} ? 'API-Kontingent ' + (over ? 0 : Math.max(0, limit - "
+             f"Math.round({num(left)}))) + ' von ' + limit : '')"
+             f"({ok(reset)} && !dayjs(items.{reset}.state).isAfter(dayjs()), {skoda_quota_limit()})")
     refresh = div([comp("oh-icon", {"icon": "material:refresh", "width": 22, "height": 22}),
                    div([label("Fahrzeugdaten", **{"font-size": "13px", "line-height": "16px"}),
                         # when the API was last read, by the rule or at once, and when the rule reads next by
@@ -10485,7 +10485,15 @@ def e_car_reads():
 
 
 E_CAR_CHART_H = 300
-SKODA_REQUESTS_PER_HOUR = 20  # the MyŠkoda Public API's quota per vehicle, as Škoda documents it (not final)
+# the MyŠkoda Public API's hourly quota per vehicle until the rule has read it from an answer (RateLimit-Limit into
+# skoda_enyaq_api_requests_limit): 20 until December 2026, 50 since (user, 2026-12-06: the page counted against 20)
+SKODA_REQUESTS_PER_HOUR = 50
+
+
+def skoda_quota_limit():
+    """The hour's quota as the API's last answer told it, else SKODA_REQUESTS_PER_HOUR."""
+    limit = skoda("api_requests_limit")
+    return f"({ok(limit)} && {num(limit)} > 0 ? Math.round({num(limit)}) : {SKODA_REQUESTS_PER_HOUR})"
 
 
 def e_car_charge_chart():
@@ -10509,16 +10517,17 @@ def e_car_blocks():
     state, the requests used of its hourly quota, the key's expiry, battery care)."""
     left, reset = skoda("api_requests_left"), skoda("api_quota_reset_at")
     diagnose = two_on_phone(value_grid([vtile("API", skoda("api_status")),
-                           # the requests used of the hour's quota (Škoda: 20 an hour, "not final"; user, 2026-10-25:
+                           # the requests used of the hour's quota (its limit from the API's answers; user, 2026-10-25:
                            # "API-Kontingent", as the tile's old title said little; used instead of left, "belegt",
                            # user, 2026-11-04)
                            vt_tile([vt_head("API-Kontingent"),
                                     # once the hour has run out nothing is used any more, though the item keeps the
                                     # last answer's count until the next request opens a new hour (user, 2026-10-25)
-                                    vt_value(f"=((over) => {ok(left)} ? (over ? 0 : Math.max(0, "
-                                             f"{SKODA_REQUESTS_PER_HOUR} - Math.round({num(left)}))) + "
-                                             f"' von {SKODA_REQUESTS_PER_HOUR} belegt' : '–')"
-                                             f"({ok(reset)} && !dayjs(items.{reset}.state).isAfter(dayjs()))"),
+                                    vt_value(f"=((over, limit) => {ok(left)} ? (over ? 0 : Math.max(0, "
+                                             f"limit - Math.round({num(left)}))) + ' von ' + limit + "
+                                             f"' belegt' : '–')"
+                                             f"({ok(reset)} && !dayjs(items.{reset}.state).isAfter(dayjs()), "
+                                             f"{skoda_quota_limit()})"),
                                     # and when it is full again, while that lies ahead (user, 2026-10-25)
                                     label(f"='pro Stunde' + ((m) => m > 0 ? ' · Reset in ' + m + ' min' : '')"
                                           f"({ok(reset)} ? Math.ceil(dayjs(items.{reset}.state).diff(dayjs(), "

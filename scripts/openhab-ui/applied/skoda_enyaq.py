@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The Škoda Enyaq's own data from the official MyŠkoda Public API (user, 2026-10-25): charge, range, charging,
 odometer, locks and openings, parking position and climate as items in the equipment skoda_enyaq (part of e_car),
-which the rule skoda_enyaq_status (skoda_enyaq.js next to this file) fills every 5 minutes while the car charges or
-drives, otherwise every 15 (20 requests an hour per vehicle). A read does not wake the car: the values are what it
+which the rule skoda_enyaq_status (skoda_enyaq.js next to this file) fills every 5 minutes (user,
+2026-12-06; 50 requests an hour since December 2026, 20 before). A read does not wake the car: the values are what it
 last reported, skoda_enyaq_updated says when. Four items take commands to the car (user, same day): the charge target
 skoda_enyaq_charge_target (Ladeziel, the value set in the car that it charges to, 50 to 100 % in steps of 10; the
 target holds with battery care on too; the read-only skoda_enyaq_battery_care_target is that mode's value as the API
@@ -34,7 +34,7 @@ GROUP = "skoda_enyaq"
 P = GROUP + "_"
 
 # where the values go: their course into InfluxDB (and every quarter hour for continuous charts), states on change;
-# everything back after a restart, as the rule asks the API only every 5 to 15 minutes
+# everything back after a restart, as the rule asks the API only every 5 minutes
 COURSE = ["influxdb_change", "influxdb_periodic", "mapdb_change_restore"]
 CHANGE = ["influxdb_change", "mapdb_change_restore"]
 RESTORE = ["mapdb_change_restore"]
@@ -139,6 +139,9 @@ POINTS = {
                 state("%1$td.%1$tm. %1$tR")),
     "api_status": ("String", "API-Status", "cloud", ["Status"], RESTORE, state("%s", options=API_STATES)),
     "api_requests_left": ("Number", "API-Anfragen übrig", "data_usage", ["Point"], RESTORE, state("%.0f")),
+    # the hour's limit as the API's answers tell it (RateLimit-Limit: 20 an hour until December 2026, 50 since; user,
+    # 2026-12-06: the page counted against 20 and showed none used)
+    "api_requests_limit": ("Number", "API-Anfragen je Stunde", "data_usage", ["Point"], RESTORE, state("%.0f")),
     # when the API was last read with success, by the rule's turn or at once, for the page (user, 2026-11-14)
     "last_read": ("DateTime", "zuletzt abgefragt", "history", ["Timestamp", "Point"], RESTORE, state("%1$tR")),
     # when the rule's next regular read goes out, for the page (user, 2026-11-14)

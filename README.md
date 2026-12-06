@@ -1549,7 +1549,7 @@ The page of my Škoda Enyaq iV: the controls in two cards, the climate's over th
 as it last reported itself, with a button that reads the API at once. Its data
 come from the official MyŠkoda Public API through the rule in
 [`scripts/openhab-ui/applied/skoda_enyaq.py`](scripts/openhab-ui/applied/skoda_enyaq.py) (with `skoda_enyaq.js`),
-which reads it every 5 minutes while the car charges or drives and every 15 otherwise, and sends the charge target,
+which reads it every 5 minutes (the API allows 50 requests an hour), and sends the charge target,
 the start and stop of a charge and the climate with its target temperature as commands. The car's side view carries
 what it reports: the charge as a bar along the sill, marked at its target; the lock; open doors, boot and bonnet
 coloured along their shut lines; the charge port open with the plug while the cable is in, the cable teal while it
