@@ -10375,6 +10375,8 @@ def climate_degrees(item):
     return f"(!{ok(item)} ? '–' : {n} <= 15.5 ? 'LO' : {n} >= 30 ? 'HI' : {degrees(item)})"
 
 
+# the charging currents the car takes, as the MyŠkoda app names them (user, 2026-12-07)
+E_CAR_CURRENTS = [("MAXIMUM", "Maximal"), ("REDUCED", "Reduziert")]
 # the box of a control card on the e-car page: each action over its setting, with a little room between them
 E_CAR_BOX = {"display": "flex", "flex-direction": "column", "gap": "6px", "min-width": "0", "padding": "16px 16px 12px"}
 
@@ -10404,10 +10406,18 @@ def e_car_climate():
     target temperature below or off, directly over its setting (user, 2026-10-25): the target temperature as a pill
     slider, LO, 16 to 29.5 °C in steps of 0.5 and HI, sent with the start or, while the air conditioning runs, at
     once; last how its last command went. The rule skoda_enyaq_status sends the commands; their items change once
-    Škoda accepted them."""
+    Škoda accepted them. While the car estimates it the pill's line also says when the cabin reaches the target,
+    warm um while it heats, kühl um while it cools (user, 2026-12-07)."""
     climate, climate_target = skoda("climate"), skoda("climate_target")
+    # its line the state, the target temperature and, while the car estimates it, when the cabin reaches the target
+    # (user, 2026-12-07); where it wraps it breaks only after a "·"
+    climate_state, reached = skoda("climate_state"), skoda("climate_reached_at")
+    heats = f"['HEATING', 'HEATING_AUXILIARY'].includes(items.{climate_state}.state)"
+    reach = (f"{ok(reached)} && dayjs(items.{reached}.state).isAfter(dayjs()) ? ({heats} ? 'warm um ' : "
+             f"items.{climate_state}.state === 'COOLING' ? 'kühl um ' : 'Ziel um ') + {clock_of(reached)} : ''")
     climate_pill = boost_pill(climate, "material:thermostat", ECAR_COLOR, "Klima",
-                              f"{disp(skoda('climate_state'))} + ' · ' + {climate_degrees(climate_target)}")
+                              f"[{disp(climate_state)}, {climate_degrees(climate_target)}, {reach}]"
+                              f".filter((s) => s !== '').map((s) => s.split(' ').join('\u00a0')).join('\u00a0· ')")
     climate_context = (f"items.{climate}.state === 'ON' ? 'das Auto klimatisiert auf diesen Wert' : "
                        f"'gilt beim nächsten Start'")
     # LO, 16 to 29.5 °C and HI as the MyŠkoda app offers them (user, 2026-10-25), LO and HI sent as 15.5 and 30 °C
@@ -10422,8 +10432,9 @@ def e_car_climate():
 
 def e_car_charging():
     """Charging as the API takes it (user, 2026-10-25), in a card of its own under the climate's (user, 2026-12-04):
-    Laden as a boost pill, Starten and Stoppen, while a cable is plugged in or it charges, a hint without, directly
-    over its setting (user, 2026-10-25): the charge target set in the car (Ladeziel) as a pill slider, the value it
+    Laden as a boost pill, Starten and Stoppen, while a cable is plugged in or it charges, a hint without, under it a
+    charging error with its cause while the car reports one, then the charging current (Ladestrom, Maximal or
+    Reduziert; user, 2026-12-07), then the charge target set in the car (Ladeziel) as a pill slider, the value it
     charges to, 50 to 100 % in steps of 10, whose line gives the estimated range at the target; last how its last
     command went. Each action stands over its setting, the cards one under the other at every width (user,
     2026-11-01: side by side their detail lines were cut on a desktop)."""
@@ -10453,7 +10464,17 @@ def e_car_charging():
     slider = pill_slider(target, ECAR_COLOR, 50, 100, 10, "Ladeziel", f"Math.round({num(target)}) + ' %'", context,
                          [(50, "50 %"), (60, "60"), (70, "70"), (80, "80"), (90, "90"), (100, "100 %")], "%",
                          icon="material:battery_charging_full")
-    return div([pill, hint, e_car_last_slider(slider), e_car_result("charging")], **E_CAR_BOX)
+    # a charging error with its cause as the car reports it (user, 2026-12-07), under the pill in the orange of an
+    # unlocked car; the rule pushes it too
+    reason = skoda("charging_error")
+    error = label(f"='Ladefehler' + ({ok(reason)} ? ': ' + {disp(reason)} : '')",
+                  f"=items.{skoda('charging_state')}.state === 'CHARGING_ERROR'",
+                  **{"font-size": "13px", "font-weight": "600", "color": "#fb8c00", "padding": "2px 2px 0"})
+    # the charging current a charge uses (user, 2026-12-07), a segmented bar as the air conditioner's mode and fan
+    # have, between the pill and the charge target; it changes once Škoda accepted the command
+    current = section("material:bolt", "Ladestrom", ECAR_COLOR,
+                      [state_bar(skoda("charge_current"), E_CAR_CURRENTS, ECAR_COLOR)])
+    return div([pill, hint, error, current, e_car_last_slider(slider), e_car_result("charging")], **E_CAR_BOX)
 
 
 def e_car_reads():

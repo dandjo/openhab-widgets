@@ -3,10 +3,11 @@
 odometer, locks and openings, parking position and climate as items in the equipment skoda_enyaq (part of e_car),
 which the rule skoda_enyaq_status (skoda_enyaq.js next to this file) fills every 5 minutes (user,
 2026-12-06; 50 requests an hour since December 2026, 20 before). A read does not wake the car: the values are what it
-last reported, skoda_enyaq_updated says when. Four items take commands to the car (user, same day): the charge target
+last reported, skoda_enyaq_updated says when. Five items take commands to the car (user, same day): the charge target
 skoda_enyaq_charge_target (Ladeziel, the value set in the car that it charges to, 50 to 100 % in steps of 10; the
 target holds with battery care on too; the read-only skoda_enyaq_battery_care_target is that mode's value as the API
 reports it),
+skoda_enyaq_charge_current (the charging current a charge uses, MAXIMUM or REDUCED; user, 2026-12-07),
 skoda_enyaq_charging (ON starts, OFF stops a charge),
 skoda_enyaq_climate (ON starts, OFF stops the air conditioning) and its target temperature skoda_enyaq_climate_target
 (LO = 15.5 °C, 16 to 29.5 °C in steps of 0.5, HI = 30 °C as the app offers them, sent with the start); the same rule sends them, without autoupdate, so their state
@@ -40,7 +41,30 @@ CHANGE = ["influxdb_change", "mapdb_change_restore"]
 RESTORE = ["mapdb_change_restore"]
 
 CHARGING_STATES = ("CHARGING=Lädt,READY_FOR_CHARGING=Ladebereit,CONSERVING=Ladeerhaltung,"
-                   "CONNECT_CABLE=Nicht eingesteckt,CHARGING_INTERRUPTED=Unterbrochen,DISCHARGING=Entlädt")
+                   "CONNECT_CABLE=Nicht eingesteckt,CHARGING_INTERRUPTED=Unterbrochen,DISCHARGING=Entlädt,"
+                   "CHARGING_ERROR=Ladefehler")
+# the cause of a charging error as the API names it (chargingErrorReason, while the state is CHARGING_ERROR), the
+# same German texts as the rule's push (skoda_enyaq.js, CHARGING_ERROR_REASONS); OFF names none and is left out
+CHARGING_ERROR_TEXTS = {
+    "CHARGING_TO_DEPARTURE_TIME_FINISHED": "Laden zur Abfahrtszeit beendet",
+    "IMMEDIATELY_CHARGING_FINISHED": "Sofortladen beendet",
+    "OPTIMISED_CHARGING_FINISHED": "optimiertes Laden beendet",
+    "CHARGING_TO_DEPARTURE_TIME_ACTIVE": "Laden zur Abfahrtszeit aktiv",
+    "IMMEDIATELY_CHARGING_ACTIVE": "Sofortladen aktiv",
+    "OPTIMISED_CHARGING_ACTIVE": "optimiertes Laden aktiv",
+    "CHARGING_TO_DEPARTURE_TIME_WAITING": "wartet auf die Abfahrtszeit",
+    "OPTIMISED_CHARGING_WAITING": "optimiertes Laden wartet",
+    "NO_GRID_VOLTAGE": "keine Netzspannung",
+    "ERROR_LOCK": "Steckerverriegelung",
+    "ERROR_CHARGING_SYSTEM": "Ladesystem",
+    "INITIALIZATION_CHARGING_COMMUNICATION": "Ladekommunikation startet",
+    "IMMEDIATELY_OPTIMISED_CHARGING_ACTIVE": "sofort optimiertes Laden aktiv",
+    "IMMEDIATELY_OPTIMISED_CHARGING_FINISHED": "sofort optimiertes Laden beendet",
+    "EMERGENCY_CHARGING": "Notladung",
+    "CHARGING_INTERRUPT_BY_USER": "vom Nutzer unterbrochen",
+    "PLUG_RELEASABLE": "Stecker kann abgezogen werden",
+}
+CHARGING_ERRORS = ",".join(f"{k}={v}" for k, v in CHARGING_ERROR_TEXTS.items())
 CLIMATE_STATES = ("OFF=Aus,COOLING=Kühlt,HEATING=Heizt,HEATING_AUXILIARY=Heizt mit Zusatzheizung,VENTILATION=Lüftet,"
                   "COMPLETED=Fertig,UNKNOWN=Unbekannt,UNSUPPORTED=Nicht unterstützt")
 API_STATES = ("OK=OK,KEY_EXPIRED=Schlüssel abgelaufen,NOT_AUTHORIZED=Nicht berechtigt,RATE_LIMITED=Limit erreicht,"
@@ -73,6 +97,8 @@ POINTS = {
     "soc_estimate": ("Number:Dimensionless", "Ladestand geschätzt", "battery_charging_full", ["Point"], [],
                      quantity("%", "%.0f %unit%")),
     "charging_state": ("String", "Ladestatus", "ev_station", ["Status"], CHANGE, state("%s", options=CHARGING_STATES)),
+    # the cause of a charging error while the car reports one (user, 2026-12-07); the rule pushes it too
+    "charging_error": ("String", "Ladefehler", "warning", ["Status"], CHANGE, state("%s", options=CHARGING_ERRORS)),
     "charge_power": ("Number:Power", "Ladeleistung", "bolt", ["Measurement", "Power"], COURSE,
                      quantity("kW", "%.1f %unit%")),
     # the range a charging hour adds, as the car works it out (user, 2026-10-26: the API's value, the app's)
@@ -84,6 +110,9 @@ POINTS = {
                           state("%1$ta %1$tR")),
     "charge_target": ("Number:Dimensionless", "Ladeziel", "battery_charging_full", ["Setpoint"], CHANGE,
                       {"unit": {"value": "%"}, **command("%.0f %unit%", min=50, max=100, step=10)}),
+    # the charging current a charge uses, set in the car (user, 2026-12-07: Maximal or Reduziert from the Laden card)
+    "charge_current": ("String", "Ladestrom", "bolt", ["Setpoint"], CHANGE,
+                       command("%s", options="MAXIMUM=Maximal,REDUCED=Reduziert")),
     "charging": ("Switch", "Laden", "ev_station", ["Switch"], CHANGE, command("%s", options="ON=An,OFF=Aus")),
     "command_result": ("String", "letzter Befehl", "send", ["Status"], RESTORE, state("%s")),
     "battery_care": ("Switch", "Akkuschonung", "battery_saver", ["Status"], CHANGE,
@@ -126,6 +155,10 @@ POINTS = {
     "climate_target": ("Number:Temperature", "Klimatisierung Zieltemperatur", "device_thermostat",
                        ["Setpoint", "Temperature"], CHANGE,
                        {"unit": {"value": "°C"}, **command("%.1f %unit%", min=15.5, max=30, step=0.5)}),
+    # when the cabin reaches the target temperature, as the car estimates it, while the air conditioning runs (user,
+    # 2026-12-07)
+    "climate_reached_at": ("DateTime", "Zieltemperatur erreicht um", "schedule", ["Timestamp", "Point"], RESTORE,
+                           state("%1$ta %1$tR")),
     # the windscreen's and the rear window's heating as the API reports them with the climate (user, 2026-11-14);
     # read-only, the API has no command for them
     "window_heating_front": ("Switch", "Frontscheibenheizung", "waves", ["Status"], CHANGE,
@@ -166,14 +199,15 @@ RULE = {
     "description": RULE_DESCRIPTIONS[UID],
     "tags": [],
     # every 5 minutes, 20 s past, the script itself decides whether a read is due; once at startup; and on a command
-    # to the charge limit, the charging switch, the air conditioning's switch or its target temperature, or to
-    # skoda_enyaq_refresh, which asks for a read at once
+    # to the charge limit, the charging current, the charging switch, the air conditioning's switch or its target
+    # temperature, or to skoda_enyaq_refresh, which asks for a read at once
     "triggers": [{"id": "1", "type": "timer.GenericCronTrigger", "configuration": {"cronExpression": "20 0/5 * * * ? *"}},
                  {"id": "2", "type": "core.SystemStartlevelTrigger", "configuration": {"startlevel": 100}},
                  {"id": "4", "type": "core.ItemCommandTrigger", "configuration": {"itemName": P + "charge_target"}},
                  {"id": "5", "type": "core.ItemCommandTrigger", "configuration": {"itemName": P + "charging"}},
                  {"id": "6", "type": "core.ItemCommandTrigger", "configuration": {"itemName": P + "climate"}},
                  {"id": "7", "type": "core.ItemCommandTrigger", "configuration": {"itemName": P + "climate_target"}},
+                 {"id": "9", "type": "core.ItemCommandTrigger", "configuration": {"itemName": P + "charge_current"}},
                  {"id": "8", "type": "core.ItemCommandTrigger", "configuration": {"itemName": P + "refresh"}}],
     "conditions": [],
     "actions": [{"id": "3", "type": "script.ScriptAction",

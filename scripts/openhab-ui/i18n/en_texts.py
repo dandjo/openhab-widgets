@@ -377,6 +377,13 @@ EN.update({"Ladestand": "Charge", "Ladeziel": "Charge target", "Akkuschonung": "
                "Calculated from the air conditioner's meter (Shelly EM) less the power Faikin reports and the air "
                "conditioner's base load (standby, indoor unit); below 300 W the car is not charging. The switch only "
                "mirrors the Shelly EM's relay, which is connected to nothing."})
+# the e-car page's charging current, charging error and when the cabin reaches its target (2026-12-07)
+EN.update({"Ladestrom": "Charging current", "Maximal": "Maximum", "Reduziert": "Reduced",
+           "MAXIMUM=Maximal;REDUCED=Reduziert": "MAXIMUM=Maximum;REDUCED=Reduced",
+           "Ladefehler": "Charging error", "warm um": "warm at", "kühl um": "cool at", "Ziel um": "target at",
+           "Škoda Enyaq Ladestrom": "Škoda Enyaq Charging Current",
+           "Škoda Enyaq Ladefehler": "Škoda Enyaq Charging Error",
+           "Škoda Enyaq Zieltemperatur erreicht um": "Škoda Enyaq Target Temperature Reached At"})
 LISTS.update({"(n === 1 ? ' Fahrt' : ' Fahrten')": "(n === 1 ? ' trip' : ' trips')", "'dd HH:mm'": "'ddd HH:mm'",
               "'DD.MM. HH:mm'": "'D MMM HH:mm'", "'dd DD.MM.'": "'ddd D MMM'"})
 # a German word before a duration in parentheses, the English word after it: 'vor ' + (…) as (…) + ' ago' (en.py)

@@ -1,7 +1,7 @@
 // The Škoda Enyaq through the official MyŠkoda Public API (https://public.api.connect.skoda-auto.cz/docs): what the car
 // last reported to Škoda's backend, each part with the time the car captured it, and its commands for charging (the
-// charge target, starting or stopping a charge) and for the air conditioning (on or off, the target temperature it
-// starts with). A read does not wake the car, so a sleeping car's values stay as they were until
+// charge target, the charging current, starting or stopping a charge) and for the air conditioning (on or off, the
+// target temperature it starts with). A read does not wake the car, so a sleeping car's values stay as they were until
 // it reports again by itself; a command goes to the car. The API key (created in the MyŠkoda app; it expires) and the
 // VIN come from a JSON file, {"apiKey": "...", "vin": "..."}, so that neither stands in this script and a new key
 // needs no change here.
@@ -10,7 +10,8 @@
 // while the car neither charged nor drove), none while the quota is down to a reserve, which
 // is left for commands. A command checks what it can first (a cable to charge, a valid value) and is not sent when
 // it could not succeed or would change nothing, nor a charge target a read replaced moments before (sent by a page
-// that still showed it); 90 seconds after a command the state is read again.
+// that still showed it); 90 seconds after a command the state is read again. A charging error the car reports goes
+// out as a push, once while it lasts.
 const CREDENTIALS = '/var/lib/openhab/credentials/skoda-api.json';
 const VEHICLE_URL = 'https://public.api.connect.skoda-auto.cz/api/v1/vehicles/';
 const P = 'skoda_enyaq_';
@@ -31,6 +32,30 @@ const STALE_COMMAND_MS = 10000;
 const LIMIT_MIN = 50;
 const LIMIT_MAX = 100;
 const LIMIT_STEP = 10;
+// the charging currents the car takes, as the MyŠkoda app names them (user, 2026-12-07); the Enyaq's operation
+// setChargingCurrent lists the field chargingCurrent, not one in amperes
+const CHARGE_CURRENTS = { MAXIMUM: 'Maximal', REDUCED: 'Reduziert' };
+// the causes of a charging error as the API names them (chargingErrorReason), for the push; the same German texts
+// as the options of skoda_enyaq_charging_error (skoda_enyaq.py, CHARGING_ERROR_TEXTS)
+const CHARGING_ERROR_REASONS = {
+  CHARGING_TO_DEPARTURE_TIME_FINISHED: 'Laden zur Abfahrtszeit beendet',
+  IMMEDIATELY_CHARGING_FINISHED: 'Sofortladen beendet',
+  OPTIMISED_CHARGING_FINISHED: 'optimiertes Laden beendet',
+  CHARGING_TO_DEPARTURE_TIME_ACTIVE: 'Laden zur Abfahrtszeit aktiv',
+  IMMEDIATELY_CHARGING_ACTIVE: 'Sofortladen aktiv',
+  OPTIMISED_CHARGING_ACTIVE: 'optimiertes Laden aktiv',
+  CHARGING_TO_DEPARTURE_TIME_WAITING: 'wartet auf die Abfahrtszeit',
+  OPTIMISED_CHARGING_WAITING: 'optimiertes Laden wartet',
+  NO_GRID_VOLTAGE: 'keine Netzspannung',
+  ERROR_LOCK: 'Steckerverriegelung',
+  ERROR_CHARGING_SYSTEM: 'Ladesystem',
+  INITIALIZATION_CHARGING_COMMUNICATION: 'Ladekommunikation startet',
+  IMMEDIATELY_OPTIMISED_CHARGING_ACTIVE: 'sofort optimiertes Laden aktiv',
+  IMMEDIATELY_OPTIMISED_CHARGING_FINISHED: 'sofort optimiertes Laden beendet',
+  EMERGENCY_CHARGING: 'Notladung',
+  CHARGING_INTERRUPT_BY_USER: 'vom Nutzer unterbrochen',
+  PLUG_RELEASABLE: 'Stecker kann abgezogen werden',
+};
 // the target temperatures the MyŠkoda app offers: LO, 16 to 29.5 °C in steps of 0.5, and HI; LO and HI as the values
 // VW group integrations send for them, 15.5 and 30 °C (the API names no range; the car rejects what it does not take)
 const CLIMATE_MIN = 15.5; // LO
@@ -177,6 +202,7 @@ function problemType(response) {
 
 function applyCharging(charging) {
   const status = charging.status || {};
+  const stateBefore = state('charging_state');
   const battery = status.battery || {};
   const settings = charging.settings || {};
   postQuantity('soc', battery.stateOfChargeInPercent, '%');
@@ -186,6 +212,10 @@ function applyCharging(charging) {
   // left out when the reported combination has no name (plugged in and unlocked without charging, after a drive)
   post('charging_state', status.state);
   post('charging', status.state === 'CHARGING' ? 'ON' : 'OFF');
+  // the cause of a charging error while the car reports one (user, 2026-12-07); OFF names none
+  post('charging_error', status.state === 'CHARGING_ERROR' && status.chargingErrorReason !== 'OFF'
+    ? status.chargingErrorReason : null);
+  noteChargingError(stateBefore, status);
   postQuantity('charge_power', status.chargePowerInKw, 'kW');
   postQuantity('charge_rate', status.chargingRateInKilometersPerHour, 'km/h');
   post('charge_type', status.chargeType);
@@ -214,6 +244,27 @@ function applyCharging(charging) {
     store.put('targetReplaced', { from: targetBefore, at: Date.now() });
   }
   postQuantity('battery_care_target', settings.batteryCareModeTargetValueInPercent, '%');
+  // the charging current a charge uses, set in the car (user, 2026-12-07: Maximal or Reduziert from the Laden card)
+  post('charge_current', settings.maxChargeCurrentAc);
+}
+
+// a push once when the car reports a charging error, with its cause (user, 2026-12-07). A report without a charging
+// state does not end the error, any other state does; after a restart of openHAB or a new rule the item still says
+// CHARGING_ERROR, so the same error is not pushed again
+function noteChargingError(stateBefore, status) {
+  if (status.state !== 'CHARGING_ERROR') {
+    if (status.state) {
+      store.remove('chargingErrorAlarm');
+    }
+    return;
+  }
+  if (stateBefore === 'CHARGING_ERROR' || store.get('chargingErrorAlarm')) {
+    store.put('chargingErrorAlarm', true);
+    return;
+  }
+  store.put('chargingErrorAlarm', true);
+  const reason = status.chargingErrorReason === 'OFF' ? null : status.chargingErrorReason;
+  notify(`Škoda Enyaq: Ladefehler${reason ? ` – ${CHARGING_ERROR_REASONS[reason] || reason}` : ''}`);
 }
 
 function applyStatus(vehicleStatus) {
@@ -257,6 +308,9 @@ function applyParking(parking) {
 function applyAirConditioning(air) {
   post('climate_state', air.state);
   post('climate', CLIMATE_RUNNING.includes(air.state) ? 'ON' : 'OFF');
+  // when the cabin reaches the target temperature, as the car estimates it, while the air conditioning runs (user,
+  // 2026-12-07: "warm um" on the page)
+  postTime('climate_reached_at', CLIMATE_RUNNING.includes(air.state) ? air.estimatedReachOfTargetTemperatureAt : null);
   // the windscreen's and the rear window's heating, which the API reports with the climate (user, 2026-11-14)
   const heating = air.windowHeating || {};
   post('window_heating_front', onOff(heating.front, 'ON', 'OFF'));
@@ -743,7 +797,7 @@ function result(text) {
   console.info(`Škoda: ${text}`);
 }
 
-// the item and command of the event that triggered the run, for a command to one of the two command items, else null;
+// the item and command of the event that triggered the run, for a command to one of the command items, else null;
 // read as openhab-js passes UI rules their event or as openHAB's own event object
 function receivedCommand() {
   if (typeof event === 'undefined' || event === null) {
@@ -765,7 +819,8 @@ function receivedCommand() {
   const item = read('itemName', 'getItemName');
   const command = read('receivedCommand', 'itemCommand', 'getItemCommand');
   return item && command &&
-    [P + 'charge_target', P + 'charging', P + 'climate', P + 'climate_target', P + 'refresh'].includes(item)
+    [P + 'charge_target', P + 'charge_current', P + 'charging', P + 'climate', P + 'climate_target', P + 'refresh']
+      .includes(item)
     ? { item, command } : null;
 }
 
@@ -849,6 +904,21 @@ function setLimit(command) {
   }
   sendToCar('PUT', '/charging/limit', { targetStateOfChargeInPercent: percent }, `Ladeziel ${percent} % gesetzt`,
     () => post('charge_target', `${percent} %`));
+}
+
+// the charging current a charge uses (user, 2026-12-07: from the Laden card), Maximal or Reduziert
+function setCurrent(command) {
+  const name = CHARGE_CURRENTS[command];
+  if (!name) {
+    result(`Ladestrom ${command}: geht nicht, nur Maximal oder Reduziert`);
+    return;
+  }
+  if (state('charge_current') === command) {
+    result(`Ladestrom ist schon ${name}`);
+    return;
+  }
+  sendToCar('PUT', '/charging/current', { chargingCurrent: command }, `Ladestrom auf ${name} gesetzt`,
+    () => post('charge_current', command));
 }
 
 function setCharging(command) {
@@ -1053,6 +1123,8 @@ function run() {
     refreshNow();
   } else if (received.item === P + 'charge_target') {
     setLimit(received.command);
+  } else if (received.item === P + 'charge_current') {
+    setCurrent(received.command);
   } else if (received.item === P + 'charging') {
     setCharging(received.command);
   } else if (received.item === P + 'climate') {
