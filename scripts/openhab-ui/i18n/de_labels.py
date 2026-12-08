@@ -320,7 +320,9 @@ RULE_DESCRIPTIONS = {
     "washing_machine_1_finished": "Alte leistungsbasierte Fertig-Erkennung für Waschmaschine 1: setzt washing_machine_1_finished jede Minute auf fertig, wenn das 5-Minuten-Mittel höchstens 20 W beträgt, und zurück, sobald 50 W fließen. Benachrichtigt nicht mehr, das übernimmt das Miele-Cloud-Binding.",
     "washing_machine_2_finished": "Setzt washing_machine_2_finished nach einem Programm (Spitze von 50 W innerhalb von 15 Minuten, 5-Minuten-Mittel höchstens 5 W, noch eingeschaltet) und meldet es per Push; löscht es, wenn die Maschine zum Ausräumen ausgeschaltet wird oder neu startet.",
     "water_meter_consumption": "Berechnet den Wasserverbrauch heute aus dem Zählerstand und schreibt eine explizite Null um Mitternacht in InfluxDB.",
-    "water_meter_error": "Schickt eine Benachrichtigung, wenn der Wasserzähler den Zustand ohne Fehler verlässt.",
+    "water_meter_error": ("Warnt einmal, wenn der Wasserzähler online ist, aber 15 Minuten lang keinen gültigen Wert "
+                          "liest, und gibt Entwarnung mit der Dauer, sobald wieder ein gültiger Wert kommt; kurze "
+                          "Lesefehler einzelner Runden bleiben ohne Meldung."),
     "water_meter_watchdog": "Warnt einmal, wenn der Wasserzähler 15 Minuten lang nichts gesendet hat oder der Durchfluss 30 Minuten lang über null bleibt (Leck).",
 }
 
