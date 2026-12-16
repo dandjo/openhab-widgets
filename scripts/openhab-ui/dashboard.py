@@ -9752,15 +9752,16 @@ def clock_in(minutes):
 
 
 def energy_storage_blocks():
-    batt_state = f"{num(BATT)} < -10 ? 'lädt' : {num(BATT)} > 10 ? 'entlädt' : 'ruht'"
+    # the power's direction, as the meter's head names Bezug or Einspeisung; at rest within 10 W either way, as the
+    # energy flow draws no dots below that
+    direction = f"{num(BATT)} < -10 ? 'Ladeleistung' : {num(BATT)} > 10 ? 'Entladeleistung' : 'Ruht'"
     soc = f"Math.max(0, Math.min(100, {num(SOC)}))"
     # as Waschmaschine 1 in the battery's green (user, 2026-10-05): its node from the energy flow large, the charge
-    # on its ring, pulsing while power flows, its power and state beside it; the charge as a bar under it, the
-    # energy above the floor and the room left at its ends
+    # on its ring and in it, pulsing while power flows; beside it, built as the meter's head, the power large with its
+    # sign (negative while charging) under its direction (user, 2026-12-16: the charge in % there only repeated the
+    # icon); the charge as a bar under it, the energy above the floor and the room left at its ends
     icon = node_icon("battery", BATTERY_GREEN, flowing(num(BATT), 10), share=f"{num(SOC)} / 100", soc=num(SOC))
-    now = [hero("material:battery_charging_full", BATTERY_GREEN, "Ladestand", f"={disp(SOC)}",
-                [chips(chip(f"={fixed(f'{num(BATT)} / 1000', 3)} + ' kW · ' + ({batt_state})", BATTERY_GREEN))],
-                picture=icon),
+    now = [hero("material:battery_charging_full", BATTERY_GREEN, f"={direction}", kw_signed(BATT), picture=icon),
            bar(soc, BATTERY_GREEN,
                f"={fixed(f'Math.max(0, {soc} - {BATT_FLOOR}) * {BATT_KWH_PER_PERCENT}', 2)} + ' kWh nutzbar'",
                f"={fixed(f'(100 - {soc}) * {BATT_KWH_PER_PERCENT}', 2)} + ' kWh frei'"),

@@ -34,7 +34,7 @@ EN = {
     # energy flow
     "Eigenverbrauch": "Self-consumption", "Autarkie": "Self-sufficiency", "heute": "today", "kWh heute": "kWh today",
     "Bezug": "Import", "Einsp.": "Export", "Entl.": "Disch.", "Gel.": "Chg.", "Akku": "Battery", "ruht": "idle",
-    "entlädt": "discharging",
+    "entlädt": "discharging", "Entladeleistung": "Discharging power", "Ruht": "Idle",
     "kWh nutzbar": "kWh usable", "kWh frei": "kWh free", "aus um": "off at", "Automatik ab": "automatic from",
     "Timer bis": "timer until", "vergangen": "elapsed", "übrig": "left", "fertig um": "done at",
     "Fertig um": "Done at", "Aus PV": "From PV",
