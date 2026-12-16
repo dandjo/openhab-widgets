@@ -34,7 +34,7 @@ EN = {
     # energy flow
     "Eigenverbrauch": "Self-consumption", "Autarkie": "Self-sufficiency", "heute": "today", "kWh heute": "kWh today",
     "Bezug": "Import", "Einsp.": "Export", "Entl.": "Disch.", "Gel.": "Chg.", "Akku": "Battery", "ruht": "idle",
-    "entlädt": "discharging", "voll ca.": "full approx.", "leer ca.": "empty approx.", "Ø 5 min": "Ø 5 min",
+    "entlädt": "discharging",
     "kWh nutzbar": "kWh usable", "kWh frei": "kWh free", "aus um": "off at", "Automatik ab": "automatic from",
     "Timer bis": "timer until", "vergangen": "elapsed", "übrig": "left", "fertig um": "done at",
     "Fertig um": "Done at", "Aus PV": "From PV",
@@ -102,7 +102,7 @@ EN = {
     "Thermoschutz Zusatzheizung": "Booster heater thermal protection", "Soll-Spreizung Heizen": "Target delta heating",
     "Fehlercode": "Error code", "Inverter Strom": "Inverter current", "Stellung": "Position", "Befehl": "Command",
     "Nicht gemessen": "Not measured", "Neustart-Standby": "Restart standby", "Fühler der Wärmepumpe": "Heat pump sensor",
-    "volle Leistung": "full power", "schaltet um": "switching", "von 3": "of 3", "über 2 Tage": "over 2 days",
+    "volle Leistung": "full power", "schaltet um": "switching", "von 3": "of 3",
     "Solltemperatur": "Target temperature", "Temperatur": "Temperature", "Starten": "Start", "Stoppen": "Stop",
     "{s0|Außen} · {s1|Wärmetauscher}": "{s0|Outdoor} · {s1|Heat exchanger}",
     "{s0|Heißgas} · {s1|Soll gestrichelt}": "{s0|Hot gas} · {s1|Target dashed}",
@@ -165,7 +165,6 @@ EN = {
     "value=label pairs separated by semicolons, e.g. 1=Niedrig;2=Mittel;3=Hoch":
         "value=label pairs separated by semicolons, e.g. 1=Low;2=Medium;3=High",
     # item labels of the items made after the German labels (older ones come from labels_export.json)
-    "Batteriespeicher Leistung 5 min": "Energy Storage Power 5 min",
     "ESPAltherma Elektrische Leistung Heizstab": "ESPAltherma Electrical Power Backup Heater",
     "ESPAltherma Elektrische Leistung Zusatzheizung": "ESPAltherma Electrical Power Booster Heater",
     "Klimaanlage Geräteenergie heute": "Air Conditioning Unit Energy Today",
