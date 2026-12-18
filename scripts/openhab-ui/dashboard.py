@@ -3099,17 +3099,12 @@ HP_VB = (OUTER_LEFT, OUTDOOR_TILE[1] - 7, OUTER_RIGHT - OUTER_LEFT,
          BOTTOM + 12 + 35 + 3 * TILE_ROW + 6 - (OUTDOOR_TILE[1] - 7))
 
 
-DAY_HEATING_NIGHT = -10  # K outside the window in day mode, NIGHT in applied/hp_day_heating.js
 DAY_HEATING_SEASON = 8  # °C 24-hour mean from which a decision gives day mode, SEASON_AVG there
-# the day heating's phase as its rule sets it (heatpump_day_heating_state: day, night, normal, off): in day mode the
-# offset it holds, Pause while its switch alone is off (until the next window start), Aus with the whole automation,
-# a dash while the state is not known yet (NULL after a restart)
-DAY_HEATING_PHASE = (
-    "((s) => s === 'day' ? 'Tag ' + ((n) => (n > 0 ? '+' : '') + n)"
-    "(Math.round(Number(items.heatpump_day_heating_offset.state))) + ' K' : "
-    f"s === 'night' ? 'Nacht ' + '{str(DAY_HEATING_NIGHT).replace('-', '−')} K' : s === 'normal' ? 'Normal' : "
-    "s === 'off' ? (items.heatpump_management.state === 'ON' ? 'Pause' : 'Aus') : '–')"
-    "(items.heatpump_day_heating_state.state)")
+# whether the day heating regulates, from the state its rule sets (heatpump_day_heating_state): An in day mode, by
+# day and at night, Aus in normal mode, while paused and with the whole automation off, a dash while the state is
+# not known yet (NULL after a restart); user, 2026-12-18: only An or Aus instead of the phase with its offset
+DAY_HEATING_ON = ("(['day', 'night'].includes(items.heatpump_day_heating_state.state) ? 'An' : "
+                  "['normal', 'off'].includes(items.heatpump_day_heating_state.state) ? 'Aus' : '–')")
 
 
 
@@ -3219,7 +3214,7 @@ hp_svg = svg("svg", [
         ("Wärmetauscher", f"={disp(HPX['exchanger'])}", "currentColor")],
              state=f"=items.{HPX['defrost']}.state === 'ON' ? 'Abtauen' : ''"),
     # the control's tile flush with the left wall: whether heating and hot water are on (Boost while the powerful
-    # mode runs), the Smart Grid state, the day heating's phase (user, 2026-11-21: instead of the automation's switch)
+    # mode runs), the Smart Grid state, whether the day heating regulates (user, 2026-11-21: instead of the switch)
     # and the outdoor mean its heating curve works with (user, 2026-10-09); tinted while the grid asks for something
     *hp_tile(*CONTROL_TILE, "Regelung", "tune", "#fb8c00", "items.espaltherma_smart_grid.state !== '0'", [
         ("Heizung", "=items.pyaltherma_climate_control_power.state === 'ON' ? 'An' : 'Aus'", "currentColor"),
@@ -3228,7 +3223,7 @@ hp_svg = svg("svg", [
         ("Smart Grid", "=(" + " : ".join(f"items.espaltherma_smart_grid.state === '{v}' ? '{t}'" for v, t in
                                           [("1", "Sperre"), ("2", "Empfehlung"), ("3", "Befehl")]) + " : 'Normal')",
          "currentColor"),
-        ("Tagheizung", f"={DAY_HEATING_PHASE}", "currentColor"),
+        ("Tagheizung", f"={DAY_HEATING_ON}", "currentColor"),
         (f"Außen {HP_AVG_NAME}", f"={disp(HPX['outdoor_avg'])}", "currentColor")]),
     # right of the riser, centred between it and the refrigerant line: the refrigerant in the upper floor, between
     # its sloping ceiling and its floor, the heating circuit in the ground floor

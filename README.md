@@ -445,7 +445,7 @@ a defrost. The valve shows its position in its icon. Badges just outside three r
 shows (*Hz*) and the wall unit's (water while it flows, a red bolt while the backup heater runs) and where the tank's
 heat comes from; grey while their device rests. Tiles in the style of the switch tiles hold the figures: the outdoor
 unit (its power, the compressor, both outdoor sensors and its heat exchanger), the control (heating, hot water, Smart
-Grid, the day heating's phase and the outdoor mean its heating curve works with), the refrigerant, the heating circuit
+Grid, day heating on or off and the outdoor mean its heating curve works with), the refrigerant, the heating circuit
 (the leaving water setpoint over leaving and inlet water), the climate of the two floors, the tank with its booster
 heater and the indoor unit (flow, water pressure, backup heater), each tinted in its colour while what it shows is at
 work. A tap on a tile, the wall unit, the outdoor unit, the tank, the valve or a floor's loops opens its quick popup
@@ -509,8 +509,6 @@ Needs `boost-pill`, `flow-node`, `ground-floor-quick`, `heatpump-circuit-quick`,
 | `heatpumpClimateControlPower` | Pyaltherma Climate Control Power | Switch |
 | `heatpumpDhwBoost` | Pyaltherma DHW Powerful | Switch |
 | `heatpumpDhwPower` | Pyaltherma DHW Power | Switch |
-| `heatpumpDayHeatingOffset` | Wärmepumpe Tagheizung Offset | Number |
-| `heatpumpManagement` | Heatpump Management | Group |
 | `heatpumpDayHeatingState` | Wärmepumpe Tagheizung Zustand | String |
 | `heatpumpExtAmbientTempAvg` | ESPAltherma External Ambient Temperature Average | Number:Temperature |
 | `heatpumpDischargePipeTemp` | ESPAltherma Discharge Pipe Temperature | Number:Temperature |
@@ -527,12 +525,14 @@ Needs `boost-pill`, `flow-node`, `ground-floor-quick`, `heatpump-circuit-quick`,
 | `heatpumpBshPower` | ESPAltherma Electrical Power Booster Heater | Number:Power |
 | `heatpumpWaterPressure` | ESPAltherma Water Pressure | Number:Pressure |
 | `heatpumpBuhPower` | ESPAltherma Electrical Power Backup Heater | Number:Power |
+| `heatpumpManagement` | Heatpump Management | Group |
 | `heatpumpDhwManagement` | Heatpump DHW Management | Switch |
 | `heatpumpCycleManagement` | Wärmepumpe Taktschutz-Automatik | Switch |
 | `heatpumpDayHeating` | Wärmepumpe Tagheizung-Automatik | Switch |
 | `heatpumpDayHeatingStart` | Wärmepumpe Tagheizung Beginn | Number |
 | `heatpumpDhwTempHeating` | Pyaltherma DHW Temp Heating | Number:Temperature |
 | `heatpumpLeavingWaterTempOffsetHeating` | Pyaltherma Leaving Water Temp Offset Heating | Number |
+| `heatpumpDayHeatingOffset` | Wärmepumpe Tagheizung Offset | Number |
 | `heatpumpDayHeatingEnd` | Wärmepumpe Tagheizung Ende | Number |
 | `heatpumpDayHeatingDecision` | Wärmepumpe Tagheizung Entscheidung | String |
 | `heatpumpTargetDischargeTemp` | ESPAltherma Target Discharge Temperature | Number:Temperature |

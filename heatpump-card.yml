@@ -231,18 +231,6 @@ props:
     type: TEXT
     required: true
     context: item
-  - name: heatpumpDayHeatingOffset
-    label: Wärmepumpe Tagheizung Offset
-    description: Number item
-    type: TEXT
-    required: true
-    context: item
-  - name: heatpumpManagement
-    label: Heatpump Management
-    description: Group item
-    type: TEXT
-    required: true
-    context: item
   - name: heatpumpDayHeatingState
     label: Wärmepumpe Tagheizung Zustand
     description: String item
@@ -339,6 +327,12 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: heatpumpManagement
+    label: Heatpump Management
+    description: Group item
+    type: TEXT
+    required: true
+    context: item
   - name: heatpumpDhwManagement
     label: Heatpump DHW Management
     description: Switch item
@@ -375,6 +369,12 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: heatpumpDayHeatingOffset
+    label: Wärmepumpe Tagheizung Offset
+    description: Number item
+    type: TEXT
+    required: true
+    context: item
   - name: heatpumpDayHeatingEnd
     label: Wärmepumpe Tagheizung Ende
     description: Number item
@@ -406,7 +406,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Nov 26, 2026, 8:31:59 AM
+timestamp: Dec 18, 2026, 9:02:07 PM
 component: oh-card
 config:
   title: Heat Pump
@@ -2940,9 +2940,8 @@ slots:
                 config:
                   x: 265.0
                   y: 101
-                  content: '=((s) => s === ''day'' ? ''Day '' + ((n) => (n > 0 ? ''+'' : '''') + n)(Math.round(Number(items[props.heatpumpDayHeatingOffset].state)))
-                    + '' K'' : s === ''night'' ? ''Night '' + ''−10 K'' : s === ''normal'' ? ''Normal'' : s === ''off'' ?
-                    (items[props.heatpumpManagement].state === ''ON'' ? ''Pause'' : ''Off'') : ''–'')(items[props.heatpumpDayHeatingState].state)'
+                  content: '=([''day'', ''night''].includes(items[props.heatpumpDayHeatingState].state) ? ''On'' : [''normal'',
+                    ''off''].includes(items[props.heatpumpDayHeatingState].state) ? ''Off'' : ''–'')'
                   fill: currentColor
                   font-size: 15
                   font-weight: '700'
