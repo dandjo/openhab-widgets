@@ -1540,10 +1540,13 @@ def kwh(expr, suffix=" kWh heute", prefix=""):
 
 def into_out_of(into, out_of):
     """Today's energy into the house and out of it as one line, each amount after its name, what came in first; into
-    and out_of are (name, expression). An amount that rounds to 0,0 is left out (user, 2026-12-22)."""
-    part = lambda name, expr: f"({expr} >= 0.05 ? '{name} ' + {fixed(expr, 1)} : '')"
-    a, b = part(*into), part(*out_of)
-    return f"=((a, b) => a || b ? a + (a && b ? ' · ' : '') + b + ' kWh' : '')({a}, {b})"
+    and out_of are (name, expression[, short name]). An amount that rounds to 0,0 is left out (user, 2026-12-22); with
+    both amounts the short names stand, where the full ones ran into the next node."""
+    known = [f"{one[1]} >= 0.05" for one in (into, out_of)]
+    part = lambda k, one: (f"({known[k]} ? "
+                           + (f"({known[1 - k]} ? '{one[2]} ' : '{one[0]} ')" if len(one) > 2 else f"'{one[0]} '")
+                           + f" + {fixed(one[1], 1)} : '')")
+    return f"=((a, b) => a || b ? a + (a && b ? ' · ' : '') + b + ' kWh' : '')({part(0, into)}, {part(1, out_of)})"
 
 
 def flow_link_widget():
@@ -1921,15 +1924,16 @@ def energy_flow():
         *beside(PV_XY, f"={kw(PV)}", f"={disp('photovoltaics_generation_day')} + ' heute'", -1),
         *vent_texts,
         *below(GRID_XY, f"={signed_kw}", into_out_of(("Bezug", num("huawei_inverter_power_meter_ec_day")),
-                                                   ("Einspeisung", num("huawei_inverter_power_meter_ep_day")))),
+                                                   ("Einspeisung", num("huawei_inverter_power_meter_ep_day"),
+                                                    "Einsp."))),
         # the heat pump's texts 5 units right of its middle, so its spoke, coming in from the lower left, clears them
         *below((HP_XY[0] + 5, HP_XY[1]), f"={kw(HP)}", kwh(num("espaltherma_energy_today"))),
         *ac_texts,
         *below(ECAR_XY, f"={kw(ECAR)}", kwh(num("e_car_energy_today"))),
         *below(APPL_XY, f"={power_fmt(APPL_POWER)}", kwh(APPL_DAY)),
         *below(BATT_XY, f"={power_fmt(num(BATT))}",  # negative while charging
-               into_out_of(("Entladen", num("huawei_inverter_energy_storage_day_discharge")),
-                           ("Geladen", num("huawei_inverter_energy_storage_day_charge")))),
+               into_out_of(("Entladen", num("huawei_inverter_energy_storage_day_discharge"), "Entl."),
+                           ("Geladen", num("huawei_inverter_energy_storage_day_charge"), "Gel."))),
     ], viewBox=f"0 0 {FLOW_W} {FLOW_H}", width="100%", style={"display": "block", "overflow": "visible"})
     links = [node_link(cx, cy, popup) for cx, cy, popup in NODE_POPUPS]
     inner = div([drawing, *links],

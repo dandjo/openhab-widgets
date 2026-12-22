@@ -376,7 +376,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 22, 2026, 7:24:02 PM
+timestamp: Dec 22, 2026, 10:18:40 PM
 component: oh-card
 config:
   title: Energy Flow
@@ -3019,8 +3019,9 @@ slots:
                   y: 256.5
                   content: '=((a, b) => a || b ? a + (a && b ? '' · '' : '''') + b + '' kWh'' : '''')(((Number(items[props.gridImportToday].numericState)
                     || 0) >= 0.05 ? ''Import '' + ((Number(items[props.gridImportToday].numericState) || 0)).toFixed(1) :
-                    ''''), ((Number(items[props.gridExportToday].numericState) || 0) >= 0.05 ? ''Export '' + ((Number(items[props.gridExportToday].numericState)
-                    || 0)).toFixed(1) : ''''))'
+                    ''''), ((Number(items[props.gridExportToday].numericState) || 0) >= 0.05 ? ((Number(items[props.gridImportToday].numericState)
+                    || 0) >= 0.05 ? ''Export '' : ''Export '') + ((Number(items[props.gridExportToday].numericState) || 0)).toFixed(1)
+                    : ''''))'
                   fill: currentColor
                   font-size: 12
                   font-weight: normal
@@ -3133,9 +3134,10 @@ slots:
                   x: 106.1
                   y: 382.5
                   content: '=((a, b) => a || b ? a + (a && b ? '' · '' : '''') + b + '' kWh'' : '''')(((Number(items[props.batteryDischargeToday].numericState)
-                    || 0) >= 0.05 ? ''Discharged '' + ((Number(items[props.batteryDischargeToday].numericState) || 0)).toFixed(1)
-                    : ''''), ((Number(items[props.batteryChargeToday].numericState) || 0) >= 0.05 ? ''Charged '' + ((Number(items[props.batteryChargeToday].numericState)
-                    || 0)).toFixed(1) : ''''))'
+                    || 0) >= 0.05 ? ((Number(items[props.batteryChargeToday].numericState) || 0) >= 0.05 ? ''Disch. '' : ''Discharged
+                    '') + ((Number(items[props.batteryDischargeToday].numericState) || 0)).toFixed(1) : ''''), ((Number(items[props.batteryChargeToday].numericState)
+                    || 0) >= 0.05 ? ((Number(items[props.batteryDischargeToday].numericState) || 0) >= 0.05 ? ''Chg. '' :
+                    ''Charged '') + ((Number(items[props.batteryChargeToday].numericState) || 0)).toFixed(1) : ''''))'
                   fill: currentColor
                   font-size: 12
                   font-weight: normal

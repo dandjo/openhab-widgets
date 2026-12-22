@@ -58,8 +58,8 @@ def links_card():
         g.flow_link(home[0] + 30, 45, car[0] - 30, 45, g.ECAR_COLOR, "2000", "true"),
         g.track(*pv), g.track(*home), g.track(*car),
         g.flow_node("pv", pv, "3200"), g.flow_node("home", home, "1200"), g.flow_node("e-car", car, "2000", plugged="true"),
-        g.svg_text(pv[0], 97, "3,2 kW", 16, "700"), g.svg_text(home[0], 97, "1,2 kW", 16, "700"),
-        g.svg_text(car[0], 97, "2,0 kW", 16, "700")], 440, 110, 560)])
+        g.svg_text(pv[0], 97, "3.2 kW", 16, "700"), g.svg_text(home[0], 97, "1.2 kW", 16, "700"),
+        g.svg_text(car[0], 97, "2.0 kW", 16, "700")], 440, 110, 560)])
 
 
 def appliance_icons_card():
