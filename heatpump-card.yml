@@ -406,7 +406,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 18, 2026, 9:02:07 PM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: oh-card
 config:
   title: Heat Pump
@@ -650,8 +650,9 @@ slots:
               - component: widget:value-tile
                 config:
                   title: Electrical
-                  value: '=([''NULL'', ''UNDEF''].includes(items[props.heatpumpPower].state) ? ''–'' : ((Number(items[props.heatpumpPower].numericState)
-                    || 0) / 1000).toFixed(3) + '' kW'')'
+                  value: '=([''NULL'', ''UNDEF''].includes(items[props.heatpumpPower].state) ? ''–'' : ((w) => Math.abs(w)
+                    < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.heatpumpPower].numericState)
+                    || 0)))'
                   icon: material:bolt
                   color: '#ffa726'
                   fontSize: clamp(11.9px, 2.93cqw, 15.4px)
@@ -683,8 +684,9 @@ slots:
               - component: widget:value-tile
                 config:
                   title: Heat
-                  value: '=([''NULL'', ''UNDEF''].includes(items[props.heatpumpHeatPower].state) ? ''–'' : ((Number(items[props.heatpumpHeatPower].numericState)
-                    || 0) / 1000).toFixed(3) + '' kW'')'
+                  value: '=([''NULL'', ''UNDEF''].includes(items[props.heatpumpHeatPower].state) ? ''–'' : ((w) => Math.abs(w)
+                    < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.heatpumpHeatPower].numericState)
+                    || 0)))'
                   icon: material:local_fire_department
                   color: '#e57373'
                   fontSize: clamp(11.9px, 2.93cqw, 15.4px)
@@ -2739,8 +2741,9 @@ slots:
                 config:
                   x: 468.5
                   y: 50
-                  content: '=([''NULL'', ''UNDEF''].includes(items[props.heatpumpCircuitPower].state) ? ''–'' : ((Number(items[props.heatpumpCircuitPower].numericState)
-                    || 0) / 1000).toFixed(2) + '' kW'')'
+                  content: '=([''NULL'', ''UNDEF''].includes(items[props.heatpumpCircuitPower].state) ? ''–'' : ((w) => Math.abs(w)
+                    < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.heatpumpCircuitPower].numericState)
+                    || 0)))'
                   fill: '#fb8c00'
                   font-size: 15
                   font-weight: '700'
@@ -3443,7 +3446,8 @@ slots:
                   x: 303.0
                   y: 594
                   content: '=items[props.heatpumpBshMode].state === ''ON'' ? ([''NULL'', ''UNDEF''].includes(items[props.heatpumpBshPower].state)
-                    ? ''–'' : ((Number(items[props.heatpumpBshPower].numericState) || 0) / 1000).toFixed(2) + '' kW'') : ''Off'''
+                    ? ''–'' : ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.heatpumpBshPower].numericState)
+                    || 0))) : ''Off'''
                   fill: currentColor
                   font-size: 15
                   font-weight: '700'
@@ -3543,8 +3547,9 @@ slots:
                   x: 541.0
                   y: 594
                   content: '=(items[props.heatpumpBuhStep1Mode].state === ''ON'' || items[props.heatpumpBuhStep2Mode].state
-                    === ''ON'') ? ([''NULL'', ''UNDEF''].includes(items[props.heatpumpBuhPower].state) ? ''–'' : ((Number(items[props.heatpumpBuhPower].numericState)
-                    || 0) / 1000).toFixed(2) + '' kW'') : ''Off'''
+                    === ''ON'') ? ([''NULL'', ''UNDEF''].includes(items[props.heatpumpBuhPower].state) ? ''–'' : ((w) => Math.abs(w)
+                    < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.heatpumpBuhPower].numericState)
+                    || 0))) : ''Off'''
                   fill: currentColor
                   font-size: 15
                   font-weight: '700'

@@ -129,7 +129,7 @@ props:
     required: false
     context: item
   parameterGroups: []
-timestamp: Nov 15, 2026, 9:47:20 AM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: oh-card
 config:
   title: =props.title
@@ -470,8 +470,12 @@ slots:
                 opacity: '0.7'
           - component: Label
             config:
-              text: '=([''NULL'', ''UNDEF''].includes(items[props.prefix + ''_power''].state) ? ''–'' : (items[props.prefix
-                + ''_power''].displayState || items[props.prefix + ''_power''].state))'
+              text: '=([''NULL'', ''UNDEF''].includes(items[props.prefix + ''_power''].state) ? ''–'' : ((v, u) => u === ''W''
+                ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW''
+                ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u ===
+                ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.prefix
+                + ''_power''].displayState || items[props.prefix + ''_power''].state))((Number(items[props.prefix + ''_power''].numericState)
+                || 0), items[props.prefix + ''_power''].unit))'
               style:
                 font-size: '=screen.width < 600 ? ''26px'' : ''28px'''
                 font-weight: '700'
@@ -543,8 +547,12 @@ slots:
               default:
               - component: Label
                 config:
-                  text: '=(([''NULL'', ''UNDEF''].includes(items[props.prefix + ''_energy_today''].state) ? ''–'' : (items[props.prefix
-                    + ''_energy_today''].displayState || items[props.prefix + ''_energy_today''].state)) || ''–'')'
+                  text: '=(([''NULL'', ''UNDEF''].includes(items[props.prefix + ''_energy_today''].state) ? ''–'' : ((v, u)
+                    => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v)
+                    : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
+                    * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
+                    : (items[props.prefix + ''_energy_today''].displayState || items[props.prefix + ''_energy_today''].state))((Number(items[props.prefix
+                    + ''_energy_today''].numericState) || 0), items[props.prefix + ''_energy_today''].unit)) || ''–'')'
                   style:
                     font-size: 20px
                     font-weight: '700'
@@ -556,7 +564,7 @@ slots:
                     => h.y2 === undefined || h.y2 === null || h.y === null || h.y === undefined ? h.y : h.y + (h.y2 - h.y)
                     * Math.min(1, Math.max(0, (dayjs().unix() - h.t) / Math.max(1, h.dt))))((((((items[props.history].state)
                     || '''').charAt(0) === ''{'' ? JSON.parse(items[props.history].state) : {}))[props.prefix + ''_energy_today'']
-                    || {}))) * 1))) < 0.005 ? ''±0'' : ((((Number(items[props.prefix + ''_energy_today''].numericState) ||
+                    || {}))) * 1))) < 0.05 ? ''±0'' : ((((Number(items[props.prefix + ''_energy_today''].numericState) ||
                     0) * 1) - (Number(((h) => h.y2 === undefined || h.y2 === null || h.y === null || h.y === undefined ? h.y
                     : h.y + (h.y2 - h.y) * Math.min(1, Math.max(0, (dayjs().unix() - h.t) / Math.max(1, h.dt))))((((((items[props.history].state)
                     || '''').charAt(0) === ''{'' ? JSON.parse(items[props.history].state) : {}))[props.prefix + ''_energy_today'']
@@ -564,7 +572,7 @@ slots:
                     || 0) * 1) - (Number(((h) => h.y2 === undefined || h.y2 === null || h.y === null || h.y === undefined
                     ? h.y : h.y + (h.y2 - h.y) * Math.min(1, Math.max(0, (dayjs().unix() - h.t) / Math.max(1, h.dt))))((((((items[props.history].state)
                     || '''').charAt(0) === ''{'' ? JSON.parse(items[props.history].state) : {}))[props.prefix + ''_energy_today'']
-                    || {}))) * 1)))).toFixed(2)) + '' kWh vs. yesterday'''
+                    || {}))) * 1)))).toFixed(1)) + '' kWh vs. yesterday'''
                   style:
                     font-size: 11px
                     font-weight: '600'
@@ -662,7 +670,7 @@ slots:
                       default: []
               - component: Label
                 config:
-                  text: =(((Number(items[props.prefix + '_energy_today'].numericState) || 0) * 1)).toFixed(2)
+                  text: =(((Number(items[props.prefix + '_energy_today'].numericState) || 0) * 1)).toFixed(1)
                   style:
                     font-size: 11px
                     text-align: right
@@ -789,7 +797,7 @@ slots:
                     : {}))[props.prefix + ''_energy_today''] || {}).d) !== undefined && ((((((items[props.history].state)
                     || '''').charAt(0) === ''{'' ? JSON.parse(items[props.history].state) : {}))[props.prefix + ''_energy_today'']
                     || {}).d) !== null) ? ((Number(((((((items[props.history].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.history].state)
-                    : {}))[props.prefix + ''_energy_today''] || {}).d)) * 1)).toFixed(2) : ''–'''
+                    : {}))[props.prefix + ''_energy_today''] || {}).d)) * 1)).toFixed(1) : ''–'''
                   style:
                     font-size: 11px
                     text-align: right
@@ -917,7 +925,7 @@ slots:
                     : {}))[props.prefix + ''_energy_today''] || {}).e) !== undefined && ((((((items[props.history].state)
                     || '''').charAt(0) === ''{'' ? JSON.parse(items[props.history].state) : {}))[props.prefix + ''_energy_today'']
                     || {}).e) !== null) ? ((Number(((((((items[props.history].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.history].state)
-                    : {}))[props.prefix + ''_energy_today''] || {}).e)) * 1)).toFixed(2) : ''–'''
+                    : {}))[props.prefix + ''_energy_today''] || {}).e)) * 1)).toFixed(1) : ''–'''
                   style:
                     font-size: 11px
                     text-align: right

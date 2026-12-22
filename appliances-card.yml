@@ -142,7 +142,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 4, 2026, 9:32:56 PM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: oh-card
 config:
   title: Appliances
@@ -314,8 +314,9 @@ slots:
                   default:
                   - component: Label
                     config:
-                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine1Power].state) ? ''–'' : ((Number(items[props.washingMachine1Power].numericState)
-                        || 0) / 1000).toFixed(3) + '' kW'')'
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine1Power].state) ? ''–'' : ((w) => Math.abs(w)
+                        < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.washingMachine1Power].numericState)
+                        || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -359,7 +360,7 @@ slots:
                         !== ''NULL'')) ? ''done '' + ((items[props.washer1ProgramFinishedTime].state !== ''UNDEF'' && items[props.washer1ProgramFinishedTime].state
                         !== ''NULL'') ? dayjs(items[props.washer1ProgramFinishedTime].state) : dayjs().add((Number(items[props.washer1ProgramRemainingTime].numericState)
                         || 0), ''second'')).format(''HH:mm'') : ((Number(items[props.washingMachine1EnergyToday].numericState)
-                        || 0)).toFixed(2) + '' kWh today'''
+                        || 0)).toFixed(1) + '' kWh today'''
                       style:
                         white-space: nowrap
                   - component: Label
@@ -442,8 +443,9 @@ slots:
                   default:
                   - component: Label
                     config:
-                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine2Power].state) ? ''–'' : ((Number(items[props.washingMachine2Power].numericState)
-                        || 0) / 1000).toFixed(3) + '' kW'')'
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine2Power].state) ? ''–'' : ((w) => Math.abs(w)
+                        < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.washingMachine2Power].numericState)
+                        || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -482,7 +484,7 @@ slots:
                       text: '=(Number(items[props.washingMachine2Power].numericState) || 0) > 10 && (items[props.washingMachine2Since].state
                         !== ''UNDEF'' && items[props.washingMachine2Since].state !== ''NULL'') ? ''on since '' + dayjs(items[props.washingMachine2Since].state).format(''HH:mm'')
                         : (Number(items[props.washingMachine2Power].numericState) || 0) > 10 ? ''running'' : items[props.washingMachine2Finished].state
-                        === ''ON'' ? ''done'' : ((Number(items[props.washingMachine2EnergyToday].numericState) || 0)).toFixed(2)
+                        === ''ON'' ? ''done'' : ((Number(items[props.washingMachine2EnergyToday].numericState) || 0)).toFixed(1)
                         + '' kWh today'''
                       style:
                         white-space: nowrap
@@ -558,8 +560,9 @@ slots:
                   default:
                   - component: Label
                     config:
-                      text: '=([''NULL'', ''UNDEF''].includes(items[props.tumbleDryerPower].state) ? ''–'' : ((Number(items[props.tumbleDryerPower].numericState)
-                        || 0) / 1000).toFixed(3) + '' kW'')'
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.tumbleDryerPower].state) ? ''–'' : ((w) => Math.abs(w)
+                        < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.tumbleDryerPower].numericState)
+                        || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -603,7 +606,7 @@ slots:
                         !== ''NULL'')) ? ''done '' + ((items[props.dryerProgramFinishedTime].state !== ''UNDEF'' && items[props.dryerProgramFinishedTime].state
                         !== ''NULL'') ? dayjs(items[props.dryerProgramFinishedTime].state) : dayjs().add((Number(items[props.dryerProgramRemainingTime].numericState)
                         || 0), ''second'')).format(''HH:mm'') : ((Number(items[props.tumbleDryerEnergyToday].numericState)
-                        || 0)).toFixed(2) + '' kWh today'''
+                        || 0)).toFixed(1) + '' kWh today'''
                       style:
                         white-space: nowrap
                   - component: Label
@@ -685,8 +688,9 @@ slots:
                   default:
                   - component: Label
                     config:
-                      text: '=([''NULL'', ''UNDEF''].includes(items[props.dishwasherPower].state) ? ''–'' : ((Number(items[props.dishwasherPower].numericState)
-                        || 0) / 1000).toFixed(3) + '' kW'')'
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.dishwasherPower].state) ? ''–'' : ((w) => Math.abs(w)
+                        < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.dishwasherPower].numericState)
+                        || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -729,7 +733,7 @@ slots:
                         !== ''NULL'')) ? ''done '' + ((items[props.dishwasherProgramFinishedTime].state !== ''UNDEF'' && items[props.dishwasherProgramFinishedTime].state
                         !== ''NULL'') ? dayjs(items[props.dishwasherProgramFinishedTime].state) : dayjs().add((Number(items[props.dishwasherProgramRemainingTime].numericState)
                         || 0), ''second'')).format(''HH:mm'') : ((Number(items[props.dishwasherEnergyToday].numericState)
-                        || 0)).toFixed(2) + '' kWh today'''
+                        || 0)).toFixed(1) + '' kWh today'''
                       style:
                         white-space: nowrap
                   - component: Label

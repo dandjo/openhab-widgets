@@ -405,29 +405,25 @@ Needs `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup`.
 
 ### Electricity price: `electricity-price-card`
 
-The all-in price, the cheapest and priciest hour, a line on the renewable energy community the house belongs to (its
-balance now and its next surplus window with the expected energy), and the prices 12 hours back and 36 hours ahead,
-coloured green, orange and red by price, with the community's balance per quarter hour as teal bars (grey for a deficit)
-on a kW axis on the right.
+The all-in price now with where it stands among the next 24 hours (expensive, average, or cheap now), a sentence saying
+when waiting pays and by how much, and the next 24 hours as bars from zero: the running hour orange, the cheapest three
+in a row green with their mean over them, the dearest with its price and hour. Under them the next surplus window of the
+renewable energy community the house belongs to. The hours ahead come from the JSON the rule `applied/tile_history.py`
+writes into the item `tileHistory`. A tap on the bars opens the page `epex_spot`.
 
 ![Electricity price](screenshots/electricity-price-card.png)
 
 <details>
-<summary>11 props</summary>
+<summary>6 props</summary>
 
 | Prop | Item | Item type |
 |---|---|---|
+| `tileHistory` | Tile history | String |
 | `priceTotalGross` | EPEX Spot aWATTar Total Gross | Number:EnergyPrice |
-| `priceCheapestHour` | Cheapest hour | DateTime |
-| `pricePriciestHour` | EPEX Spot aWATTar Priciest Hour | DateTime |
-| `communityLevel` | Community level | String |
-| `communityBalance` | Community balance | Number:Power |
 | `communityWindowEnd` | Community window end | DateTime |
 | `communityWindowStart` | Community window start | DateTime |
+| `communityLevel` | Community level | String |
 | `communityWindowEnergy` | Community window energy | Number:Energy |
-| `priceTotalNet` | EPEX Spot aWATTar Total Net | Number:EnergyPrice |
-| `priceMarketGross` | EPEX Spot aWATTar Market Gross | Number:EnergyPrice |
-| `priceMarketNet` | EPEX Spot aWATTar | Number:EnergyPrice |
 
 </details>
 
@@ -547,10 +543,10 @@ On top today's self-consumption (the PV generation less the export, of the gener
 consumption not taken from the grid) as rings, each with yesterday's whole day in a pill, green while today's share is
 higher, orange while lower (the prop selfRow hides them where the page shows them already). Below, today's consumption
 as a ring split by source (PV with the battery, the grid less what charged the battery from it) with the total inside,
-beside it each source's share and kWh and the total against yesterday at this time in a pill (the difference in kWh),
-and as one bar split by consumer, with a legend in two columns that gives each consumer's energy and how many kWh more
-(orange) or fewer (green) it drew than yesterday until this time; hovering a part lifts it everywhere. The screenshot
-shows it with demo values.
+beside it each source's share and kWh and the total against yesterday at this time in a pill (the difference in kWh).
+Under it the consumers as a ranking, the largest on top, each with its energy today and a bar measured against the
+largest; how many kWh more (orange) or fewer (green) it drew than yesterday until this time stands there from 0.5 kWh
+on, and consumers that used nothing share one line at the end. The screenshot shows it with demo values.
 
 ![Consumption today](screenshots/consumption-card.png)
 
@@ -584,7 +580,7 @@ shows it with demo values.
 | `terraceLightEnergyToday` | Number:Energy item | Item |  |
 | `bicycleBatteriesEnergyToday` | Number:Energy item | Item |  |
 | `acMeterEnergyToday` | Number:Energy item | Item |  |
-| `selfRow` | Show today's self-consumption and self-sufficiency as the top row; off where the page shows them already | BOOLEAN | `true` |
+| `selfRow` | Show today's self-consumption, self-sufficiency, and the power's origin on top; off where a page has them | BOOLEAN | `true` |
 
 </details>
 

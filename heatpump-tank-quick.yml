@@ -58,7 +58,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Nov 20, 2026, 7:56:01 PM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: div
 config:
   style: {}
@@ -892,9 +892,12 @@ slots:
                 && (p.seriesId.indexOf(''oh-time-series'') === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'')
                 !== 0) && (!(p.seriesName === ''Booster heater'') || Math.abs(p.value[0] - H) <= 960000)).map((p) => p.marker
                 + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">''
-                + ((v) => p.seriesName === ''Booster heater'' ? (v > 0 ? ''On'' : ''Off'') : v.toLocaleString(''en-GB'') +
-                '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''') +
-                ''</div>'')(ps[0].axisValue)'
+                + ((v) => p.seriesName === ''Booster heater'' ? (v > 0 ? ''On'' : ''Off'') : ((v, u) => u === ''W'' ? ((w)
+                => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w)
+                => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh''
+                ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'')
+                + '' '' + u)(v, p.seriesId.split(''#'')[2]))(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
+                + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [c.style.setProperty(''align-items'', left
                 ? ''flex-end'' : ''flex-start''), dom.hasAttribute(''data-wb'') || [dom.parentNode.addEventListener(''mouseleave'',
                 () => [0,1].map((i) => dom.removeAttribute(''data-wb'' + i))), dom.setAttribute(''data-wb'', '''')], [0,1].map((i)

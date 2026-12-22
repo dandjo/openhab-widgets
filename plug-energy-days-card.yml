@@ -16,7 +16,7 @@ props:
     required: false
     default: '#8d6e63'
   parameterGroups: []
-timestamp: Oct 25, 2026, 2:07:58 PM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: oh-card
 config:
   title: Energy per Day
@@ -205,7 +205,10 @@ slots:
             => [0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
             === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker + ''
             '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">'' + ((v) =>
-            v.toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
+            ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v)
+            : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
+            * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' :
+            v.toLocaleString(''en-GB'') + '' '' + u)(v, p.seriesId.split(''#'')[2]))(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
             + ''</div>'')(ps[0].axisValue)'
           position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [((hd, per) => hd && per ? ((w) => ((k) =>
             k === undefined ? 0 : hd.replaceChildren(dayjs().date(1).year(Number(w[1])).month(k).date(Number(hd.getAttribute(''data-head''))).format(''ddd,

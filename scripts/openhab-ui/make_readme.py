@@ -95,10 +95,12 @@ OVERVIEW = [
      "holds back the next start after a stop (it lowers the leaving water setpoint until the return water has "
      "cooled well below the heating curve, so that the run after it lasts), a line under the heating tile says "
      "so. The screenshots show it with the heat pump card's demo values."),
-    ("electricity-price-card", "Electricity price", "The all-in price, the cheapest and priciest hour, a line on the "
-     "renewable energy community the house belongs to (its balance now and its next surplus window with the expected "
-     "energy), and the prices 12 hours back and 36 hours ahead, coloured green, orange and red by price, with the "
-     "community's balance per quarter hour as teal bars (grey for a deficit) on a kW axis on the right."),
+    ("electricity-price-card", "Electricity price", "The all-in price now with where it stands among the next 24 "
+     "hours (expensive, average, or cheap now), a sentence saying when waiting pays and by how much, and the next 24 "
+     "hours as bars from zero: the running hour orange, the cheapest three in a row green with their mean over them, "
+     "the dearest with its price and hour. Under them the next surplus window of the renewable energy community the "
+     "house belongs to. The hours ahead come from the JSON the rule `applied/tile_history.py` writes into the item "
+     "`tileHistory`. A tap on the bars opens the page `epex_spot`."),
     ("heatpump-card", "Heat pump", "A section through the house: the outdoor unit on the roof (the energy flow's "
      "`flow-node`), wall unit, three-way valve, DHW tank (in layers, the Effect Heater beside it, bubbles rising in it "
      "while it charges) and radiators in "
@@ -130,10 +132,10 @@ OVERVIEW = [
      "whole day in a pill, green while today's share is higher, orange while lower (the prop selfRow hides them where "
      "the page shows them already). Below, today's consumption as a ring split by source (PV with the battery, "
      "the grid less what charged the battery from it) with the total inside, beside it each source's share and kWh "
-     "and the total against yesterday at this time in a pill (the difference in kWh), and as one bar "
-     "split by consumer, with "
-     "a legend in two columns that gives each consumer's energy and how many kWh more (orange) or fewer (green) it "
-     "drew than yesterday until this time; hovering a part lifts it everywhere. The screenshot shows it with demo "
+     "and the total against yesterday at this time in a pill (the difference in kWh). Under it the consumers as a "
+     "ranking, the largest on top, each with its energy today and a bar measured against the largest; how many kWh "
+     "more (orange) or fewer (green) it drew than yesterday until this time stands there from 0.5 kWh on, and "
+     "consumers that used nothing share one line at the end. The screenshot shows it with demo "
      "values."),
     ("energy-days-card", "Energy per day", "The month's daily home consumption as stacked bars: from PV straight, from "
      "the battery and from the grid (less what charged the battery from it), with the strings' PV generation as a "

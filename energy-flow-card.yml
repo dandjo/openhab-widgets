@@ -376,7 +376,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 4, 2026, 7:18:04 PM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: oh-card
 config:
   title: Energy Flow
@@ -2959,7 +2959,8 @@ slots:
                 config:
                   x: 99.6
                   y: 73.4
-                  content: =(Math.abs((Number(items[props.pvPower].numericState) || 0)) / 1000).toFixed(3) + ' kW'
+                  content: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.abs((Number(items[props.pvPower].numericState)
+                    || 0)))'
                   fill: currentColor
                   font-size: 18
                   font-weight: '700'
@@ -2969,8 +2970,8 @@ slots:
                 config:
                   x: 99.6
                   y: 90.4
-                  content: '=([''NULL'', ''UNDEF''].includes(items[props.pvGenerationToday].state) ? ''–'' : (items[props.pvGenerationToday].displayState
-                    || items[props.pvGenerationToday].state)) + '' today'''
+                  content: '=([''NULL'', ''UNDEF''].includes(items[props.pvGenerationToday].state) ? ''–'' : ((Number(items[props.pvGenerationToday].numericState)
+                    || 0)).toFixed(1) + '' kWh'') + '' today'''
                   fill: currentColor
                   font-size: 12
                   font-weight: normal
@@ -2980,7 +2981,8 @@ slots:
                 config:
                   x: 305.6
                   y: 40.9
-                  content: =((Number(items[props.ventilationPower].numericState) || 0) / 1000).toFixed(3) + ' kW'
+                  content: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.ventilationPower].numericState)
+                    || 0))'
                   fill: currentColor
                   font-size: 18
                   font-weight: '700'
@@ -2994,7 +2996,7 @@ slots:
                     || 0) >= 60 ? Math.floor((Number(items[props.ventilationTimer].numericState) || 0) / 60) + '':'' + (Math.floor((Number(items[props.ventilationTimer].numericState)
                     || 0) % 60) < 10 ? ''0'' : '''') + Math.floor((Number(items[props.ventilationTimer].numericState) || 0)
                     % 60) + '' h'' : Math.round((Number(items[props.ventilationTimer].numericState) || 0)) + '' min'') : (''''
-                    + ((Number(items[props.ventilationEnergyToday].numericState) || 0)).toFixed(2) + '' kWh today'')'
+                    + ((Number(items[props.ventilationEnergyToday].numericState) || 0)).toFixed(1) + '' kWh today'')'
                   fill: '=(Number(items[props.ventilationTimer].numericState) || 0) > 0 ? ''#26a69a'' : ''currentColor'''
                   font-size: 12
                   font-weight: normal
@@ -3004,7 +3006,8 @@ slots:
                 config:
                   x: 73.6
                   y: 240.5
-                  content: =((Number(items[props.gridPower].numericState) || 0) / 1000).toFixed(3) + ' kW'
+                  content: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.gridPower].numericState)
+                    || 0))'
                   fill: currentColor
                   font-size: 18
                   font-weight: '700'
@@ -3014,8 +3017,10 @@ slots:
                 config:
                   x: 73.6
                   y: 256.5
-                  content: ='Import ' + ((Number(items[props.gridImportToday].numericState) || 0)).toFixed(2) + ' · Export
-                    ' + ((Number(items[props.gridExportToday].numericState) || 0)).toFixed(2)
+                  content: '=((a, b) => a || b ? a + (a && b ? '' · '' : '''') + b + '' kWh'' : '''')(((Number(items[props.gridImportToday].numericState)
+                    || 0) >= 0.05 ? ''Import '' + ((Number(items[props.gridImportToday].numericState) || 0)).toFixed(1) :
+                    ''''), ((Number(items[props.gridExportToday].numericState) || 0) >= 0.05 ? ''Export '' + ((Number(items[props.gridExportToday].numericState)
+                    || 0)).toFixed(1) : ''''))'
                   fill: currentColor
                   font-size: 12
                   font-weight: normal
@@ -3025,7 +3030,8 @@ slots:
                 config:
                   x: 382.7
                   y: 161.9
-                  content: =(Math.abs((Number(items[props.heatpumpPower].numericState) || 0)) / 1000).toFixed(3) + ' kW'
+                  content: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.abs((Number(items[props.heatpumpPower].numericState)
+                    || 0)))'
                   fill: currentColor
                   font-size: 18
                   font-weight: '700'
@@ -3035,7 +3041,7 @@ slots:
                 config:
                   x: 382.7
                   y: 177.9
-                  content: ='' + ((Number(items[props.heatpumpEnergyToday].numericState) || 0)).toFixed(2) + ' kWh today'
+                  content: ='' + ((Number(items[props.heatpumpEnergyToday].numericState) || 0)).toFixed(1) + ' kWh today'
                   fill: currentColor
                   font-size: 12
                   font-weight: normal
@@ -3045,7 +3051,8 @@ slots:
                 config:
                   x: 410.2
                   y: 287.9
-                  content: =((Number(items[props.acUnitPower].numericState) || 0) / 1000).toFixed(3) + ' kW'
+                  content: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.acUnitPower].numericState)
+                    || 0))'
                   fill: currentColor
                   font-size: 18
                   font-weight: '700'
@@ -3059,7 +3066,7 @@ slots:
                     || 0) >= 60 ? Math.floor((Number(items[props.acTimer].numericState) || 0) / 60) + '':'' + (Math.floor((Number(items[props.acTimer].numericState)
                     || 0) % 60) < 10 ? ''0'' : '''') + Math.floor((Number(items[props.acTimer].numericState) || 0) % 60) +
                     '' h'' : Math.round((Number(items[props.acTimer].numericState) || 0)) + '' min'') : ('''' + ((Number(items[props.acUnitEnergyToday].numericState)
-                    || 0)).toFixed(2) + '' kWh today'')'
+                    || 0)).toFixed(1) + '' kWh today'')'
                   fill: '=(Number(items[props.acTimer].numericState) || 0) > 0 ? ''#29b6f6'' : ''currentColor'''
                   font-size: 12
                   font-weight: normal
@@ -3069,7 +3076,8 @@ slots:
                 config:
                   x: 344.2
                   y: 400.0
-                  content: =(Math.abs((Number(items[props.ecarPower].numericState) || 0)) / 1000).toFixed(3) + ' kW'
+                  content: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.abs((Number(items[props.ecarPower].numericState)
+                    || 0)))'
                   fill: currentColor
                   font-size: 18
                   font-weight: '700'
@@ -3079,7 +3087,7 @@ slots:
                 config:
                   x: 344.2
                   y: 416.0
-                  content: ='' + ((Number(items[props.ecarEnergyToday].numericState) || 0)).toFixed(2) + ' kWh today'
+                  content: ='' + ((Number(items[props.ecarEnergyToday].numericState) || 0)).toFixed(1) + ' kWh today'
                   fill: currentColor
                   font-size: 12
                   font-weight: normal
@@ -3089,9 +3097,9 @@ slots:
                 config:
                   x: 218.2
                   y: 432.5
-                  content: =(((Number(items[props.washingMachine1Power].numericState) || 0) + (Number(items[props.washingMachine2Power].numericState)
-                    || 0) + (Number(items[props.tumbleDryerPower].numericState) || 0) + (Number(items[props.dishwasherPower].numericState)
-                    || 0)) / 1000).toFixed(3) + ' kW'
+                  content: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(((Number(items[props.washingMachine1Power].numericState)
+                    || 0) + (Number(items[props.washingMachine2Power].numericState) || 0) + (Number(items[props.tumbleDryerPower].numericState)
+                    || 0) + (Number(items[props.dishwasherPower].numericState) || 0)))'
                   fill: currentColor
                   font-size: 18
                   font-weight: '700'
@@ -3103,7 +3111,7 @@ slots:
                   y: 448.5
                   content: ='' + (((Number(items[props.washingMachine1EnergyToday].numericState) || 0) + (Number(items[props.washingMachine2EnergyToday].numericState)
                     || 0) + (Number(items[props.tumbleDryerEnergyToday].numericState) || 0) + (Number(items[props.dishwasherEnergyToday].numericState)
-                    || 0))).toFixed(2) + ' kWh today'
+                    || 0))).toFixed(1) + ' kWh today'
                   fill: currentColor
                   font-size: 12
                   font-weight: normal
@@ -3113,7 +3121,8 @@ slots:
                 config:
                   x: 106.1
                   y: 366.5
-                  content: =((Number(items[props.batteryPower].numericState) || 0) / 1000).toFixed(3) + ' kW'
+                  content: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.batteryPower].numericState)
+                    || 0))'
                   fill: currentColor
                   font-size: 18
                   font-weight: '700'
@@ -3123,8 +3132,10 @@ slots:
                 config:
                   x: 106.1
                   y: 382.5
-                  content: ='Disch. ' + ((Number(items[props.batteryDischargeToday].numericState) || 0)).toFixed(2) + ' ·
-                    Chg. ' + ((Number(items[props.batteryChargeToday].numericState) || 0)).toFixed(2)
+                  content: '=((a, b) => a || b ? a + (a && b ? '' · '' : '''') + b + '' kWh'' : '''')(((Number(items[props.batteryDischargeToday].numericState)
+                    || 0) >= 0.05 ? ''Discharged '' + ((Number(items[props.batteryDischargeToday].numericState) || 0)).toFixed(1)
+                    : ''''), ((Number(items[props.batteryChargeToday].numericState) || 0) >= 0.05 ? ''Charged '' + ((Number(items[props.batteryChargeToday].numericState)
+                    || 0)).toFixed(1) : ''''))'
                   fill: currentColor
                   font-size: 12
                   font-weight: normal
@@ -3269,11 +3280,12 @@ slots:
               default:
               - component: Label
                 config:
-                  text: =(Math.max(0, Math.max(0, (Number(items[props.homePower].numericState) || 0) - (Math.max(0, (Number(items[props.ventilationPower].numericState)
+                  text: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.max(0,
+                    Math.max(0, (Number(items[props.homePower].numericState) || 0) - (Math.max(0, (Number(items[props.ventilationPower].numericState)
                     || 0)) + Math.max(0, (Number(items[props.heatpumpPower].numericState) || 0)) + Math.max(0, (Number(items[props.acUnitPower].numericState)
                     || 0)) + Math.max(0, (Number(items[props.ecarPower].numericState) || 0)) + Math.max(0, ((Number(items[props.washingMachine1Power].numericState)
                     || 0) + (Number(items[props.washingMachine2Power].numericState) || 0) + (Number(items[props.tumbleDryerPower].numericState)
-                    || 0) + (Number(items[props.dishwasherPower].numericState) || 0)))))) / 1000).toFixed(3) + ' kW'
+                    || 0) + (Number(items[props.dishwasherPower].numericState) || 0)))))))'
                   style:
                     font-weight: '700'
               - component: Label
@@ -4446,14 +4458,15 @@ slots:
                         white-space: nowrap
                   - component: Label
                     config:
-                      text: =(Math.max(0, (Number(items[props.homePower].numericState) || 0)) / 1000).toFixed(3) + ' kW'
+                      text: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.max(0,
+                        (Number(items[props.homePower].numericState) || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'
                         white-space: nowrap
                   - component: Label
                     config:
-                      text: ='' + ((Number(items[props.homeEnergyToday].numericState) || 0)).toFixed(2) + ' kWh today'
+                      text: ='' + ((Number(items[props.homeEnergyToday].numericState) || 0)).toFixed(1) + ' kWh today'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -4578,8 +4591,8 @@ slots:
                       default:
                       - component: Label
                         config:
-                          text: =(Math.max(0, ((Number(items[props.networkPower].numericState) || 0))) / 1000).toFixed(3)
-                            + ' kW'
+                          text: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.max(0,
+                            ((Number(items[props.networkPower].numericState) || 0))))'
                           style:
                             font-size: 11px
                             opacity: '0.5'
@@ -4605,7 +4618,7 @@ slots:
                               ''#9e9e9e'''
                   - component: Label
                     config:
-                      text: ='' + (((Number(items[props.networkEnergyToday].numericState) || 0))).toFixed(2) + ' kWh today'
+                      text: ='' + (((Number(items[props.networkEnergyToday].numericState) || 0))).toFixed(1) + ' kWh today'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -4730,8 +4743,8 @@ slots:
                       default:
                       - component: Label
                         config:
-                          text: =(Math.max(0, ((Number(items[props.refrigeratorPower].numericState) || 0))) / 1000).toFixed(3)
-                            + ' kW'
+                          text: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.max(0,
+                            ((Number(items[props.refrigeratorPower].numericState) || 0))))'
                           style:
                             font-size: 11px
                             opacity: '0.5'
@@ -4757,7 +4770,7 @@ slots:
                               : ''#9e9e9e'''
                   - component: Label
                     config:
-                      text: ='' + (((Number(items[props.refrigeratorEnergyToday].numericState) || 0))).toFixed(2) + ' kWh
+                      text: ='' + (((Number(items[props.refrigeratorEnergyToday].numericState) || 0))).toFixed(1) + ' kWh
                         today'
                       style:
                         font-size: 11px
@@ -4886,8 +4899,8 @@ slots:
                       default:
                       - component: Label
                         config:
-                          text: =(Math.max(0, ((Number(items[props.livingRoomEntertainmentPower].numericState) || 0))) / 1000).toFixed(3)
-                            + ' kW'
+                          text: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.max(0,
+                            ((Number(items[props.livingRoomEntertainmentPower].numericState) || 0))))'
                           style:
                             font-size: 11px
                             opacity: '0.5'
@@ -4913,7 +4926,7 @@ slots:
                               ? ''#212121'' : ''#9e9e9e'''
                   - component: Label
                     config:
-                      text: ='' + (((Number(items[props.livingRoomEntertainmentEnergyToday].numericState) || 0))).toFixed(2)
+                      text: ='' + (((Number(items[props.livingRoomEntertainmentEnergyToday].numericState) || 0))).toFixed(1)
                         + ' kWh today'
                       style:
                         font-size: 11px
@@ -5029,17 +5042,17 @@ slots:
                       default:
                       - component: Label
                         config:
-                          text: =(Math.max(0, Math.max(0, (Number(items[props.homePower].numericState) || 0) - (Math.max(0,
-                            (Number(items[props.ventilationPower].numericState) || 0)) + Math.max(0, (Number(items[props.heatpumpPower].numericState)
-                            || 0)) + Math.max(0, (Number(items[props.acUnitPower].numericState) || 0)) + Math.max(0, (Number(items[props.ecarPower].numericState)
-                            || 0)) + Math.max(0, ((Number(items[props.washingMachine1Power].numericState) || 0) + (Number(items[props.washingMachine2Power].numericState)
-                            || 0) + (Number(items[props.tumbleDryerPower].numericState) || 0) + (Number(items[props.dishwasherPower].numericState)
-                            || 0)))) - (Math.max(0, (Number(items[props.office1Power].numericState) || 0)) + Math.max(0, (Number(items[props.office2Power].numericState)
-                            || 0)) + Math.max(0, (Number(items[props.networkPower].numericState) || 0)) + Math.max(0, (Number(items[props.refrigeratorPower].numericState)
-                            || 0)) + Math.max(0, (Number(items[props.coffeeMachinePower].numericState) || 0)) + Math.max(0,
-                            (Number(items[props.livingRoomEntertainmentPower].numericState) || 0)) + Math.max(0, (Number(items[props.terraceLightPower].numericState)
-                            || 0)) + Math.max(0, (Number(items[props.bicycleBatteriesPower].numericState) || 0))))) / 1000).toFixed(3)
-                            + ' kW'
+                          text: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(Math.max(0,
+                            Math.max(0, (Number(items[props.homePower].numericState) || 0) - (Math.max(0, (Number(items[props.ventilationPower].numericState)
+                            || 0)) + Math.max(0, (Number(items[props.heatpumpPower].numericState) || 0)) + Math.max(0, (Number(items[props.acUnitPower].numericState)
+                            || 0)) + Math.max(0, (Number(items[props.ecarPower].numericState) || 0)) + Math.max(0, ((Number(items[props.washingMachine1Power].numericState)
+                            || 0) + (Number(items[props.washingMachine2Power].numericState) || 0) + (Number(items[props.tumbleDryerPower].numericState)
+                            || 0) + (Number(items[props.dishwasherPower].numericState) || 0)))) - (Math.max(0, (Number(items[props.office1Power].numericState)
+                            || 0)) + Math.max(0, (Number(items[props.office2Power].numericState) || 0)) + Math.max(0, (Number(items[props.networkPower].numericState)
+                            || 0)) + Math.max(0, (Number(items[props.refrigeratorPower].numericState) || 0)) + Math.max(0,
+                            (Number(items[props.coffeeMachinePower].numericState) || 0)) + Math.max(0, (Number(items[props.livingRoomEntertainmentPower].numericState)
+                            || 0)) + Math.max(0, (Number(items[props.terraceLightPower].numericState) || 0)) + Math.max(0,
+                            (Number(items[props.bicycleBatteriesPower].numericState) || 0))))))'
                           style:
                             font-size: 11px
                             opacity: '0.5'
@@ -5080,7 +5093,7 @@ slots:
                         || 0) + (Number(items[props.dishwasherEnergyToday].numericState) || 0) + (Number(items[props.washingMachine1EnergyToday].numericState)
                         || 0) + (Number(items[props.washingMachine2EnergyToday].numericState) || 0) + (Number(items[props.tumbleDryerEnergyToday].numericState)
                         || 0) + (Number(items[props.terraceLightEnergyToday].numericState) || 0) + (Number(items[props.bicycleBatteriesEnergyToday].numericState)
-                        || 0)))).toFixed(2) + ' kWh today'
+                        || 0)))).toFixed(1) + ' kWh today'
                       style:
                         font-size: 11px
                         opacity: '0.5'

@@ -52,7 +52,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Nov 24, 2026, 10:09:18 PM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: div
 config:
   style: {}
@@ -238,9 +238,10 @@ slots:
                     font-weight: '600'
               - component: Label
                 config:
-                  text: '=([''NULL'', ''UNDEF''].includes(items[props.heatpumpPower].state) ? ''–'' : ((Number(items[props.heatpumpPower].numericState)
-                    || 0) / 1000).toFixed(3) + '' kW'') + '' · today '' + ((Number(items[props.heatpumpEnergyToday].numericState)
-                    || 0)).toFixed(1) + '' kWh'''
+                  text: '=([''NULL'', ''UNDEF''].includes(items[props.heatpumpPower].state) ? ''–'' : ((w) => Math.abs(w)
+                    < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.heatpumpPower].numericState)
+                    || 0))) + '' · today '' + ((Number(items[props.heatpumpEnergyToday].numericState) || 0)).toFixed(1) +
+                    '' kWh'''
                   style:
                     font-size: 12px
                     opacity: '0.7'
@@ -285,9 +286,9 @@ slots:
                         flex: 1 1 auto
               - component: Label
                 config:
-                  text: =((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
-                    || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0) / 1000).toFixed(3)
-                    + ' kW'
+                  text: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.heatpumpElectricalPowerSpace].numericState)
+                    || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
+                    || 0))'
                   style:
                     font-size: 20px
                     font-weight: '700'
@@ -309,9 +310,9 @@ slots:
                     config:
                       style:
                         flex: =(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerSpace].numericState)
-                          || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0)
-                          / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                          || 0) / 1000, 0.0001)) * 100))).toFixed(2) + ' 1 0'
+                          || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                          || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))).toFixed(2)
+                          + ' 1 0'
                         background: '#ffb74d'
                         text-align: center
                         font-size: 10px
@@ -320,27 +321,27 @@ slots:
                         line-height: 16px
                         overflow: hidden
                       visible: =Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerSpace].numericState)
-                        || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) /
-                        1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                        || 0) / 1000, 0.0001)) * 100)) > 0
+                        || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                        || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))
+                        > 0
                     slots:
                       default:
                       - component: Label
                         config:
                           text: '=Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerSpace].numericState)
-                            || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0)
-                            / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                            || 0) / 1000, 0.0001)) * 100)) >= 14 ? Math.round(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerSpace].numericState)
-                            || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0)
-                            / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                            || 0) / 1000, 0.0001)) * 100))) + '' %'' : '''''
+                            || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                            || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))
+                            >= 14 ? Math.round(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerSpace].numericState)
+                            || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                            || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100)))
+                            + '' %'' : '''''
                   - component: div
                     config:
                       style:
                         flex: =(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerDhw].numericState) ||
-                          0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) / 1000
-                          + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                          || 0) / 1000, 0.0001)) * 100))).toFixed(2) + ' 1 0'
+                          0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                          || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))).toFixed(2)
+                          + ' 1 0'
                         background: '#e57373'
                         text-align: center
                         font-size: 10px
@@ -349,27 +350,27 @@ slots:
                         line-height: 16px
                         overflow: hidden
                       visible: =Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerDhw].numericState) ||
-                        0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) / 1000
-                        + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                        || 0) / 1000, 0.0001)) * 100)) > 0
+                        0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                        || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))
+                        > 0
                     slots:
                       default:
                       - component: Label
                         config:
                           text: '=Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerDhw].numericState)
-                            || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0)
-                            / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                            || 0) / 1000, 0.0001)) * 100)) >= 14 ? Math.round(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerDhw].numericState)
-                            || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0)
-                            / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                            || 0) / 1000, 0.0001)) * 100))) + '' %'' : '''''
+                            || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                            || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))
+                            >= 14 ? Math.round(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                            || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                            || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100)))
+                            + '' %'' : '''''
                   - component: div
                     config:
                       style:
                         flex: =(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                          || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0)
-                          / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                          || 0) / 1000, 0.0001)) * 100))).toFixed(2) + ' 1 0'
+                          || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                          || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))).toFixed(2)
+                          + ' 1 0'
                         background: '#b0bec5'
                         text-align: center
                         font-size: 10px
@@ -378,20 +379,20 @@ slots:
                         line-height: 16px
                         overflow: hidden
                       visible: =Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                        || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) /
-                        1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                        || 0) / 1000, 0.0001)) * 100)) > 0
+                        || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                        || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))
+                        > 0
                     slots:
                       default:
                       - component: Label
                         config:
                           text: '=Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                            || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0)
-                            / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                            || 0) / 1000, 0.0001)) * 100)) >= 14 ? Math.round(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                            || 0) / 1000) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0)
-                            / 1000 + (Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000 + (Number(items[props.heatpumpElectricalPowerStandby].numericState)
-                            || 0) / 1000, 0.0001)) * 100))) + '' %'' : '''''
+                            || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                            || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100))
+                            >= 14 ? Math.round(Math.max(0, Math.min(100, ((Number(items[props.heatpumpElectricalPowerStandby].numericState)
+                            || 0)) / (Math.max((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) + (Number(items[props.heatpumpElectricalPowerDhw].numericState)
+                            || 0) + (Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0), 0.0001)) * 100)))
+                            + '' %'' : '''''
               - component: div
                 config:
                   style:
@@ -423,7 +424,8 @@ slots:
                           default: []
                       - component: Label
                         config:
-                          text: ='Heating ' + ((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0) / 1000).toFixed(3)
+                          text: '=''Heating '' + ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                            + '' kW'')((Number(items[props.heatpumpElectricalPowerSpace].numericState) || 0))'
                   - component: div
                     config:
                       style:
@@ -444,7 +446,8 @@ slots:
                           default: []
                       - component: Label
                         config:
-                          text: ='Hot water ' + ((Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0) / 1000).toFixed(3)
+                          text: '=''Hot water '' + ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                            + '' kW'')((Number(items[props.heatpumpElectricalPowerDhw].numericState) || 0))'
                   - component: div
                     config:
                       style:
@@ -465,7 +468,8 @@ slots:
                           default: []
                       - component: Label
                         config:
-                          text: ='Standby ' + ((Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0) / 1000).toFixed(3)
+                          text: '=''Standby '' + ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                            + '' kW'')((Number(items[props.heatpumpElectricalPowerStandby].numericState) || 0))'
           - component: div
             config:
               style:
@@ -499,8 +503,8 @@ slots:
                         flex: 1 1 auto
               - component: Label
                 config:
-                  text: =((Number(items[props.heatpumpEnergySpaceToday].numericState) || 0) + (Number(items[props.heatpumpEnergyDhwToday].numericState)
-                    || 0) + (Number(items[props.heatpumpEnergyStandbyToday].numericState) || 0)).toFixed(2) + ' kWh'
+                  text: =(((Number(items[props.heatpumpEnergySpaceToday].numericState) || 0) + (Number(items[props.heatpumpEnergyDhwToday].numericState)
+                    || 0) + (Number(items[props.heatpumpEnergyStandbyToday].numericState) || 0))).toFixed(1) + ' kWh'
                   style:
                     font-size: 20px
                     font-weight: '700'
@@ -633,7 +637,7 @@ slots:
                           default: []
                       - component: Label
                         config:
-                          text: ='Heating ' + ((Number(items[props.heatpumpEnergySpaceToday].numericState) || 0)).toFixed(2)
+                          text: ='Heating ' + ((Number(items[props.heatpumpEnergySpaceToday].numericState) || 0)).toFixed(1)
                   - component: div
                     config:
                       style:
@@ -654,7 +658,7 @@ slots:
                           default: []
                       - component: Label
                         config:
-                          text: ='Hot water ' + ((Number(items[props.heatpumpEnergyDhwToday].numericState) || 0)).toFixed(2)
+                          text: ='Hot water ' + ((Number(items[props.heatpumpEnergyDhwToday].numericState) || 0)).toFixed(1)
                   - component: div
                     config:
                       style:
@@ -675,7 +679,7 @@ slots:
                           default: []
                       - component: Label
                         config:
-                          text: ='Standby ' + ((Number(items[props.heatpumpEnergyStandbyToday].numericState) || 0)).toFixed(2)
+                          text: ='Standby ' + ((Number(items[props.heatpumpEnergyStandbyToday].numericState) || 0)).toFixed(1)
       - component: oh-chart
         config:
           chartType: ''
@@ -836,8 +840,11 @@ slots:
                 => [0,0,0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
                 === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker
                 + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">''
-                + ((v) => v.toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
-                + ''</div>'')(ps[0].axisValue)'
+                + ((v) => ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
+                + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(v, p.seriesId.split(''#'')[2]))(Number(p.value[1]))
+                + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [c.style.setProperty(''align-items'', left
                 ? ''flex-end'' : ''flex-start''), dom.hasAttribute(''data-wb'') || [dom.parentNode.addEventListener(''mouseleave'',
                 () => [0].map((i) => dom.removeAttribute(''data-wb'' + i))), dom.setAttribute(''data-wb'', '''')], [0].map((i)
@@ -980,8 +987,11 @@ slots:
                 => [0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
                 === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker
                 + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">''
-                + ((v) => v.toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
-                + ''</div>'')(ps[0].axisValue)'
+                + ((v) => ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
+                + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(v, p.seriesId.split(''#'')[2]))(Number(p.value[1]))
+                + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [((hd, per) => hd && per ? ((w) => ((k)
                 => k === undefined ? 0 : hd.replaceChildren(dayjs().date(1).year(Number(w[1])).month(k).date(Number(hd.getAttribute(''data-head''))).format(''ddd,
                 ll'')))([0,1,2,3,4,5,6,7,8,9,10,11].filter((k) => dayjs().date(1).month(k).format(''MMM'') === w[0])[0]))(per.textContent.trim().split(''

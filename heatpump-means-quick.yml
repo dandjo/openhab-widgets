@@ -40,7 +40,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 1, 2026, 9:01:56 AM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: div
 config:
   style: {}
@@ -273,8 +273,9 @@ slots:
                         flex: 1 1 auto
               - component: Label
                 config:
-                  text: '=((Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0) > 0 ? ((Number(items[props.dailyHeatpumpSpaceHeatMean].numericState)
-                    || 0)).toFixed(3) + '' kW'' : ''–'')'
+                  text: '=((Number(items[props.dailyHeatpumpSpaceHeatMean].numericState) || 0) > 0 ? ((w) => Math.abs(w) <
+                    999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * (Number(items[props.dailyHeatpumpSpaceHeatMean].numericState)
+                    || 0)) : ''–'')'
                   style:
                     font-size: 20px
                     font-weight: '700'
@@ -283,8 +284,8 @@ slots:
               - component: Label
                 config:
                   text: '=''Electricity '' + ((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState) || 0) > 0
-                    ? ((Number(items[props.dailyHeatpumpSpaceElectricMean].numericState) || 0)).toFixed(3) + '' kW'' : ''–'')
-                    + '' · '' + ((Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0) >= 0 ? ((Number(items[props.dailyHeatpumpSpaceHours].numericState)
+                    ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * (Number(items[props.dailyHeatpumpSpaceElectricMean].numericState)
+                    || 0)) : ''–'') + '' · '' + ((Number(items[props.dailyHeatpumpSpaceHours].numericState) || 0) >= 0 ? ((Number(items[props.dailyHeatpumpSpaceHours].numericState)
                     || 0)).toFixed(1) : ''–'') + '' h'''
                   style:
                     font-size: 11px
@@ -321,8 +322,9 @@ slots:
                         flex: 1 1 auto
               - component: Label
                 config:
-                  text: '=((Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0) > 0 ? ((Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
-                    || 0)).toFixed(3) + '' kW'' : ''–'')'
+                  text: '=((Number(items[props.dailyHeatpumpDhwHeatMean].numericState) || 0) > 0 ? ((w) => Math.abs(w) < 999.5
+                    ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * (Number(items[props.dailyHeatpumpDhwHeatMean].numericState)
+                    || 0)) : ''–'')'
                   style:
                     font-size: 20px
                     font-weight: '700'
@@ -331,9 +333,9 @@ slots:
               - component: Label
                 config:
                   text: '=''Electricity '' + ((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) || 0) > 0 ?
-                    ((Number(items[props.dailyHeatpumpDhwElectricMean].numericState) || 0)).toFixed(3) + '' kW'' : ''–'')
-                    + '' · Charging time '' + ((Number(items[props.dailyHeatpumpDhwHours].numericState) || 0) >= 0 ? ((Number(items[props.dailyHeatpumpDhwHours].numericState)
-                    || 0)).toFixed(1) : ''–'') + '' h'''
+                    ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * (Number(items[props.dailyHeatpumpDhwElectricMean].numericState)
+                    || 0)) : ''–'') + '' · Charging time '' + ((Number(items[props.dailyHeatpumpDhwHours].numericState) ||
+                    0) >= 0 ? ((Number(items[props.dailyHeatpumpDhwHours].numericState) || 0)).toFixed(1) : ''–'') + '' h'''
                   style:
                     font-size: 11px
                     opacity: '0.65'
@@ -479,7 +481,10 @@ slots:
                 => [0,0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
                 === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).sort((a, b) => a.seriesIndex
                 - b.seriesIndex).map((p) => p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b
-                style="text-align: right;">'' + ((v) => v.toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1]))
+                style="text-align: right;">'' + ((v) => ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w)
+                + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w)
+                + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u ===
+                ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(v, p.seriesId.split(''#'')[2]))(Number(p.value[1]))
                 + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [((hd, per) => hd && per ? ((w) => ((k)
                 => k === undefined ? 0 : hd.replaceChildren(dayjs().date(1).year(Number(w[1])).month(k).date(Number(hd.getAttribute(''data-head''))).format(''ddd,
@@ -607,8 +612,11 @@ slots:
                 => [0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
                 === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker
                 + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">''
-                + ((v) => v.toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
-                + ''</div>'')(ps[0].axisValue)'
+                + ((v) => ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
+                + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
+                + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(v, p.seriesId.split(''#'')[2]))(Number(p.value[1]))
+                + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [((hd, per) => hd && per ? ((w) => ((k)
                 => k === undefined ? 0 : hd.replaceChildren(dayjs().date(1).year(Number(w[1])).month(k).date(Number(hd.getAttribute(''data-head''))).format(''ddd,
                 ll'')))([0,1,2,3,4,5,6,7,8,9,10,11].filter((k) => dayjs().date(1).month(k).format(''MMM'') === w[0])[0]))(per.textContent.trim().split(''

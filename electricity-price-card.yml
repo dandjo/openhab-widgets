@@ -3,33 +3,15 @@ tags:
 - overview
 props:
   parameters:
-  - name: priceTotalGross
-    label: EPEX Spot aWATTar Total Gross
-    description: Number:EnergyPrice item
-    type: TEXT
-    required: true
-    context: item
-  - name: priceCheapestHour
-    label: Cheapest hour
-    description: DateTime item
-    type: TEXT
-    required: true
-    context: item
-  - name: pricePriciestHour
-    label: EPEX Spot aWATTar Priciest Hour
-    description: DateTime item
-    type: TEXT
-    required: true
-    context: item
-  - name: communityLevel
-    label: Community level
+  - name: tileHistory
+    label: Tile history
     description: String item
     type: TEXT
     required: true
     context: item
-  - name: communityBalance
-    label: Community balance
-    description: Number:Power item
+  - name: priceTotalGross
+    label: EPEX Spot aWATTar Total Gross
+    description: Number:EnergyPrice item
     type: TEXT
     required: true
     context: item
@@ -45,32 +27,20 @@ props:
     type: TEXT
     required: true
     context: item
+  - name: communityLevel
+    label: Community level
+    description: String item
+    type: TEXT
+    required: true
+    context: item
   - name: communityWindowEnergy
     label: Community window energy
     description: Number:Energy item
     type: TEXT
     required: true
     context: item
-  - name: priceTotalNet
-    label: EPEX Spot aWATTar Total Net
-    description: Number:EnergyPrice item
-    type: TEXT
-    required: true
-    context: item
-  - name: priceMarketGross
-    label: EPEX Spot aWATTar Market Gross
-    description: Number:EnergyPrice item
-    type: TEXT
-    required: true
-    context: item
-  - name: priceMarketNet
-    label: EPEX Spot aWATTar
-    description: Number:EnergyPrice item
-    type: TEXT
-    required: true
-    context: item
   parameterGroups: []
-timestamp: Nov 15, 2026, 9:47:20 AM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: oh-card
 config:
   title: Electricity Price
@@ -182,332 +152,242 @@ config:
 
     .a-bubble-r { transform-box: fill-box; transform-origin: center; animation: a-bubble-r 2.6s linear infinite; }
 
-
-    .menu-item-dropdown:not(.menu-item-dropdown-opened) .menu-dropdown { display: none; }
-
-    .oh-chart-container > .menu.padding { padding-top: 6px !important; }'
+    '
 slots:
   content:
-  - component: div
+  - component: oh-context
     config:
-      style:
-        display: flex
-        flex-wrap: wrap
-        align-items: baseline
-        column-gap: 8px
-        padding: 16px 16px 0
-    slots:
-      default:
-      - component: Label
-        config:
-          text: '=([''NULL'', ''UNDEF''].includes(items[props.priceTotalGross].state) ? ''–'' : (items[props.priceTotalGross].displayState
-            || items[props.priceTotalGross].state))'
-          style:
-            font-size: '=screen.width < 600 ? ''26px'' : ''28px'''
-            font-weight: '700'
-            line-height: '=screen.width < 600 ? ''32px'' : ''34px'''
-            letter-spacing: -0.01em
-            color: '=(Number(items[props.priceTotalGross].numericState) || 0) < 0.2 ? ''#43a047'' : (Number(items[props.priceTotalGross].numericState)
-              || 0) < 0.3 ? ''#fb8c00'' : ''#e53935'''
-      - component: Label
-        config:
-          text: per kWh all-in
-          style:
-            opacity: '0.7'
-  - component: Label
-    config:
-      text: ='Cheapest ' + items[props.priceCheapestHour].displayState + ' · priciest ' + items[props.pricePriciestHour].displayState
-      style:
-        padding: 0 16px
-        opacity: '0.7'
-        font-size: 13px
-  - component: Label
-    config:
-      text: '=''Community '' + (![''NULL'', ''UNDEF''].includes(items[props.communityLevel].state) ? ([''NULL'', ''UNDEF''].includes(items[props.communityBalance].state)
-        ? ''–'' : ((Number(items[props.communityBalance].numericState) || 0) > 0 ? ''+'' : '''') + ((Number(items[props.communityBalance].numericState)
-        || 0) / 1000).toFixed(1) + '' kW'') + '' · '' : '''') + (![''NULL'', ''UNDEF''].includes(items[props.communityWindowEnd].state)
-        ? ''Surplus '' + (dayjs(items[props.communityWindowStart].state).isAfter(dayjs()) ? (dayjs(items[props.communityWindowStart].state).isSame(dayjs(),
-        ''day'') ? dayjs(items[props.communityWindowStart].state).format(''HH:mm'') : items[props.communityWindowStart].displayState)
-        + '' – '' + dayjs(items[props.communityWindowEnd].state).format(''HH:mm'') : ''until '' + (dayjs(items[props.communityWindowEnd].state).isSame(dayjs(),
-        ''day'') ? dayjs(items[props.communityWindowEnd].state).format(''HH:mm'') : items[props.communityWindowEnd].displayState))
-        : (![''NULL'', ''UNDEF''].includes(items[props.communityLevel].state) ? ''none expected'' : ''–'')) + (![''NULL'',
-        ''UNDEF''].includes(items[props.communityWindowEnd].state) ? '' · '' + ((Number(items[props.communityWindowEnergy].numericState)
-        || 0)).toFixed(0) + '' kWh'' : '''')'
-      style:
-        padding: 0 16px
-        opacity: '0.7'
-        font-size: 13px
-        margin-bottom: 12px
-  - component: div
-    config:
-      style:
-        position: relative
-        flex: 1 1 auto
-        min-height: '=screen.width < 600 ? ''260px'' : ''280px'''
+      functions:
+        hours: '=() => ((P) => ((b, d) => P.map((r, i) => ({t: r[0], v: r[1], best: b >= 0 && i >= b && i < b + 3, mid: b
+          >= 0 && i === b + 1, dear: i === d, far: Math.abs(i - b - 1) > 8, h: Math.max(1, 100 * r[1] / Math.max(1, P[d][1])),
+          mean: b < 0 ? 0 : (P[b + 0][1] + P[b + 1][1] + P[b + 2][1]) / 3, lift: b < 0 ? 1 : Math.max(1, P[b + 0][1], P[b
+          + 1][1], P[b + 2][1]) / Math.max(1, P[b + 1][1]) })))((P.length < 3 ? -1 : P.slice(0, 1 - 3).map((r, i) => P[i +
+          0][1] + P[i + 1][1] + P[i + 2][1]).reduce((m, x, i, a) => x < a[m] - 0.0001 ? i : m, 0)), P.reduce((m, r, i, a)
+          => r[1] > a[m][1] ? i : m, 0)))(((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
+          : {}))[props.priceTotalGross] || {}).f)) || []).filter((r) => r[1] !== null && r[0] + 3600 > dayjs().unix()).slice(0,
+          24).map((r) => [r[0], 100 * r[1]]))'
+        place: '=() => ((P) => P.length < 6 ? ''per kWh all-in'' : ((x) => x >= 0.75 ? ''expensive now'' : x <= 0.25 ? ''cheap
+          now'' : ''average now'')(P.filter((r) => r[1] < (100 * (Number(items[props.priceTotalGross].numericState) || 0))
+          - 0.05).length / P.length))(((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{'' ? JSON.parse(items[props.tileHistory].state)
+          : {}))[props.priceTotalGross] || {}).f)) || []).filter((r) => r[1] !== null && r[0] + 3600 > dayjs().unix()).slice(0,
+          24).map((r) => [r[0], 100 * r[1]]))'
+        advice: '=() => ((P) => ((b) => b < 0 ? ''No prices for the next hours yet'' : ((start, end, less) => b === 0 ? ''It
+          gets no cheaper, best until '' + dayjs.unix(end).format(''HH:mm'') : less < 0.5 ? ''It gets hardly cheaper in the
+          next hours'' : (dayjs.unix(start).isSame(dayjs(), ''day'') ? ''From '' : ''Tomorrow from '') + dayjs.unix(start).format(''HH:mm'')
+          + '' until '' + dayjs.unix(end).format(''HH:mm'') + '' it costs about '' + Math.round(less) + '' ct less'')(P[b][0],
+          P[b + 2][0] + 3600, (100 * (Number(items[props.priceTotalGross].numericState) || 0)) - (P[b + 0][1] + P[b + 1][1]
+          + P[b + 2][1]) / 3))((P.length < 3 ? -1 : P.slice(0, 1 - 3).map((r, i) => P[i + 0][1] + P[i + 1][1] + P[i + 2][1]).reduce((m,
+          x, i, a) => x < a[m] - 0.0001 ? i : m, 0))))(((((((((items[props.tileHistory].state) || '''').charAt(0) === ''{''
+          ? JSON.parse(items[props.tileHistory].state) : {}))[props.priceTotalGross] || {}).f)) || []).filter((r) => r[1]
+          !== null && r[0] + 3600 > dayjs().unix()).slice(0, 24).map((r) => [r[0], 100 * r[1]]))'
     slots:
       default:
       - component: div
         config:
           style:
-            position: absolute
-            inset: '0'
+            padding: 4px 16px 16px
+            display: flex
+            flex-direction: column
+            flex: 1 1 auto
         slots:
           default:
-          - component: oh-chart
+          - component: div
             config:
-              chartType: ''
-              periodVisible: false
-              period: 2D
-              future: '0.75'
-              height: 100%
-              options:
-                backgroundColor: transparent
-                axisPointer:
-                  link:
-                  - xAxisIndex: all
+              style:
+                display: flex
+                flex-wrap: wrap
+                align-items: baseline
+                column-gap: 8px
             slots:
-              grid:
-              - component: oh-chart-grid
+              default:
+              - component: Label
                 config:
-                  top: '45'
-                  bottom: '30'
-                  left: '45'
-                  right: '40'
-              xAxis:
-              - component: oh-time-axis
+                  text: '=([''NULL'', ''UNDEF''].includes(items[props.priceTotalGross].state) ? ''–'' : (100 * ((Number(items[props.priceTotalGross].numericState)
+                    || 0))).toFixed(1) + '' ct/kWh'')'
+                  style:
+                    font-size: '=screen.width < 600 ? ''26px'' : ''28px'''
+                    font-weight: '700'
+                    line-height: '=screen.width < 600 ? ''32px'' : ''34px'''
+                    letter-spacing: -0.01em
+                    color: '=(Number(items[props.priceTotalGross].numericState) || 0) < 0.2 ? ''#43a047'' : (Number(items[props.priceTotalGross].numericState)
+                      || 0) < 0.3 ? ''#fb8c00'' : ''#e53935'''
+              - component: Label
                 config:
-                  gridIndex: 0
-                  axisPointer:
-                    snap: false
-                    label:
-                      show: false
-              - component: oh-time-axis
+                  text: =fn.place()
+                  style:
+                    opacity: '0.7'
+          - component: Label
+            config:
+              text: =fn.advice()
+              style:
+                font-size: 15px
+                margin-top: 2px
+          - component: div
+            config:
+              style:
+                position: relative
+                display: flex
+                flex-direction: column
+                flex: 1 1 auto
+                margin: 10px 0 12px
+              visible: =fn.hours().length > 0
+              role: group
+              aria-label: Electricity price over the next 24 hours
+            slots:
+              default:
+              - component: div
                 config:
-                  gridIndex: 0
-                  show: false
-                  axisPointer:
-                    snap: false
-                    label:
-                      show: false
-              - component: oh-time-axis
+                  style:
+                    display: flex
+                    gap: 3px
+                    flex: 1 1 auto
+                    min-height: 110px
+                    padding-top: 24px
+                slots:
+                  default:
+                  - component: oh-repeater
+                    config:
+                      for: hour
+                      sourceType: array
+                      in: =fn.hours()
+                      fragment: true
+                    slots:
+                      default:
+                      - component: div
+                        config:
+                          style:
+                            flex: 1 1 0
+                            min-width: '0'
+                            height: 100%
+                            display: flex
+                            flex-direction: column
+                            justify-content: flex-end
+                          title: =dayjs.unix(loop.hour.t).format('HH:mm') + ' · ' + (loop.hour.v).toFixed(1) + ' ct/kWh'
+                        slots:
+                          default:
+                          - component: div
+                            config:
+                              style:
+                                position: relative
+                                border-radius: 2px 2px 0 0
+                                height: =loop.hour.h.toFixed(1) + '%'
+                                background: '=loop.hour.best ? ''#66bb6a'' : loop.hour_idx === 0 ? ''#fb8c00'' : ''rgba(127,
+                                  127, 127, 0.85)'''
+                            slots:
+                              default:
+                              - component: Label
+                                config:
+                                  text: =(loop.hour.mean).toFixed(1) + ' ct'
+                                  style:
+                                    position: absolute
+                                    bottom: ='calc(' + (100 * loop.hour.lift).toFixed(1) + '% + 3px)'
+                                    left: '=loop.hour_idx < 3 ? ''0'' : loop.hour_idx > loop.hour_source.length - 4 ? ''100%''
+                                      : ''50%'''
+                                    transform: '=loop.hour_idx < 3 ? ''none'' : loop.hour_idx > loop.hour_source.length -
+                                      4 ? ''translateX(-100%)'' : ''translateX(-50%)'''
+                                    font-size: 13px
+                                    font-weight: '700'
+                                    white-space: nowrap
+                                    line-height: 16px
+                                    color: '=((({good: [''#2e7d32'', ''#81c784''], ok: [''#558b2f'', ''#c5e1a5''], caution:
+                                      [''#8d6e00'', ''#fff176''], warn: [''#e65100'', ''#ffb74d''], bad: [''#c62828'', ''#ef9a9a''],
+                                      info: [''#0277bd'', ''#81d4fa''], neutral: [''#5f6368'', ''#c7c7cc'']}))[''good''] ||
+                                      (({good: [''#2e7d32'', ''#81c784''], ok: [''#558b2f'', ''#c5e1a5''], caution: [''#8d6e00'',
+                                      ''#fff176''], warn: [''#e65100'', ''#ffb74d''], bad: [''#c62828'', ''#ef9a9a''], info:
+                                      [''#0277bd'', ''#81d4fa''], neutral: [''#5f6368'', ''#c7c7cc'']})).neutral)[(themeOptions.dark
+                                      === ''dark'') ? 1 : 0]'
+                                  visible: =loop.hour.mid
+                              - component: Label
+                                config:
+                                  text: '=(loop.hour.v).toFixed(1) + '' ct'' + (loop.hour.far ? '' at '' + dayjs.unix(loop.hour.t).format(''HH:mm'')
+                                    : '''')'
+                                  style:
+                                    position: absolute
+                                    bottom: calc(100% + 3px)
+                                    left: '=loop.hour_idx < 3 ? ''0'' : loop.hour_idx > loop.hour_source.length - 4 ? ''100%''
+                                      : ''50%'''
+                                    transform: '=loop.hour_idx < 3 ? ''none'' : loop.hour_idx > loop.hour_source.length -
+                                      4 ? ''translateX(-100%)'' : ''translateX(-50%)'''
+                                    font-size: 13px
+                                    font-weight: '700'
+                                    white-space: nowrap
+                                    line-height: 16px
+                                    color: '=((({good: [''#2e7d32'', ''#81c784''], ok: [''#558b2f'', ''#c5e1a5''], caution:
+                                      [''#8d6e00'', ''#fff176''], warn: [''#e65100'', ''#ffb74d''], bad: [''#c62828'', ''#ef9a9a''],
+                                      info: [''#0277bd'', ''#81d4fa''], neutral: [''#5f6368'', ''#c7c7cc'']}))[''neutral'']
+                                      || (({good: [''#2e7d32'', ''#81c784''], ok: [''#558b2f'', ''#c5e1a5''], caution: [''#8d6e00'',
+                                      ''#fff176''], warn: [''#e65100'', ''#ffb74d''], bad: [''#c62828'', ''#ef9a9a''], info:
+                                      [''#0277bd'', ''#81d4fa''], neutral: [''#5f6368'', ''#c7c7cc'']})).neutral)[(themeOptions.dark
+                                      === ''dark'') ? 1 : 0]'
+                                  visible: =loop.hour.dear && !loop.hour.best
+              - component: div
                 config:
-                  gridIndex: 0
-                  show: false
-                  axisPointer:
-                    snap: false
-                    label:
-                      show: false
-              - component: oh-time-axis
+                  style:
+                    display: flex
+                    gap: 3px
+                    height: 18px
+                    font-size: 12px
+                    line-height: 18px
+                slots:
+                  default:
+                  - component: oh-repeater
+                    config:
+                      for: hour
+                      sourceType: array
+                      in: =fn.hours()
+                      fragment: true
+                    slots:
+                      default:
+                      - component: div
+                        config:
+                          style:
+                            flex: 1 1 0
+                            min-width: '0'
+                            position: relative
+                        slots:
+                          default:
+                          - component: Label
+                            config:
+                              text: '=loop.hour_idx === 0 ? ''now'' : dayjs.unix(loop.hour.t).hour() % 6 === 0 && loop.hour_idx
+                                > 2 ? (dayjs.unix(loop.hour.t).hour() === 0 ? dayjs.unix(loop.hour.t).format(''dd'') + ''
+                                00'' : (''0'' + dayjs.unix(loop.hour.t).hour()).slice(-2)) : '''''
+                              style:
+                                position: absolute
+                                top: '0'
+                                left: '=loop.hour_idx < 3 ? ''0'' : loop.hour_idx > loop.hour_source.length - 4 ? ''100%''
+                                  : ''50%'''
+                                transform: '=loop.hour_idx < 3 ? ''none'' : loop.hour_idx > loop.hour_source.length - 4 ?
+                                  ''translateX(-100%)'' : ''translateX(-50%)'''
+                                white-space: nowrap
+                                font-weight: '=loop.hour_idx === 0 ? ''700'' : ''400'''
+                                opacity: '=loop.hour_idx === 0 ? ''1'' : ''0.7'''
+                                color: '=loop.hour_idx === 0 ? ((({good: [''#2e7d32'', ''#81c784''], ok: [''#558b2f'', ''#c5e1a5''],
+                                  caution: [''#8d6e00'', ''#fff176''], warn: [''#e65100'', ''#ffb74d''], bad: [''#c62828'',
+                                  ''#ef9a9a''], info: [''#0277bd'', ''#81d4fa''], neutral: [''#5f6368'', ''#c7c7cc'']}))[''warn'']
+                                  || (({good: [''#2e7d32'', ''#81c784''], ok: [''#558b2f'', ''#c5e1a5''], caution: [''#8d6e00'',
+                                  ''#fff176''], warn: [''#e65100'', ''#ffb74d''], bad: [''#c62828'', ''#ef9a9a''], info: [''#0277bd'',
+                                  ''#81d4fa''], neutral: [''#5f6368'', ''#c7c7cc'']})).neutral)[(themeOptions.dark === ''dark'')
+                                  ? 1 : 0] : ''inherit'''
+              - component: oh-link
                 config:
-                  gridIndex: 0
-                  show: false
-                  axisPointer:
-                    snap: false
-                    label:
-                      show: false
-              - component: oh-time-axis
-                config:
-                  gridIndex: 0
-                  show: false
-                  axisPointer:
-                    snap: false
-                    label:
-                      show: false
-              - component: oh-time-axis
-                config:
-                  gridIndex: 0
-                  axisPointer:
-                    snap: false
-                    label:
-                      show: false
-                  show: false
-              yAxis:
-              - component: oh-value-axis
-                config:
-                  gridIndex: 0
-                  name: EUR/kWh
-                  nameGap: 14
-                  nameTextStyle:
-                    align: right
-                    padding:
-                    - 0
-                    - 8
-                    - 0
-                    - 0
-              - component: oh-value-axis
-                config:
-                  gridIndex: 0
-                  name: kW
-                  nameGap: 14
-                  nameTextStyle:
-                    align: left
-                    padding:
-                    - 0
-                    - 0
-                    - 0
-                    - 8
-                  position: right
-                  splitLine:
-                    show: false
-                  axisLabel:
-                    formatter: =(v) => Math.round(v / 1000)
-              series:
-              - component: oh-time-series
-                config:
-                  name: All-in price
-                  gridIndex: 0
-                  xAxisIndex: 0
-                  yAxisIndex: 0
-                  type: line
-                  item: =props.priceTotalGross
-                  step: end
-                  areaStyle:
-                    opacity: 0.25
-                  lineStyle:
-                    opacity: 0
-                  silent: true
-                  tooltip:
-                    show: false
-                  z: 1
-              - component: oh-time-series
-                config:
-                  name: All-in price
-                  gridIndex: 0
-                  xAxisIndex: 0
-                  yAxisIndex: 0
-                  type: line
-                  item: =props.priceTotalGross
-                  step: end
-                  z: 3
-                  markLine:
-                    symbol:
-                    - none
-                    - none
-                    silent: true
-                    label:
-                      show: false
-                    lineStyle:
-                      color: '#888'
-                      type: dashed
-                    data:
-                    - xAxis: =dayjs().valueOf()
-              - component: oh-time-series
-                config:
-                  name: Community balance
-                  gridIndex: 0
-                  xAxisIndex: 1
-                  yAxisIndex: 1
-                  type: bar
-                  item: =props.communityBalance
-                  z: 2
-                  itemStyle:
-                    color: '=(p) => p.value[1] >= 0 ? ''rgba(38, 166, 154, 0.6)'' : ''rgba(158, 158, 158, 0.45)'''
-              - component: oh-time-series
-                config:
-                  name: Total net
-                  gridIndex: 0
-                  xAxisIndex: 2
-                  yAxisIndex: 0
-                  type: line
-                  item: =props.priceTotalNet
-                  lineStyle:
-                    opacity: 0
-                  itemStyle:
-                    color: '#fb8c00'
-                  symbol: none
-              - component: oh-time-series
-                config:
-                  name: Market gross
-                  gridIndex: 0
-                  xAxisIndex: 3
-                  yAxisIndex: 0
-                  type: line
-                  item: =props.priceMarketGross
-                  lineStyle:
-                    opacity: 0
-                  itemStyle:
-                    color: '#ffb74d'
-                  symbol: none
-              - component: oh-time-series
-                config:
-                  name: Market net
-                  gridIndex: 0
-                  xAxisIndex: 4
-                  yAxisIndex: 0
-                  type: line
-                  item: =props.priceMarketNet
-                  lineStyle:
-                    opacity: 0
-                  itemStyle:
-                    color: '#ffe0b2'
-                  symbol: none
-              - component: oh-data-series
-                config:
-                  id: oh-data-series#clock
-                  name: ''
-                  type: line
-                  xAxisIndex: 5
-                  yAxisIndex: 0
-                  data: =((t0) => [0,1,2,3,4,5,6,7,8,9,10,11].map((a) => [0,1,2,3,4,5,6,7,8,9,10,11].map((b) => [0,1,2,3,4,5].map((c)
-                    => [t0 + ((a * 12 + b) * 6 + c) * 300000, null]))).flat(2))(dayjs().startOf('hour').valueOf())
-                  symbol: none
-                  silent: true
-                  animation: false
-                  lineStyle:
-                    opacity: 0
-              visualMap:
-              - component: oh-chart-visualmap
-                config:
-                  show: false
-                  type: piecewise
-                  dimension: 1
-                  seriesIndex:
-                  - 0
-                  - 1
-                  pieces:
-                  - lt: 0.2
-                    color: '#43a047'
-                  - gte: 0.2
-                    lt: 0.3
-                    color: '#fb8c00'
-                  - gte: 0.3
-                    color: '#e53935'
-              tooltip:
-              - component: oh-chart-tooltip
-                config:
-                  show: true
-                  confine: true
-                  trigger: axis
-                  smartFormatter: false
-                  formatter: '=(ps) => ((H) => ''<div style="display: flex; flex-direction: column; align-items: flex-start;
-                    height: 0">'' + [0].map((g) => ((r) => ''<div style="'' + (r ? ''border: 1px solid; border-radius: 4px;
-                    padding: 10px; box-shadow: rgba(0, 0, 0, 0.2) 1px 2px 10px; '' + (themeOptions.dark === ''dark'' ? ''background-color:
-                    rgb(58, 62, 68); border-color: rgb(91, 94, 100)'' : ''background-color: rgb(255, 255, 255); border-color:
-                    rgb(183, 185, 190)'') : ''display: none'') + ''">'' + (r ? ''<div'' + '' data-head="'' + (ps[0].axisType
-                    === ''xAxis.time'' ? dayjs(H).format(''llll'') : ps[0].axisValueLabel) + ''"'' + '' style="font-size:
-                    12px; line-height: 18px; margin: 0 -10px 6px; padding: 0 10px 6px; border-bottom: 1px solid; border-bottom-color:
-                    inherit">'' + (ps[0].axisType === ''xAxis.time'' ? dayjs(H).format(''llll'') : ps[0].axisValueLabel) +
-                    ''</div>'' + r : '''') + ''</div>'')(ps.filter((p) => [0,0,0,0,0,0][p.axisIndex] === g && p.seriesId &&
-                    p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'') === 0 ? !p.seriesId.split(''#'')[4]
-                    : p.seriesId.indexOf(''oh-state-series'') !== 0) && !(H > dayjs().valueOf() && H - p.value[0] > 1800000)).map((p)
-                    => p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align:
-                    right;">'' + ((v) => v.toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2])(Number(p.value[1]))
-                    + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(((c, now) => c && c.axisValue > now && ps[0].axisValue
-                    <= now && ps[0].axisValue >= dayjs().startOf(''day'').valueOf() && c.axisValue - ps[0].axisValue > 600000
-                    ? c.axisValue : ps[0].axisValue)(ps.filter((p) => p.seriesId === ''oh-data-series#clock'')[0], dayjs().valueOf()))'
-                  position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [c.style.setProperty(''align-items'',
-                    left ? ''flex-end'' : ''flex-start''), dom.hasAttribute(''data-wb'') || [dom.parentNode.addEventListener(''mouseleave'',
-                    () => [0].map((i) => dom.removeAttribute(''data-wb'' + i))), dom.setAttribute(''data-wb'', '''')], [0].map((i)
-                    => ((b) => b.style.display === ''none'' ? 0 : ((w) => [b.style.setProperty(''box-sizing'', ''border-box''),
-                    b.style.setProperty(''min-width'', w + ''px''), dom.setAttribute(''data-wb'' + i, w)])(Math.max(b.offsetWidth,
-                    Number(dom.getAttribute(''data-wb'' + i)))))(c.children[i])), ((f) => f(f, 0, 0))((f, i, y) => i < 1 ?
-                    ((b) => b.style.display === ''none'' ? f(f, i + 1, y) : ((top) => [b.style.setProperty(''margin-top'',
-                    (top - y) + ''px''), f(f, i + 1, top + b.offsetHeight)][1])(Math.max(y ? y + 4 : 0, i === h ? Math.max(T[i],
-                    Math.min(pt[1] + 20, B[i] - b.offsetHeight)) : T[i])))(c.children[i]) : 0), [left ? pt[0] - 20 - c.offsetWidth
-                    : pt[0] + 20, 0]][4])(dom.firstChild, pt[0] > size.viewSize[0] / 2, T.filter((t) => t <= pt[1]).length
-                    - 1))([45], [size.viewSize[1] - 30])'
-                  backgroundColor: transparent
-                  borderWidth: 0
-                  padding: 0
-                  transitionDuration: 0
-                  extraCssText: 'box-shadow: none;'
+                  action: popup
+                  actionModal: page:epex_spot
+                  style:
+                    position: absolute
+                    inset: '0'
+                    display: block
+                    border-radius: 12px
+          - component: Label
+            config:
+              text: '=![''NULL'', ''UNDEF''].includes(items[props.communityWindowEnd].state) ? ''Community surplus '' + (![''NULL'',
+                ''UNDEF''].includes(items[props.communityWindowEnd].state) ? '''' + (dayjs(items[props.communityWindowStart].state).isAfter(dayjs())
+                ? (dayjs(items[props.communityWindowStart].state).isSame(dayjs(), ''day'') ? dayjs(items[props.communityWindowStart].state).format(''HH:mm'')
+                : items[props.communityWindowStart].displayState) + '' – '' + dayjs(items[props.communityWindowEnd].state).format(''HH:mm'')
+                : ''until '' + (dayjs(items[props.communityWindowEnd].state).isSame(dayjs(), ''day'') ? dayjs(items[props.communityWindowEnd].state).format(''HH:mm'')
+                : items[props.communityWindowEnd].displayState)) : (![''NULL'', ''UNDEF''].includes(items[props.communityLevel].state)
+                ? ''none expected'' : ''–'')) + '' · '' + ((Number(items[props.communityWindowEnergy].numericState) || 0)).toFixed(0)
+                + '' kWh'' : ![''NULL'', ''UNDEF''].includes(items[props.communityLevel].state) ? ''Community surplus: none
+                expected in the next days'' : ''Community surplus: –'''
+              style:
+                font-size: 13px
+                opacity: '0.7'

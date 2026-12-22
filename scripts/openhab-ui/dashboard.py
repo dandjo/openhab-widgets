@@ -75,21 +75,71 @@ def fixed(expr, digits):
     return f"({expr}).toFixed({digits}).replace('.', ',')"
 
 
+def power_fmt(watts):
+    """A power (an expression in W) as text: whole watts below 1 kW, above it kW to one decimal; every power on every
+    page and popup reads so (user, 2026-12-22: no figure more precise than it needs to be; to three decimals before)."""
+    return f"((w) => Math.abs(w) < 999.5 ? Math.round(w) + ' W' : {fixed('w / 1000', 1)} + ' kW')({watts})"
+
+
+def price_fmt(expr, unit=" ct/kWh"):
+    """A price (an expression in EUR/kWh) as text in ct to one decimal (user, 2026-12-22)."""
+    return f"{fixed(f'100 * ({expr})', 1)} + '{unit}'"
+
+
+def unit_text(value, unit, other=None):
+    """A number with its unit as text where only the browser knows the unit (value, unit: JS expressions): a power, an
+    energy, and a price in the page's own formats, any other as other, by default with at most three decimals."""
+    other = other or "v.toLocaleString('de-AT') + ' ' + u"
+    return (f"((v, u) => u === 'W' ? {power_fmt('v')} : u === 'kW' ? {power_fmt('1000 * v')} : "
+            f"u === 'kWh' ? {fixed('v', 1)} + ' kWh' : u === 'EUR/kWh' ? {price_fmt('v')} : {other})({value}, {unit})")
+
+
+def item_units():
+    """Every item's (type, unit), the unit None where no metadata names it, from the JSONDB; read once, empty where it
+    cannot be read."""
+    if not ITEM_UNITS:
+        try:
+            meta = m.json.load(open(m.DB + "org.openhab.core.items.Metadata.json"))
+            items = m.json.load(open(m.DB + "org.openhab.core.items.Item.json"))
+        except OSError:
+            return {}
+        units = {k[5:]: v["value"]["value"] for k, v in meta.items() if k.startswith("unit:")}
+        ITEM_UNITS.update({k: (v["value"]["itemType"], units.get(k)) for k, v in items.items()})
+    return ITEM_UNITS
+
+
+ITEM_UNITS = {}
+
+
 def disp(item):
+    """An item's state as text: a power, an energy, and a price in the page's own formats (power_fmt(), one decimal,
+    price_fmt()), whatever its pattern says, any other as openHAB formats it."""
+    kind, unit = item_units().get(item, (None, None))
+    text = {("Number:Power", "W"): power_fmt(num(item)), ("Number:Power", None): power_fmt(num(item)),
+            ("Number:Power", "kW"): power_fmt(f"1000 * {num(item)}"),
+            ("Number:Power", "VA"): f"{fixed(num(item), 0)} + ' VA'",
+            ("Number:Power", "var"): f"{fixed(num(item), 0)} + ' var'",
+            ("Number:Energy", "kWh"): f"{fixed(num(item), 1)} + ' kWh'",
+            ("Number:Energy", None): f"{fixed(num(item), 1)} + ' kWh'",
+            ("Number:EnergyPrice", "EUR/kWh"): price_fmt(num(item))}.get((kind, unit))
+    if text:
+        return f"(['NULL', 'UNDEF'].includes(items.{item}.state) ? '–' : {text})"
+    text = f"(items.{item}.displayState || items.{item}.state)"
+    if kind is None:  # a popup's item, known only in the browser: by the unit of its state
+        text = unit_text(num(item), f"items.{item}.unit", text)
     # after a restart some items are NULL for a while; show a dash instead of the raw word
-    return (f"(['NULL', 'UNDEF'].includes(items.{item}.state) ? '–' : "
-            f"(items.{item}.displayState || items.{item}.state))")
+    return f"(['NULL', 'UNDEF'].includes(items.{item}.state) ? '–' : {text})"
 
 
 def kw(item):
-    return f"{fixed(f'Math.abs({num(item)}) / 1000', 3)} + ' kW'"
+    return power_fmt(f"Math.abs({num(item)})")
 
 
-def kw2(item, *plus, digits=2):
-    """A power item's state in kW to two decimals (digits), a dash while it has none; plus: further power items added
-    to it."""
+def kw2(item, *plus):
+    """A power item's state as power_fmt() writes it, a dash while it has none; plus: further power items added to
+    it."""
     watts = num(item) if not plus else "(" + " + ".join(num(i) for i in (item, *plus)) + ")"
-    return f"(['NULL', 'UNDEF'].includes(items.{item}.state) ? '–' : {fixed(f'{watts} / 1000', digits)} + ' kW')"
+    return f"(['NULL', 'UNDEF'].includes(items.{item}.state) ? '–' : {power_fmt(watts)})"
 
 
 def comp(component, config=None, **slots):
@@ -1313,7 +1363,7 @@ APPL_DAY = "(" + " + ".join(num(p + "_energy_today") for p, _, _ in FLOW_APPLIAN
 APPL_ON = 10  # watts; together they idle at a few watts
 APPL_COLOR = "#5c6bc0"
 GRID_COLOR = f"={num(GRID)} < 0 ? '#43a047' : '#e53935'"
-signed_kw = f"{fixed(f'{num(GRID)} / 1000', 3)} + ' kW'"
+signed_kw = power_fmt(num(GRID))
 
 NARROW = "screen.width < 600"
 
@@ -1485,13 +1535,15 @@ BESIDE_BASELINES = (-1, 16)  # the value's and the small line's baselines from t
 
 
 def kwh(expr, suffix=" kWh heute", prefix=""):
-    return f"='{prefix}' + {fixed(expr, 2)} + '{suffix}'"
+    return f"='{prefix}' + {fixed(expr, 1)} + '{suffix}'"
 
 
 def into_out_of(into, out_of):
-    """Today's energy into the house and out of it as one line, each amount after its short name, what came in first;
-    into and out_of are (name, expression). Without a unit, as with it the grid's line would leave the drawing."""
-    return f"='{into[0]} ' + {fixed(into[1], 2)} + ' · {out_of[0]} ' + {fixed(out_of[1], 2)}"
+    """Today's energy into the house and out of it as one line, each amount after its name, what came in first; into
+    and out_of are (name, expression). An amount that rounds to 0,0 is left out (user, 2026-12-22)."""
+    part = lambda name, expr: f"({expr} >= 0.05 ? '{name} ' + {fixed(expr, 1)} : '')"
+    a, b = part(*into), part(*out_of)
+    return f"=((a, b) => a || b ? a + (a && b ? ' · ' : '') + b + ' kWh' : '')({a}, {b})"
 
 
 def flow_link_widget():
@@ -1812,10 +1864,10 @@ def energy_flow():
     """The energy flow's card content: the star of eight nodes with their rings, timers, badges and links, under it
     the house's figures and the strip of the other consumers (others_strip()); the switches have a card of their own
     below it (switches-card)."""
-    ac_texts = below(AC_XY, f"={fixed(f'{AC_NET} / 1000', 3)} + ' kW'", kwh(num("air_conditioning_unit_energy_today")))
+    ac_texts = below(AC_XY, f"={power_fmt(AC_NET)}", kwh(num("air_conditioning_unit_energy_today")))
     ac_texts[1]["config"].update(timer_line(M_AC, AC_BLUE, ac_texts[1]["config"]["content"]))
     # its energy today as the other nodes' second line; the level stands in its badge (user, 2026-10-06)
-    vent_texts = beside(VENT_XY, f"={fixed(f'{VENT_POWER} / 1000', 3)} + ' kW'",
+    vent_texts = beside(VENT_XY, f"={power_fmt(VENT_POWER)}",
                         kwh(num("ventilation_energy_today")), 1)
     vent_texts[1]["config"].update(timer_line(M_VENT, VENT_TEAL, vent_texts[1]["config"]["content"]))
     nodes = [VENT_XY, HP_XY, AC_XY, ECAR_XY, APPL_XY, BATT_XY, GRID_XY, PV_XY, HOME_XY]
@@ -1869,15 +1921,15 @@ def energy_flow():
         *beside(PV_XY, f"={kw(PV)}", f"={disp('photovoltaics_generation_day')} + ' heute'", -1),
         *vent_texts,
         *below(GRID_XY, f"={signed_kw}", into_out_of(("Bezug", num("huawei_inverter_power_meter_ec_day")),
-                                                   ("Einsp.", num("huawei_inverter_power_meter_ep_day")))),
+                                                   ("Einspeisung", num("huawei_inverter_power_meter_ep_day")))),
         # the heat pump's texts 5 units right of its middle, so its spoke, coming in from the lower left, clears them
         *below((HP_XY[0] + 5, HP_XY[1]), f"={kw(HP)}", kwh(num("espaltherma_energy_today"))),
         *ac_texts,
         *below(ECAR_XY, f"={kw(ECAR)}", kwh(num("e_car_energy_today"))),
-        *below(APPL_XY, f"={fixed(f'{APPL_POWER} / 1000', 3)} + ' kW'", kwh(APPL_DAY)),
-        *below(BATT_XY, f"={fixed(f'{num(BATT)} / 1000', 3)} + ' kW'",  # negative while charging
-               into_out_of(("Entl.", num("huawei_inverter_energy_storage_day_discharge")),
-                           ("Gel.", num("huawei_inverter_energy_storage_day_charge")))),
+        *below(APPL_XY, f"={power_fmt(APPL_POWER)}", kwh(APPL_DAY)),
+        *below(BATT_XY, f"={power_fmt(num(BATT))}",  # negative while charging
+               into_out_of(("Entladen", num("huawei_inverter_energy_storage_day_discharge")),
+                           ("Geladen", num("huawei_inverter_energy_storage_day_charge")))),
     ], viewBox=f"0 0 {FLOW_W} {FLOW_H}", width="100%", style={"display": "block", "overflow": "visible"})
     links = [node_link(cx, cy, popup) for cx, cy, popup in NODE_POPUPS]
     inner = div([drawing, *links],
@@ -1912,9 +1964,8 @@ OTHERS_REST_C = "#bdbdbd"
 
 
 def power_text(expr):
-    """A power as text in kW to three decimals, as the star writes its nodes' (user, 2026-11-10; W below 1 kW and two
-    decimals above before)."""
-    return f"{fixed(f'Math.max(0, {expr}) / 1000', 3)} + ' kW'"
+    """A power as text, as the star writes its nodes' (power_fmt()), never below 0."""
+    return power_fmt(f"Math.max(0, {expr})")
 
 
 TILE_NODE = 54  # px, a node of the star in a tile under it (the star draws one about 68 px wide)
@@ -3299,7 +3350,7 @@ def split_ring(title, total_item, parts, better, named=False):
     arcs = []
     for key, name, value, color, share, before in split:
         # its own transform lifts it, so the turn to the top sits on the group around the arcs
-        arcs.append(svg("circle", [svg("title", content=f"='{name} · ' + {fixed(value, 2)} + ' kWh'")],
+        arcs.append(svg("circle", [svg("title", content=f"='{name} · ' + {fixed(value, 1)} + ' kWh'")],
                         visible=f"={share} > 0.05", cx=25, cy=25, r=20, fill="none", stroke=color, pathLength=100,
                         style={"transform-box": "fill-box", "transform-origin": "center"},
                         **{"class": f"wedge k k-{key}", "stroke-width": 7,
@@ -3437,9 +3488,9 @@ def mean_area():
             **{"fill-opacity": str(MEAN_AIR)}),
         svg("rect", x=at(x), y=at(y(f"{p}[3]")), width=at(w), height=at(band), fill=color, rx=1.5),
         svg("text", visible=f"={labelled}", x=at(mid), y=at(f"{y(f'{p}[4]')} - 4"), fill="currentColor",
-            content=f"={fixed(f'{p}[4]', 2)}", **{"font-size": 9, "font-weight": "700", "text-anchor": "middle"}),
+            content=f"={fixed(f'{p}[4]', 1)}", **{"font-size": 9, "font-weight": "700", "text-anchor": "middle"}),
         svg("text", visible=f"={labelled} && ({inside} || {high(f'{p}[4]')} - {band} >= 11)", x=at(mid),
-            y=at(f"{y(f'{p}[3]')} + ({inside} ? 10 : -3)"), content=f"={fixed(f'{p}[3]', 2)}",
+            y=at(f"{y(f'{p}[3]')} + ({inside} ? 10 : -3)"), content=f"={fixed(f'{p}[3]', 1)}",
             fill=f"={inside} ? 'rgba(0, 0, 0, 0.78)' : 'currentColor'",
             **{"font-size": 8.5, "font-weight": "600", "text-anchor": "middle"})]))
     drawing = svg("svg", kids, viewBox="0 0 320 142", width="100%",
@@ -3468,11 +3519,11 @@ legend_dot = lambda name, c: keyed(f"item k k-{name.lower()}", [
     label(name, **{"font-size": "12px", "opacity": "0.75"})], style={"display": "flex", "align-items": "center", "gap": "5px"})
 def hp_stats():
     """The figures above the drawing, built with it, as their tiles link to quick popups; a row across the card's
-    whole width, as the energy flow's tiles under its star (user, 2026-10-05); the powers to three decimals
-    (user, 2026-11-24)."""
-    return div([stat_tile("Electrical", f"={kw2(HPX['power'], digits=3)}", ELECTRIC_C, "bolt",
+    whole width, as the energy flow's tiles under its star (user, 2026-10-05); the powers as power_fmt() writes them
+    (user, 2026-12-22; to three decimals since 2026-11-24)."""
+    return div([stat_tile("Electrical", f"={kw2(HPX['power'])}", ELECTRIC_C, "bolt",
                           "heatpump-electric-quick"),
-                stat_tile("Heat", f"={kw2(HPX['heat'], digits=3)}", SUPPLY, "local_fire_department",
+                stat_tile("Heat", f"={kw2(HPX['heat'])}", SUPPLY, "local_fire_department",
                           "heatpump-heat-quick"),
                 stat_tile("COP", f"={num(HPX['cop'])} > 0 ? {fixed(num(HPX['cop']), 2)} : '–'", COP_C, "eco",
                           "heatpump-cop-quick")],
@@ -3567,12 +3618,13 @@ EC_HAS_WINDOW = f"!['NULL', 'UNDEF'].includes(items.{EC}window_end.state)"
 EC_FRESH = f"!['NULL', 'UNDEF'].includes(items.{EC}level.state)"
 
 
-def ec_kw(item, digits=1, sign=False):
-    """An EEG power item in kW, with a plus before a surplus where sign, a dash while it has none."""
-    text = fixed(f"{num(item)} / 1000", digits)
+def ec_kw(item, sign=False):
+    """An EEG power item as power_fmt() writes it, with a plus before a surplus where sign, a dash while it has
+    none."""
+    text = power_fmt(num(item))
     if sign:
         text = f"({num(item)} > 0 ? '+' : '') + {text}"
-    return f"(['NULL', 'UNDEF'].includes(items.{item}.state) ? '–' : {text} + ' kW')"
+    return f"(['NULL', 'UNDEF'].includes(items.{item}.state) ? '–' : {text})"
 
 
 def ec_when(prefix=""):
@@ -3596,44 +3648,93 @@ def ec_bars(name, axis, **cfg):
 
 # ---------------------------------------------------------------- 3. price
 
-price = [
-    div([label(f"={disp(PRICE)}", **{**HERO, "color": price_color}),
-         label("per kWh all-in", **{"opacity": "0.7"})],
-        **{"display": "flex", "flex-wrap": "wrap", "align-items": "baseline", "column-gap": "8px", "padding": "0 16px"}),
-    label("='Günstigste ' + items.epex_spot_awattar_cheapest_hour.displayState + ' · teuerste ' + "
-          "items.epex_spot_awattar_priciest_hour.displayState",
-          **{"padding": "0 16px", "opacity": "0.7", "font-size": "13px"}),
-    # the energy community: its balance now and its next surplus window (2026-10-16)
-    label(f"='EEG ' + ({EC_FRESH} ? {ec_kw(EC + 'balance', 1, True)} + ' · ' : '') + {ec_when('Überschuss ')} + "
-          f"({EC_HAS_WINDOW} ? ' · ' + {fixed(num(EC + 'window_energy'), 0)} + ' kWh' : '')",
-          **{"padding": "0 16px", "opacity": "0.7", "font-size": "13px", "margin-bottom": "12px"}),
-    fill_chart(chart({"period": "2D", "future": "0.75", "height": "100%"},
-          grid=[comp("oh-chart-grid", {"top": "45", "bottom": "30", "left": "45", "right": "40"})],
-          xAxis=[comp("oh-time-axis", {"gridIndex": 0})],
-          yAxis=[comp("oh-value-axis", {"gridIndex": 0, "name": "EUR/kWh", "nameGap": 14, "nameTextStyle": AXIS_NAME}),
-                 comp("oh-value-axis", {"gridIndex": 0, "name": "kW", "nameGap": 14, "nameTextStyle": RIGHT_AXIS_NAME,
-                                        "position": "right", "splitLine": {"show": False},
-                                        "axisLabel": {"formatter": "=(v) => Math.round(v / 1000)"}})],
-          # the price's area a silent series of its own under the community's bars, its line above them (z), as on
-          # the price page (2026-10-16)
-          series=[time_series("All-in price", PRICE, step="end", areaStyle={"opacity": 0.25}, lineStyle={"opacity": 0},
-                              silent=True, tooltip={"show": False}, z=1),
-                  time_series("All-in price", PRICE, step="end", z=3,
-                              markLine={"symbol": ["none", "none"], "silent": True, "label": {"show": False},
-                                        "lineStyle": {"color": "#888", "type": "dashed"},
-                                        "data": [{"xAxis": "=dayjs().valueOf()"}]}),
-                  ec_bars("Community balance", 1),
-                  # invisible, same timestamps: the axis tooltip lists all four prices together
-                  *[time_series(n, i, lineStyle={"opacity": 0}, itemStyle={"color": c}, symbol="none")
-                    for n, i, c in (("Total Net", "epex_spot_awattar_total_net", "#fb8c00"),
-                                    ("Market Gross", "epex_spot_awattar_market_gross", "#ffb74d"),
-                                    ("Market Net", "epex_spot_awattar", "#ffe0b2"))]],
-          visualMap=[comp("oh-chart-visualmap", {"show": False, "type": "piecewise", "dimension": 1, "seriesIndex": [0, 1],
-                                                 "pieces": [{"lt": 0.2, "color": "#43a047"},
-                                                            {"gte": 0.2, "lt": 0.3, "color": "#fb8c00"},
-                                                            {"gte": 0.3, "color": "#e53935"}]})],
-          tooltip=tooltip(trigger="axis", smartFormatter=True)), "=screen.width < 600 ? '260px' : '280px'"),
-]
+PRICE_HOURS = 24  # hours ahead the price card shows, the running one first
+PRICE_SPAN = 3  # hours of the cheapest stretch it marks
+
+
+def price_card():
+    """The price now, what waiting would save as a sentence, the next 24 hours as bars with the running hour, the
+    cheapest three hours in a row, and the dearest marked, and the community's next surplus as a sentence (user,
+    2026-12-22: one axis and one message; price, taxes, and the community's balance lay over each other on two axes
+    before). The whole course with market price and community stays on the price page, which the bars open."""
+    track_history(PRICE, f=[2, 40])
+    # the hours from the running one on as [unix, ct], the index of the cheapest stretch's first hour (-1 without
+    # prices) and of the dearest hour, for the functions of an oh-context, which cannot call each other; they read the
+    # history once each
+    hours = (f"(({vt_hv(PRICE, 'f')}) || []).filter((r) => r[1] !== null && r[0] + 3600 > dayjs().unix())"
+             f".slice(0, {PRICE_HOURS}).map((r) => [r[0], 100 * r[1]])")
+    span = lambda i: " + ".join(f"P[{i} + {k}][1]" for k in range(PRICE_SPAN))
+    tall = "1, " + ", ".join(f"P[b + {k}][1]" for k in range(PRICE_SPAN))
+    best = (f"(P.length < {PRICE_SPAN} ? -1 : P.slice(0, 1 - {PRICE_SPAN}).map((r, i) => {span('i')})"
+            f".reduce((m, x, i, a) => x < a[m] - 0.0001 ? i : m, 0))")
+    dear = "P.reduce((m, r, i, a) => r[1] > a[m][1] ? i : m, 0)"
+    now = f"(100 * {num(PRICE)})"
+    hm = lambda t: f"dayjs.unix({t}).format('HH:mm')"
+    functions = {
+        # per bar: its hour t and price v, its height h in per cent of the dearest, whether it is one of the cheapest
+        # (best), their middle (mid), or the dearest (dear), and whether that stands clear of the cheapest (far); mean:
+        # the cheapest hours' mean, lift: the highest of them by their middle one, over which their label stands
+        "hours": (f"=() => ((P) => ((b, d) => P.map((r, i) => ({{t: r[0], v: r[1], best: b >= 0 && i >= b && i < b + "
+                  f"{PRICE_SPAN}, mid: b >= 0 && i === b + 1, dear: i === d, far: Math.abs(i - b - 1) > 8, "
+                  "h: Math.max(1, 100 * r[1] / Math.max(1, P[d][1])), "
+                  f"mean: b < 0 ? 0 : ({span('b')}) / {PRICE_SPAN}, "
+                  f"lift: b < 0 ? 1 : Math.max({tall}) / Math.max(1, P[b + 1][1]) }})))({best}, {dear}))({hours})"),
+        # where the running hour stands among the next: dear in their upper quarter, cheap in their lower
+        "place": (f"=() => ((P) => P.length < 6 ? 'pro kWh gesamt' : ((x) => x >= 0.75 ? 'gerade teuer' : x <= 0.25 ? "
+                  f"'gerade günstig' : 'gerade mittel')(P.filter((r) => r[1] < {now} - 0.05).length / P.length))"
+                  f"({hours})"),
+        "advice": (
+            "=() => ((P) => ((b) => b < 0 ? 'Noch keine Preise für die nächsten Stunden' : ((start, end, less) => "
+            f"b === 0 ? 'Günstiger wird es nicht, am besten bis ' + {hm('end')} : "
+            "less < 0.5 ? 'Viel günstiger wird es in den nächsten Stunden nicht' : "
+            f"(dayjs.unix(start).isSame(dayjs(), 'day') ? 'Von ' : 'Morgen von ') + {hm('start')} + ' bis ' + "
+            f"{hm('end')} + ' kostet es rund ' + Math.round(less) + ' ct weniger')(P[b][0], "
+            f"P[b + {PRICE_SPAN - 1}][0] + 3600, {now} - ({span('b')}) / {PRICE_SPAN}))({best}))({hours})")}
+    head = div([label(f"={disp(PRICE)}", **{**HERO, "color": price_color}), label("=fn.place()", **{"opacity": "0.7"})],
+               **{"display": "flex", "flex-wrap": "wrap", "align-items": "baseline", "column-gap": "8px"})
+    i, p = "loop.hour_idx", "loop.hour"
+    # a bar's label stands centred over it, at the card's edges flush with it
+    last = f"{i} > {p}_source.length - 4"  # before the next day's prices are known fewer hours stand here
+    shift = f"={i} < 3 ? 'none' : {last} ? 'translateX(-100%)' : 'translateX(-50%)'"
+    left = f"={i} < 3 ? '0' : {last} ? '100%' : '50%'"
+    over = lambda text, visible, cls, up="100%": label(text, visible, **{
+        "position": "absolute", "bottom": f"calc({up} + 3px)" if up[0] != "=" else up,
+        "left": left, "transform": shift, "font-size": "13px",
+        "font-weight": "700", "white-space": "nowrap", "line-height": "16px", "color": "=" + cls_color(cls)})
+    hour = f"dayjs.unix({p}.t).hour()"
+    bar = div([
+        div([over(f"={fixed(f'{p}.mean', 1)} + ' ct'", f"={p}.mid", "'good'",
+                  f"='calc(' + (100 * {p}.lift).toFixed(1) + '% + 3px)'"),
+             # the hour beside the dearest price only where it does not run into the cheapest stretch's label
+             over(f"={fixed(f'{p}.v', 1)} + ' ct' + ({p}.far ? ' um ' + {hm(f'{p}.t')} : '')",
+                  f"={p}.dear && !{p}.best", "'neutral'")],
+            **{"position": "relative", "border-radius": "2px 2px 0 0", "height": f"={p}.h.toFixed(1) + '%'",
+               "background": f"={p}.best ? '#66bb6a' : {i} === 0 ? '#fb8c00' : 'rgba(127, 127, 127, 0.85)'"}),
+        ], **{"flex": "1 1 0", "min-width": "0", "height": "100%", "display": "flex", "flex-direction": "column",
+              "justify-content": "flex-end"})
+    bar["config"]["title"] = f"={hm(f'{p}.t')} + ' · ' + {fixed(f'{p}.v', 1)} + ' ct/kWh'"
+    under = div([label(f"={i} === 0 ? 'jetzt' : {hour} % 6 === 0 && {i} > 2 ? ({hour} === 0 ? "
+                       f"dayjs.unix({p}.t).format('dd') + ' 00' : ('0' + {hour}).slice(-2)) : ''",
+                       **{"position": "absolute", "top": "0", "left": left, "transform": shift, "white-space": "nowrap",
+                          "font-weight": f"={i} === 0 ? '700' : '400'", "opacity": f"={i} === 0 ? '1' : '0.7'",
+                          "color": f"={i} === 0 ? {cls_color(js_str('warn'))} : 'inherit'"})],
+                **{"flex": "1 1 0", "min-width": "0", "position": "relative"})
+    every = lambda part: comp("oh-repeater", {"for": "hour", "sourceType": "array", "in": "=fn.hours()",
+                                              "fragment": True}, default=[part])
+    line = {"display": "flex", "gap": "3px"}
+    chart_ = div([div([every(bar)], **{**line, "flex": "1 1 auto", "min-height": "110px", "padding-top": "24px"}),
+                  div([every(under)], **{**line, "height": "18px", "font-size": "12px", "line-height": "18px"}),
+                  page_link(TILE_LINK, "epex_spot")],
+                 "=fn.hours().length > 0", **{"position": "relative", "display": "flex", "flex-direction": "column",
+                                             "flex": "1 1 auto", "margin": "10px 0 12px"})
+    chart_["config"]["role"] = "group"
+    chart_["config"]["aria-label"] = "Strompreis der nächsten 24 Stunden"
+    surplus = (f"={EC_HAS_WINDOW} ? 'EEG-Überschuss ' + {ec_when()} + ' · ' + {fixed(num(EC + 'window_energy'), 0)} + "
+               f"' kWh' : {EC_FRESH} ? 'EEG-Überschuss: in den nächsten Tagen keiner erwartet' : 'EEG-Überschuss: –'")
+    return comp("oh-context", {"functions": functions}, default=[
+        div([head, label("=fn.advice()", **{"font-size": "15px", "margin-top": "2px"}), chart_,
+             label(surplus, **{"font-size": "13px", "opacity": "0.7"})],
+            **{"padding": "4px 16px 16px", "display": "flex", "flex-direction": "column", "flex": "1 1 auto"})])
 
 # ---------------------------------------------------------------- 4. controls
 
@@ -4585,19 +4686,18 @@ HP_HEAT = ("espaltherma_heating_power_{}", "espaltherma_heating_energy_{}_today"
 
 def hp_split_quick(title, icon, color, power, today, split):
     """Electricity or heat by part (hp_split_charts(), split: HP_ELECTRIC or HP_HEAT)."""
-    # the power to three decimals, as the card's tile that opens it (user, 2026-11-24)
-    state = f"{kw2(power, digits=3)} + ' · heute ' + {fixed(num(today), 1)} + ' kWh'"
+    state = f"{kw2(power)} + ' · heute ' + {fixed(num(today), 1)} + ' kWh'"
     day, month = hp_split_charts(*split)
     # by purpose now and today, as bars of the parts, over the charts (user, 2026-10-06)
     part_power, part_energy, parts = split
-    now_parts = [(n, f"{num(part_power.format(k))} / 1000", c) for n, k, c in parts]
+    now_parts = [(n, num(part_power.format(k)), c) for n, k, c in parts]
     day_parts = [(n, num(part_energy.format(k)), c) for n, k, c in parts]
     now_total = " + ".join(e for _, e, _ in now_parts)
     day_total = " + ".join(e for _, e, _ in day_parts)
     values = quick_values(
-        vt_tile([vt_head("Jetzt nach Zweck"), vt_value(f"={fixed(f'{now_total}', 3)} + ' kW'"),
-                 split_bar(now_parts, now_total), split_legend(now_parts, 3)], wide=True),
-        vt_tile([vt_head("Heute nach Zweck"), vt_value(f"={fixed(f'{day_total}', 2)} + ' kWh'"),
+        vt_tile([vt_head("Jetzt nach Zweck"), vt_value(f"={power_fmt(now_total)}"),
+                 split_bar(now_parts, now_total), split_legend(now_parts, power_fmt)], wide=True),
+        vt_tile([vt_head("Heute nach Zweck"), vt_value(f"={fixed(f'({day_total})', 1)} + ' kWh'"),
                  split_bar(day_parts, day_total), split_legend(day_parts)], wide=True))
     return quick(f"material:{icon}", title, color, state,
                  [values, titled(day, "Leistung"), titled(month, "Energie pro Tag")], "heatpump")
@@ -4609,7 +4709,8 @@ def hp_means_quick():
     the month and the hours per day."""
     (_, electric, _), (_, heat, _), (_, dhw_electric, _), (_, dhw, _) = HP_DAY_MEANS
     space_h, dhw_h = num(SPACE_HOURS), num(DHW_HOURS)
-    kw = lambda item: f"({num(item)} > 0 ? {fixed(num(item), 3)} + ' kW' : '–')"
+    # these means are persisted in kW
+    kw = lambda item: f"({num(item)} > 0 ? {power_fmt(f'1000 * {num(item)}')} : '–')"
     hours = lambda h: f"({h} >= 0 ? {fixed(h, 1)} : '–') + ' h'"
     state = f"'heute Heizung ' + {hours(space_h)} + ' · Warmwasser ' + {hours(dhw_h)}"
     values = quick_values(
@@ -4736,7 +4837,7 @@ def switch_tiles():
     """The switches under the energy flow, five abreast, three on a phone, with power, its share of the house's power
     now in a pill (lit above SWITCH_STANDBY; user, 2026-12-04) and today's energy."""
     tiles = [switch_tile(title, icon, item, color, value,
-                         f"={fixed(num(item.replace('_switch', '_energy_today')), 2)} + ' kWh'",
+                         f"={fixed(num(item.replace('_switch', '_energy_today')), 1)} + ' kWh'",
                          f"={share_text(num(item.replace('_switch', '_power')))}",
                          f"={flowing(num(item.replace('_switch', '_power')), SWITCH_STANDBY)}")
              for title, icon, item, color, value in SWITCHES]
@@ -4803,29 +4904,9 @@ def share(value):
     return f"({HOME_DAY} > 0 ? Math.round(100 * {value} / {HOME_DAY}) : 0)"
 
 
-def dot(color, size="10px"):
-    return div([], **{"width": size, "height": size, "border-radius": "50%", "background": color, "flex": "0 0 auto"})
-
-
-def segment(key, value, color, title):
-    return keyed(f"seg k k-{key}", [], title=title, visible=f"={value} > 0.005", style={
-        "width": f"=({HOME_DAY} > 0 ? 100 * {value} / {HOME_DAY} : 0).toFixed(2) + '%'", "height": "100%",
-        "background": color, "border-radius": "4px"})
-
-
-def segment_bar(segments, height):
-    return div(segments, **{"display": "flex", "gap": "2px", "height": height})
-
-
-def consumers_list(rows):
-    # the last column is the change against yesterday, short enough to stay on a phone too (it replaced the share,
-    # which the bar's tooltip still names; user, 2026-10-06)
-    return div(rows, **{"columns": "2 197px", "column-gap": "24px", "margin-top": "12px"})
-
-
-def consumer_change(items_):
-    """A consumer's kWh more (orange) or fewer (green) than yesterday until this time; items_ None: the house less
-    every meter."""
+def consumer_diff(items_):
+    """Whether yesterday's kWh of a consumer until this time are known, and today's less them; items_ None: the house
+    less every meter."""
     if items_ is None:
         all_ = [i for its in value_items if its for i in its]
         for i in ["home_ec_day", *all_]:
@@ -4840,48 +4921,95 @@ def consumer_change(items_):
         today = "(" + " + ".join(num(i) for i in items_) + ")"
         yday = "(" + " + ".join(f"(Number({vt_hv(i, 'y')}) || 0)" for i in items_) + ")"
         known = "(" + " || ".join(vt_has(vt_hv(i, "y")) for i in items_) + ")"
-    d = f"({today} - {yday})"
-    cls = f"(Math.abs({d}) < 0.05 ? 'neutral' : {d} > 0 ? 'warn' : 'good')"
-    return label(f"={known} ? (Math.abs({d}) < 0.005 ? '±0' : ({d} > 0 ? '+' : '−') + {fixed(f'Math.abs({d})', 2)}) "
-                 f": '–'", **{"min-width": "46px", "text-align": "right", "font-size": "12px", "font-weight": "600",
-                              "white-space": "nowrap", "color": "=" + cls_color(cls)})
+    return known, f"({today} - {yday})"
 
 
-def legend_row(key, name, value, color, items_=None):
-    return keyed(f"item k k-{key}", [
-        dot(color),
-        label(name, **{"flex": "1", "min-width": "0", "white-space": "nowrap", "overflow": "hidden",
-                       "text-overflow": "ellipsis"}),
-        label(f"={fixed(value, 2)} + ' kWh'", **{"font-weight": "600", "white-space": "nowrap"}),
-        consumer_change(items_)],
-        style={"display": "flex", "align-items": "center", "gap": "8px", "font-size": "13px",
-               "break-inside": "avoid", "margin-bottom": "2px"})
+def consumer_change(items_):
+    """A consumer's kWh more (orange) or fewer (green) than yesterday until this time, "+0,9 zu gestern", only from
+    CHANGE_LEAST on: a smaller difference says nothing about a day (user, 2026-12-22; every row had one before)."""
+    known, d = consumer_diff(items_)
+    words = label("zu gestern")
+    words["config"]["class"] = "since"  # left out in two narrow columns, where the heading says it
+    return div([label(f"=({d} > 0 ? '+' : '−') + {fixed(f'Math.abs({d})', 1)}"), words],
+               f"={known} && Math.abs({d}) >= {CHANGE_LEAST}",
+               **{"display": "flex", "gap": "0.3em", "font-size": "12px", "font-weight": "600", "white-space": "nowrap",
+                  "color": "=" + cls_color(f"({d} > 0 ? 'warn' : 'good')")})
+
+
+CHANGE_LEAST = 0.5  # kWh, the least difference to yesterday the ranking names
+USED_LEAST = 0.005  # kWh, below it a consumer has used nothing today
+
+
+def rank_row(name, value, color, items_):
+    """A consumer in the ranking: its name, its change where it counts, its kWh, and a bar of its own under them, as
+    long as its part of the largest consumer's; its place in the list by its kWh (CSS order), its share of the house
+    in its tooltip."""
+    # what no meter counts is a light grey, on the light theme's ground a darker one
+    tone = f"={VT_DARK} ? '{color}' : '#9e9e9e'" if items_ is None else color
+    row_ = div([label(name, **{"min-width": "0", "white-space": "nowrap", "overflow": "hidden",
+                               "text-overflow": "ellipsis"}),
+                consumer_change(items_),
+                label(f"={value} >= 0.05 ? {fixed(value, 1)} : '< 0,1'",
+                      **{"min-width": "42px", "text-align": "right", "font-weight": "700", "white-space": "nowrap"}),
+                div([div([], **{"width": f"=Math.max(0.8, 100 * {value} / fn.largest()).toFixed(1) + '%'",
+                                "height": "100%", "border-radius": "4px", "background": tone})],
+                    **{"grid-column": "1 / -1", "height": "8px", "border-radius": "4px", "overflow": "hidden",
+                       "background": "rgba(127, 127, 127, 0.14)", "margin-top": "3px"})],
+               f"={value} >= {USED_LEAST}",
+               **{"display": "grid", "grid-template-columns": "minmax(0, 1fr) auto auto", "align-items": "baseline",
+                  "gap": "0 10px", "padding": "5px 0", "font-size": "14px", "order": f"=-Math.round(1000 * {value})"})
+    # with the change left out, name and kWh keep their places
+    for cell, place in zip(row_["slots"]["default"], ("1", "2", "3")):
+        cell["config"]["style"]["grid-column"] = place
+    row_["config"]["title"] = f"='{name} · ' + {fixed(value, 1)} + ' kWh · ' + {share(value)} + ' %'"
+    return row_
+
+
+# one column on a phone, two from 480 px, read down the first, then the second (--rows: half the rows shown)
+RANK_CSS = (".ranking { display: grid; grid-template-columns: minmax(0, 1fr); }\n"
+            "@container (min-width: 480px) { .ranking { grid-auto-flow: column; column-gap: 28px; "
+            "grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); } }\n"
+            ".since-head { display: none; }\n"
+            "@container (min-width: 480px) and (max-width: 679.9px) { .since { display: none; } "
+            ".since-head { display: inline; } }")
+
+
+def consumers_ranking():
+    """The day's consumers with the largest on top, each with a bar of its own, those that used nothing named in one
+    line under them (user, 2026-12-22: "Verbraucher als Rangliste"; one bar of segments with a list in a fixed order
+    under it before)."""
+    amounts = "[" + ", ".join(f"[{js_str(n)}, {v}]" for n, v, _ in values) + "]"
+    rows = div([rank_row(n, v, c, its) for (n, v, c), its in zip(values, value_items)],
+               **{"--rows": f"=Math.max(1, Math.ceil({amounts}.filter((x) => x[1] >= {USED_LEAST}).length / 2))"})
+    rows["config"]["class"] = "ranking"
+    idle = f"{amounts}.filter((x) => x[1] < {USED_LEAST}).map((x) => x[0])"
+    narrow = comp("Label", {"text": ", farbig der Unterschied zu gestern", "class": "since-head"})
+    largest = f"=() => {amounts}.reduce((m, x) => Math.max(m, x[1]), 0.001)"
+    parts_ = [div([label("kWh heute, das Größte oben"), narrow],
+                  **{"display": "flex", "font-size": "13px", "opacity": "0.7", "margin": "0 0 2px"}),
+              rows,
+              label(f"='Nichts verbraucht: ' + {idle}.join(', ')", f"={idle}.length > 0",
+                    **{"font-size": "13px", "opacity": "0.7", "margin-top": "8px"})]
+    box = comp("div", {"stylesheet": RANK_CSS, "style": {"container-type": "inline-size"}}, default=parts_)
+    return comp("oh-context", {"functions": {"largest": largest}}, default=[box])
 
 
 def consumption_content():
     """Today's consumption card: from PV and from the grid as a ring with the total inside and the total's change
     against yesterday beside it (split_ring(); user, 2026-11-09: a ring as the heating card's, instead of the bar),
-    the consumers' bar and list, each with its change (user, 2026-10-06)."""
+    the consumers as a ranking (consumers_ranking(); user, 2026-12-22)."""
     # today's self-consumption and self-sufficiency as its top row (user, 2026-11-08: from under the energy flow),
-    # unless the place shows them already (props.selfRow false: the house's popup, whose Heute has their rings)
-    shares = div([self_share_tiles()], "=props.selfRow !== false && props.selfRow !== 'false'",
-                 **{"margin-bottom": "14px"})
+    # and the ring, unless the place shows them already (props.selfRow false: the house's popup, whose Heute has them)
+    # the pill in kWh, as the consumers' changes below (user, 2026-10-07)
+    ring_ = hover_group([split_ring("Herkunft", "home_ec_day", [("pv", "aus PV", FROM_PV, PV_GREEN),
+                                                                ("grid", "aus dem Netz", FROM_GRID, GRID_RED)],
+                                    "less", named=True)],
+                        [("pv", PV_GREEN), ("grid", GRID_RED)])
+    shares = div([div([self_share_tiles()], **{"margin-bottom": "14px"}), ring_],
+                 "=props.selfRow !== false && props.selfRow !== 'false'", **{"margin-bottom": "16px"})
     return [div([
     shares,
-    # the pill in kWh, as the consumers' column below (user, 2026-10-07)
-    hover_group([split_ring("Herkunft", "home_ec_day", [("pv", "aus PV", FROM_PV, PV_GREEN),
-                                                        ("grid", "aus dem Netz", FROM_GRID, GRID_RED)],
-                            "less", named=True)],
-                [("pv", PV_GREEN), ("grid", GRID_RED)]),
-    label("Consumers", **{"font-size": "13px", "opacity": "0.7", "margin": "16px 0 6px"}),
-    hover_group([segment_bar([segment(f"c{i}", v, c, f"='{n} · ' + {fixed(v, 2)} + ' kWh · ' + {share(v)} + ' %'")
-                              for i, (n, v, c) in enumerate(values)], "18px"),
-                 # read down the first column, then the second; two columns from 418 px, the share (also in the
-                 # bar's tooltip) left out below 560 px, where a long name would not fit beside it (user, 2026-10-05:
-                 # a single column made the card so tall that the overview's columns no longer matched)
-                 consumers_list([legend_row(f"c{i}", n, v, c, its)
-                                 for i, ((n, v, c), its) in enumerate(zip(values, value_items))])],
-                [(f"c{i}", c) for i, (_, _, c) in enumerate(values)]),
+    consumers_ranking(),
 ], **{"padding": "4px 16px 16px"})]
 
 # ---------------------------------------------------------------- 6. energy per day
@@ -5168,8 +5296,8 @@ PEAK_SCALE = ["#eeeeee", "#ffcdd2", "#e57373", "#b71c1c"]
 PEAK_DAYS_CFG = {"var": "peakView", "item": GRID_PEAK_DAILY, "name": "Daily Peak", "scale": PEAK_SCALE, "max": 8,
                  "unit": "kW", "bars": "max", "bar_name": "Monthly Peak", "bar_color": "#e53935",
                  "avg": "Average Daily Peak", "avg_color": "#b71c1c", "accent": "#e53935",
-                 "value": "=(v) => v == null ? '–' : Number(v).toLocaleString('de-AT', {minimumFractionDigits: 2, "
-                          "maximumFractionDigits: 2}) + ' kW'"}
+                 "value": "=(v) => v == null ? '–' : Number(v).toLocaleString('de-AT', {minimumFractionDigits: 1, "
+                          "maximumFractionDigits: 1}) + ' kW'"}
 
 
 def pv_days():
@@ -5594,8 +5722,8 @@ def appliance_small_tile(uid, title, front, p, plug):
                   f"items.{plug}_finished.state === 'ON' ? 'fertig' : ")
         icon = appliance_icon(front_kind(front), running, size=TILE_NODE,
                               progress_expr=plug_progress(f"items.{since}.state", ok(since), running))
-    detail += f"{fixed(num(plug + '_energy_today'), 2)} + ' kWh heute'"
-    value = label(f"={kw2(plug + '_power', digits=3)}", **TILE_TEXT)
+    detail += f"{fixed(num(plug + '_energy_today'), 1)} + ' kWh heute'"
+    value = label(f"={kw2(plug + '_power')}", **TILE_TEXT)
     # the third line: the time in brackets beside the text, under it where the tile is too narrow for both
     third = div([label(f"={detail}", **{"white-space": "nowrap"}),
                  label(f"='(' + {h_mm(rest)} + ')'", f"={timed}", **{"white-space": "nowrap"})],
@@ -5879,6 +6007,10 @@ def value_axis(name, **extra):
                                   "splitLine": {"lineStyle": {"type": "dashed", "opacity": 0.4}}, **extra})
 
 
+# the labels of an axis whose series is in EUR/kWh, in ct (user, 2026-12-22)
+CT_LABELS = {"formatter": "=(v) => (100 * v).toLocaleString('de-AT', {maximumFractionDigits: 1})"}
+
+
 # the least span of an axis scaled to its values, so a sensor stepping by its resolution (a room's 24 and 24,5 °C, a
 # humidity's whole per cent, a pressure's tenth of a bar) does not fill a chart of its own as a block (2026-10-04)
 LEAST_SPAN = {"°C": 4, "%": 10, "bar": 1}
@@ -5922,6 +6054,9 @@ def stack_title(title, top):
                                    "textStyle": {**style, **({"rich": rich} if rich else {})}})
 
 
+SERIES_UNIT = "p.seriesId.split('#')[2]"  # MainUI writes a series' unit into its id
+
+
 def tip_value(texts, bands, value_formatter=None):
     """A tooltip's value of the series p, as a JS expression: its number with the unit from its id, as MainUI's smart
     formatter writes it, or by the chart's own valueFormatter; by words for a series in texts, a JS expression of its
@@ -5932,8 +6067,7 @@ def tip_value(texts, bands, value_formatter=None):
     if value_formatter:
         # as ECharts hands it: the value itself, which may be missing (a month without data)
         return f"((v) => {state}{cases}({value_formatter.lstrip('=')})(p.value[1]))(Number(p.value[1]))"
-    return (f"((v) => {state}{cases}v.toLocaleString('de-AT') + ' ' + p.seriesId.split('#')[2])"
-            f"(Number(p.value[1]))")
+    return f"((v) => {state}{cases}{unit_text('v', SERIES_UNIT)})(Number(p.value[1]))"
 
 
 def tip_fresh(texts):
@@ -6033,7 +6167,7 @@ def add_clock(chart_):
     return True
 
 
-def grid_boxes(chart_, texts=None, bands=False, value_formatter=None, by_series=False):
+def grid_boxes(chart_, texts=None, bands=False, value_formatter=None, by_series=False, above=None):
     """The tooltip of a chart over one or more grids, a box per grid, as Grafana's shared tooltip (user,
     2026-10-10): each grid's values in its box under the time (tip_head()), a state band's words in a box of its own.
     ECharts draws one tooltip per chart (several oh-chart-tooltip: only the first shows), so this one is
@@ -6053,7 +6187,7 @@ def grid_boxes(chart_, texts=None, bands=False, value_formatter=None, by_series=
     last one, now, under the forecast); a first series with readings to come (prices, the weather) keeps its own. A grid's top and height or
     bottom are taken as pixels; it runs last (tooltips_designed()), once every grid stands where it stays. by_series
     (the tooltip's bySeries): the rows in the series' order, where ECharts lists one axis's series after another's
-    (hp_day_means()). In place."""
+    (hp_day_means()). above: series named only above a value each (run_band()). In place."""
     clock = add_clock(chart_)
     slots = chart_["slots"]
     # lists written without spaces: the generator takes "1, 2, 3" for its colour placeholder (PLACEHOLDER_JS)
@@ -6073,7 +6207,8 @@ def grid_boxes(chart_, texts=None, bands=False, value_formatter=None, by_series=
     stale = " && !(H > dayjs().valueOf() && H - p.value[0] > 1800000)" if clock else ""
     keep = (f"p.seriesId && p.seriesId !== '{CLOCK}' && (p.seriesId.indexOf('oh-time-series') === 0 ? "
             "!p.seriesId.split('#')[4] : " + ("true" if bands else "p.seriesId.indexOf('oh-state-series') !== 0")
-            + f"){tip_fresh(texts)}{stale}")
+            + f"){tip_fresh(texts)}{stale}"
+            + "".join(f" && !(p.seriesName === '{n}' && !(p.value[1] > {v}))" for n, v in (above or {}).items()))
     # the time: the first series' reading's, or the clock's past it into the future
     # (the clock's hidden axis stays on today's period while the arrows page the others: on an earlier period it gave
     # the pointer's time of day today, past now in the afternoon, and every reading of that grid fell out as stale
@@ -6142,7 +6277,7 @@ def state_tooltip(state="p.value[3]"):
 
 def calendar_tooltip():
     """A calendar's day: its date as every tooltip's head, then the series' marker, name and value with its unit."""
-    value = "Number(p.value[1]).toLocaleString('de-AT') + ' ' + p.seriesId.split('#')[2]"
+    value = unit_text("Number(p.value[1])", SERIES_UNIT)
     return ("=(p) => p.seriesId && p.value ? " + tip_head("dayjs(p.value[0]).format('ddd, ll')") + " + "
             + TIP_ROW.format(value=value) + " : ''")
 
@@ -6165,10 +6300,11 @@ def tooltips_designed(tree):
             return
         cfg = slots["tooltip"][0]["config"]
         texts, bands, by_series = cfg.pop("texts", None), cfg.pop("bands", False), cfg.pop("bySeries", False)
+        above = cfg.pop("above", None)
         if "position" in cfg:
             return
         if cfg.get("trigger") == "axis" and slots.get("grid") and "formatter" not in cfg:
-            grid_boxes(chart_, texts, bands, cfg.get("valueFormatter"), by_series)
+            grid_boxes(chart_, texts, bands, cfg.get("valueFormatter"), by_series, above)
             return
         if slots.get("calendar") and "formatter" not in cfg:
             # MainUI switches its smart formatter on for a calendar series, as for an aggregate one, over any formatter
@@ -6213,23 +6349,23 @@ def text_values(one, labels):
     return one
 
 
-def stacked_chart(panels, height, visual_map=None, gap=STACK_GAP, **cfg):
+def stacked_chart(panels, height, visual_map=None, gap=STACK_GAP, band_gap=BAND_GAP, **cfg):
     """panels: (title, series, value axis[, weight]); the grids share the height by weight, the time labels stand
     under the last. The value axis may be a list of two, the second on the right, for two values that overlap in one
     grid; a series picks its axis by its yAxisIndex, 0 or 1. A title is a string or (name, colour) pairs, for two values that belong together. Every series
     gets a time axis of its own, the second of a grid hidden: ECharts' axis tooltip lists, per axis, only the series
     whose reading lies nearest to the time pointed at, so two values persisted at different moments would hide each
     other. gap: above a plot, for its title and its axis' name; less where the axes have no name (the item popup's
-    phases)."""
+    phases); band_gap: above a state band, for its title."""
     weights = [pnl[3] if len(pnl) > 3 else 1 for pnl in panels]
     # a weight may be a fixed height ("16px", a state band); the others share what is left
     fixed = sum(float(w[:-2]) for w in weights if isinstance(w, str))
     is_band = [any(one["component"] == "oh-state-series" for one in pn[1]) for pn in panels]
     # above a band only its title, above a plot its title and its axis' name
-    gaps = sum(BAND_GAP if b else gap for b in is_band[1:])
+    gaps = sum(band_gap if b else gap for b in is_band[1:])
     unit = ((height - STACK_TOP - STACK_BOTTOM - gaps - fixed)
             / (sum(w for w in weights if not isinstance(w, str)) or 1))
-    grids, xs, ys, series, titles, top, texts, bands = [], [], [], [], [], STACK_TOP, {}, False
+    grids, xs, ys, series, titles, top, texts, above, bands = [], [], [], [], [], STACK_TOP, {}, {}, False
     gap_before = gap
     for i, (pnl, w) in enumerate(zip(panels, weights)):
         title, ser, axis = pnl[:3]
@@ -6261,6 +6397,8 @@ def stacked_chart(panels, height, visual_map=None, gap=STACK_GAP, **cfg):
             y = y_of[min(int(one["config"].get("yAxisIndex", 0) or 0), len(y_of) - 1)]
             if "tooltipText" in one["config"]:
                 texts[one["config"]["name"]] = one["config"].pop("tooltipText")
+            if "tooltipAbove" in one["config"]:
+                above[one["config"]["name"]] = one["config"].pop("tooltipAbove")
             if one["config"].pop("ownAxis", False):  # on a hidden value axis, so it leaves the grid's own axis alone
                 ys.append(comp("oh-value-axis", {"gridIndex": i, "show": False}))
                 y = len(ys) - 1
@@ -6268,13 +6406,13 @@ def stacked_chart(panels, height, visual_map=None, gap=STACK_GAP, **cfg):
                 bands = True
             one["config"].update(xAxisIndex=len(xs) - 1, yAxisIndex=y, gridIndex=i)
             series.append(one)
-        titles.append(stack_title(title, 15 if i == 0 else round(top - gap_before + 8)))
-        gap_before = BAND_GAP if i + 1 < len(panels) and is_band[i + 1] else gap
+        titles.append(stack_title(title, 15 if i == 0 else round(top - gap_before + min(8, gap_before - 20))))
+        gap_before = band_gap if i + 1 < len(panels) and is_band[i + 1] else gap
         top += h + gap_before
     slots = {"visualMap": visual_map} if visual_map else {}
     # the words stay on the tooltip for tooltips_designed(), which gives it its boxes once the grids stand where they
     # stay (a filled card's chart moves its grid's bottom)
-    words = {"texts": texts} if texts else {}
+    words = {**({"texts": texts} if texts else {}), **({"above": above} if above else {})}
     return chart({"period": "D", "periodVisible": True, "height": f"{height}px",
                   "options": {"axisPointer": {"link": [{"xAxisIndex": "all"}]}}, **cfg},
                  grid=grids, xAxis=xs, yAxis=ys, series=series, title=titles,
@@ -6419,12 +6557,12 @@ HOME_BLUE = "#1e88e5"
 
 def split_now(title, parts):
     """Power split by where it comes from or goes to now, as the device pages' parts of a whole (user, 2026-10-06):
-    one tile with the whole, a bar of the parts' shares and each part's kW below; parts: (title, watts, colour,
+    one tile with the whole, a bar of the parts' shares and each part's power below; parts: (title, watts, colour,
     icon)."""
     whole = "(" + " + ".join(v for _, v, _, _ in parts) + ")"
-    kw_parts = [(t, f"({v}) / 1000", c) for t, v, c, _ in parts]
-    tile_ = vt_tile([vt_head(title), vt_value(f"={fixed(f'{whole} / 1000', 2)} + ' kW'"),
-                     split_bar(kw_parts, f"{whole} / 1000"), split_legend(kw_parts)], wide=True)
+    w_parts = [(t, f"({v})", c) for t, v, c, _ in parts]
+    tile_ = vt_tile([vt_head(title), vt_value(f"={power_fmt(whole)}"),
+                     split_bar(w_parts, whole), split_legend(w_parts, power_fmt)], wide=True)
     return [vt_grid([tile_])]
 
 
@@ -6541,31 +6679,165 @@ def home_icon():
     return device_icon([*house_pie((0, 0)), flow_node("home", (0, 0), num(HOME))], HOME_BLUE)
 
 
-# as high as Jetzt over Heute over the day's consumers beside it in the popup at its full width of 1240 px (measured
-# in the browser)
-HOME_DAY_H = 1003
+def house_two_days():
+    """The house's kWh so far today and yesterday's course as two lines over the day, the gap between them now in
+    words above them, and under them which consumers it comes from; their kWh stand in the ranking on the same page
+    (user, 2026-12-22: "Mehr oder weniger als sonst?"; three bars and a pill before, which did not show whether the
+    gap grows)."""
+    item, today_c = "home_ec_day", "#42a5f5"
+    track_history(item, c=True)
+    now, then, whole = num(item), f"Number({vt_hv(item, 'y')})", f"Number({vt_hv(item, 'd')})"
+    known, d = vt_has(vt_hv(item, "y")), f"({num(item)} - Number({vt_hv(item, 'y')}))"
+    grey = f"={NEUTRAL_LINE}"
+    start = lambda back: f"dayjs().startOf('day').valueOf() - {86400000 * back}"
+
+    def but_first_minutes(series, back, color):
+        """The counter jumps to 2 to 4 kWh and back within the first half minute of a day, as its parts are reset one
+        after the other: the line shows from 00:10 on, two pixels on a phone, more than half its own width (the
+        colours are the map's, a colour in the line's style would win over it)."""
+        return comp("oh-chart-visualmap", {
+            "show": False, "type": "piecewise", "dimension": 0, "seriesIndex": series,
+            "pieces": [{"min": f"={start(back)}", "max": f"={start(back)} + 600000", "color": "transparent"},
+                       {"min": f"={start(back)} + 600000", "max": f"={start(back)} + 90000000", "color": color}]})
+
+    # "heute" on the side of its line that yesterday's leaves free, moved inwards at the day's ends
+    good = "=" + cls_color(f"({d} > 0 ? 'warn' : 'good')")
+    dot_ = {"silent": True, "symbol": "circle", "symbolSize": 10, "itemStyle": {"color": today_c}, "data": [
+        {"xAxis": "=dayjs().valueOf()", "yAxis": f"={now}",
+         "label": {"show": True, "fontSize": 13, "fontWeight": 700, "color": today_c, "formatter": "heute",
+                   "distance": 6, "position": f"={d} > 0 ? 'top' : 'bottom'",
+                   "offset": "=[dayjs().hour() < 3 ? 22 : dayjs().hour() > 20 ? -22 : 0, 0]"}}]}
+    gap = {"silent": True, "symbol": ["none", "none"], "label": {"show": False},
+           "lineStyle": {"color": good, "type": "solid", "width": 2},
+           "data": [[{"coord": ["=dayjs().valueOf()", f"={now}"]},
+                     {"coord": ["=dayjs().valueOf()", f"={known} ? {then} : {now}"]}]]}
+    end = {"silent": True, "symbol": "circle", "symbolSize": 0.01, "data": [
+        {"xAxis": f"={start(0)} - 60000", "yAxis": f"={vt_has(vt_hv(item, 'd'))} ? {whole} : 0",
+         "label": {"show": True, "fontSize": 13, "position": "left", "distance": 0, "offset": [0, -10], "color": grey,
+                   "formatter": f"={vt_has(vt_hv(item, 'd'))} ? 'gestern ' + {fixed(whole, 1)} : ''"}}]}
+    lines = [time_series("heute", item, symbol="none", noBoundary=True, z=3, itemStyle={"color": today_c},
+                         lineStyle={"width": 3}, markPoint=dot_, markLine=gap),
+             # on a time axis of its own: MainUI sets a calendar day's axis to the day of its readings
+             time_series("gestern", item, symbol="none", noBoundary=True, offsetAmount=1, offsetUnit="day",
+                         xAxisIndex=1, itemStyle={"color": grey}, markPoint=end,
+                         lineStyle={"width": 2, "type": [5, 4]})]
+    every_six = [f"={start(0)} + {3600000 * h}" for h in (0, 6, 12, 18, 24)]
+    hours = {"axisLabel": {"formatter": "{HH}:{mm}", "alignMinLabel": "left", "alignMaxLabel": "right",
+                           "customValues": every_six},
+             "axisTick": {"customValues": every_six}, "axisPointer": {"snap": False, "label": {"show": False}}}
+    # both at the time pointed at; past the present yesterday's alone
+    row = TIP_ROW.format(value="Number(p.value[1]).toLocaleString('de-AT', {minimumFractionDigits: 1, "
+                               "maximumFractionDigits: 1}) + ' kWh'")
+    tip = (f"=(ps) => ((t, y) => {tip_head("dayjs((y || t).value[0]).format('HH:mm')")} + [t, y].filter((p) => p && "
+           "(p === y || !y || Math.abs(t.value[0] - 86400000 - y.value[0]) < 1800000))"
+           f".map((p) => {row}).join(''))(ps.filter((p) => p.seriesIndex === 0)[0], "
+           "ps.filter((p) => p.seriesIndex === 1)[0])")
+    chart_ = chart({"chartType": "day", "height": "170px"},
+                   grid=[comp("oh-chart-grid", {"top": "24", "bottom": "24", "left": "2", "right": "6"})],
+                   xAxis=[comp("oh-time-axis", {"gridIndex": 0, **hours}),
+                          comp("oh-time-axis", {"gridIndex": 0, "show": False, "axisPointer": hours["axisPointer"]})],
+                   yAxis=[comp("oh-value-axis", {"gridIndex": 0, "show": False, "min": 0})], series=lines,
+                   visualMap=[but_first_minutes(0, 0, today_c), but_first_minutes(1, 1, grey)],
+                   tooltip=tooltip(trigger="axis", smartFormatter=False, formatter=tip))
+    says = (f"={known} ? 'bis jetzt, ' + (Math.abs({d}) < 0.05 ? 'so viel wie gestern um diese Zeit' : "
+            f"{fixed(f'Math.abs({d})', 1)} + ({d} > 0 ? ' kWh mehr als gestern um diese Zeit' : "
+            f"' kWh weniger als gestern um diese Zeit')) : ''")
+    head = div([div([label(f"={disp(item)}", **HERO), label(says, **{"opacity": "0.7"})],
+                    **{"display": "flex", "flex-wrap": "wrap", "align-items": "baseline", "column-gap": "8px"}),
+                link_over(item, title="Verbrauch heute", color=HOME_BLUE)], **{"position": "relative"})
+    # the two consumers that moved the most the way the house did
+    names = [("nicht Gemessenes" if its is None else n, *consumer_diff(its))
+             for (n, _, _), its in zip(values, value_items)]
+    moved = ("[" + ", ".join(f"[{js_str(n)}, {k} ? {x} : 0]" for n, k, x in names) + "]"
+             f".filter((x) => (x[1] > 0) === ({d} > 0) && Math.abs(x[1]) >= {CHANGE_LEAST})"
+             ".sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2).map((x) => x[0])")
+    foot = [label(f"=((m) => m.length > 0 ? 'Vor allem ' + m.join(' und ') : '')({moved})",
+                  f"={known} && Math.abs({d}) >= {CHANGE_LEAST}"),
+            label(f"='Ø 7 Tage: ' + {fixed(f'Number({vt_hv(item, 'e')})', 1)} + ' kWh pro Tag'",
+                  f"={vt_has(vt_hv(item, 'e'))}")]
+    line_ = {"display": "flex", "flex-wrap": "wrap", "justify-content": "space-between", "gap": "2px 16px"}
+    return div([head, chart_, div(foot, **line_, **{"font-size": "13px", "opacity": "0.7"})],
+               **{"padding": "4px 16px 16px"})
+
+
+def run_band(title, runs, display=None):
+    """When something ran, as a slim band, a panel of stacked_chart(): the periods in which a power item, (name, item,
+    colour) of runs, stood above APPL_ON; its watts reach the tooltip by an invisible series beside it (band_panel()),
+    while it runs: a box for each that stood still covered the bands.
+    The seconds between two moves of a drum split a programme into many bars, far below a pixel each on a day's
+    axis."""
+    # a zero-width space as the state of a run: MainUI writes every bar's state into it
+    bands = [comp("oh-state-series", {"name": name, "item": item, "yValue": 0, "yHeight": 1,
+                                      "mapState": f"=(s) => Number.parseFloat(s) > {APPL_ON} ? '\u200b' : 'UNDEF'",
+                                      "stateColor": {"\u200b": color}, "tooltip": {"show": False}})
+             for name, item, color in runs]
+    watts = [time_series(name, item, symbol="none", lineStyle={"opacity": 0}, itemStyle={"color": color}, ownAxis=True,
+                         tooltipAbove=APPL_ON, **({"markLine": now_mark()} if k == 0 else {}))
+             for k, (name, item, color) in enumerate(runs)]
+    return (display or title, bands + watts,
+            comp("oh-category-axis", {"categoryType": "values", "data": [title], "show": False}), BAND_H)
+
+
+# what is left of today, in days: how far a day's chart that reaches to midnight looks ahead; 2 s short, as MainUI adds
+# it to a present some milliseconds later, and a day that begins after midnight misses the price of its first hour
+REST_OF_DAY = "=(dayjs().startOf('day').add(1, 'day').valueOf() - 2000 - dayjs().valueOf()) / 86400000"
+
+
+def house_day(height):
+    """The day on one time axis, from midnight to midnight: the price, the house's power over PV's with its forecast,
+    the grid, the battery, and when the heat pump and the appliances ran; right of the present the price and PV's
+    forecast (user, 2026-12-22: "Ein Tag auf einer Zeitachse"; the four powers of the last 24 hours alone before)."""
+    peak = lambda text, color: {
+        "data": [{"type": "max", "name": "max"}], "symbol": "circle", "symbolSize": 8, "silent": True,
+        "itemStyle": {"color": color}, "label": {"show": True, "position": "top", "distance": 5, "fontSize": 12,
+                                                 "fontWeight": 700, "color": color, "formatter": f"=(p) => {text}"}}
+    price_c = "#fb8c00"
+    power = [
+        ("Strompreis",
+         [time_series("Strompreis", PRICE, step="end", symbol="none", lineStyle={"width": 2, "color": price_c},
+                      itemStyle={"color": price_c}, markLine=now_mark(),
+                      markPoint=peak(f"{fixed('100 * p.value', 1)} + ' ct'", price_c)),
+          # an hour later, with the first price of the next day, which draws the day's last hour
+          time_series("Strompreis", PRICE, step="end", symbol="none", lineStyle={"width": 2, "color": price_c},
+                      itemStyle={"color": price_c}, offsetAmount=-1, offsetUnit="hour", silent=True,
+                      tooltip={"show": False})],
+         value_axis("ct/kWh", axisLabel=CT_LABELS, scale=True, splitNumber=3), 0.8),
+        ([("Haus", HOME_BLUE), ("PV", PV_AMBER), ("Prognose gestrichelt", PV_AMBER)],
+         [area("Haus", HOME, HOME_BLUE, markLine=now_mark(), markPoint=peak(power_fmt("Number(p.value)"), HOME_BLUE)),
+          area("PV", PV, PV_AMBER), line("PV-Prognose", "pv_forecast_power", PV_AMBER, dashed=True)],
+         value_axis("W"), 1.5),
+        # coloured by its sign as on its page
+        ("Netz", [time_series("Netz", GRID, symbol="none", sampling="lttb", lineStyle={"width": 1.5},
+                              areaStyle={"opacity": 0.25}, markLine=now_mark())], value_axis("W")),
+        # negative while it charges
+        ("Batterie", [area("Batterie", BATT, BATTERY_GREEN, markLine=now_mark())], value_axis("W"))]
+    grid_index = sum(len(p[1]) for p in power[:2])
+    bands = [run_band("Wärmepumpe", [("Heizung", "espaltherma_electrical_power_space", HP_ORANGE),
+                                     ("Warmwasser", "espaltherma_electrical_power_dhw", DHW_C)],
+                      display=[("Wärmepumpe: Heizung", HP_ORANGE), ("Warmwasser", DHW_C)]),
+             *[run_band(GEN_DE[t], [(GEN_DE[t], p + "_power", c)]) for p, t, c in FLOW_APPLIANCES]]
+    return stacked_chart(power + bands, height, visual_map=sign_colors(grid_index), band_gap=24, future=REST_OF_DAY)
+
+
+# so high that the day against yesterday over it ends with Jetzt over Heute over the day's consumers beside them in the
+# popup at its full width of 1240 px (measured in the browser)
+HOME_DAY_H = 1085
 
 
 def home_blocks():
-    """The house, which has no device page: where its power comes from now, its power, PV's and the grid's over the
-    day, one grid each, the day's balance, the consumers of the day (the overview's card), and its energy per day and per month."""
+    """The house, which has no device page: where its power comes from now, the day on one time axis (house_day()),
+    the day's balance with today against yesterday (house_two_days()), the consumers of the day (the overview's
+    card), and its energy per day and per month."""
     pv_share = f"Math.round(100 * Math.max(0, Math.min({num(PV)}, {num(HOME)} - Math.max(0, {num(GRID)}) - " \
                f"Math.max(0, {num(BATT)}))) / Math.max(1, {num(HOME)}))"
     now = [hero("material:home", HOME_BLUE, "Hausverbrauch", f"={kw(HOME)}",
                 [chip(f"='jetzt ' + {pv_share} + ' % aus PV'", "#ffb300")], picture=home_icon()),
            *home_sources()]
-    # one meter per grid (user, 2026-10-04); the grid's coloured by its sign as on its page
-    power = stacked_chart([("Haus", [area("Haus", HOME, HOME_BLUE)], value_axis("W")),
-                           ("PV", [area("PV", PV, "#ffb300")], value_axis("W")),
-                           ("Netz", [time_series("Netz", GRID, symbol="none", sampling="lttb", lineStyle={"width": 1.5},
-                                                 areaStyle={"opacity": 0.25})], value_axis("W")),
-                           # negative while it charges
-                           ("Batterie", [area("Batterie", BATT, BATTERY_GREEN)], value_axis("W"))], HOME_DAY_H,
-                          visual_map=sign_colors(2))
     # the day's values in the device pages' forms (user, 2026-10-06)
-    today = vt_grid([compare_tile("Verbrauch heute", "home_ec_day", HOME_BLUE, better="less"),
-                     compare_tile("PV-Ertrag", "photovoltaics_generation_day", "#ffb300", better="more"),
-                     home_sources_today(), self_rings()[0], self_rings()[1],
+    # wide, as the tile that stood beside it is a card of its own now
+    pv = compare_tile("PV-Ertrag", "photovoltaics_generation_day", "#ffb300", better="more")
+    pv["config"]["style"] = {**pv["config"]["style"], **VT_WIDE}
+    today = vt_grid([pv, home_sources_today(), self_rings()[0], self_rings()[1],
                      grid_day("huawei_inverter_power_meter_ec_day", "huawei_inverter_power_meter_ep_day")(
                          {"title": "", "item": "huawei_inverter_power_meter_ec_day"})[0],
                      battery_day("Akku heute", "huawei_inverter_energy_storage_day_charge",
@@ -6578,12 +6850,12 @@ def home_blocks():
                          ("PV Production", "energy_daily_pv_generation", PV_AMBER,
                           {"type": "line", "symbol": "circle", "symbolSize": 7, "lineStyle": {"width": 2.5, "color": PV_AMBER},
                            "z": 3})])
-    # Heute under Jetzt, where Jetzt left space beside the day's power (user, 2026-10-05), and the consumers of the
-    # day under them, so the four grids of power beside keep their height; per day beside per month below
+    # beside them the day against yesterday over its course; the ranking without the rows on where the power came from,
+    # which Heute shows
     return [two(widget_stack(card("Jetzt", now), card("Heute", [today]),
-                             # without the self-consumption row: Heute above has their rings
                              widget_ref("consumption-card", **props["consumption-card"], selfRow=False)),
-                card("Leistung heute", [power])),
+                widget_stack(card("Verbrauch heute und gestern", [house_two_days()]),
+                             card("Tagesverlauf", [house_day(HOME_DAY_H)]))),
             block(row(col([widget_ref("energy-days-card", **props["energy-days-card"])]),
                       col([card("Energie pro Monat", [months])])))]
 
@@ -6595,7 +6867,7 @@ def appliances_blocks():
     powers = [num(p + "_power") for p, _, _ in FLOW_APPLIANCES]
     running = "[" + ", ".join(powers) + f"].filter((w) => w > {APPL_ON}).length"
     state = f"=((n) => n === 0 ? 'alle aus' : n === 1 ? '1 läuft' : n + ' laufen')({running})"
-    total = f"({APPL_POWER} >= 100 ? Math.round({APPL_POWER}) : {fixed(APPL_POWER, 1)}) + ' W'"
+    total = power_fmt(APPL_POWER)
     home_share = f"({num('home_ec_day')} > 0 ? 100 * {APPL_DAY} / {num('home_ec_day')} : 0)"
     now = [hero("material:local_laundry_service", APPL_COLOR, "Leistung", f"={total}",
                 [chip(state, f"=({running}) > 0 ? '#1e88e5' : '#9e9e9e'")],
@@ -6604,11 +6876,11 @@ def appliances_blocks():
            # consumption today, which fills the card as high as the machines' tiles beside it (user, 2026-10-06)
            vt_grid([vt_tile([vt_head("Leistung jetzt nach Gerät"),
                              split_bar([(GEN_DE[t], num(p + "_power"), c) for p, t, c in FLOW_APPLIANCES], APPL_POWER),
-                             split_legend([(GEN_DE[t], num(p + "_power"), c) for p, t, c in FLOW_APPLIANCES], 0)],
+                             split_legend([(GEN_DE[t], num(p + "_power"), c) for p, t, c in FLOW_APPLIANCES], power_fmt)],
                             wide=True),
                     ring_tile("Anteil am Hausverbrauch heute", "home_ec_day", HOME_BLUE, pct_expr=home_share,
                               value_expr=f"=({home_share} < 10 ? {fixed(home_share, 1)} : Math.round({home_share})) + ' %'",
-                              sub=f"='Geräte ' + {fixed(APPL_DAY, 2)} + ' kWh'")])]
+                              sub=f"='Geräte ' + {fixed(APPL_DAY, 1)} + ' kWh'")])]
     # one grid per machine: the four plugs are persisted at different moments, so one grid's axis tooltip would mix
     # their times (user, 2026-10-04); each with an invisible point at 100 W, so standby noise does not fill its axis
     floor = comp("oh-data-series", {"name": "", "type": "line", "data": [["=dayjs().valueOf()", 100]], "symbol": "none",
@@ -6617,7 +6889,7 @@ def appliances_blocks():
                            for p, title, color in FLOW_APPLIANCES], 520)  # as high as Heute beside it
     # the day by machine as a donut, each machine against yesterday (user, 2026-10-06: the device pages' forms)
     parts = [(GEN_DE[title], num(p + "_energy_today"), color) for p, title, color in FLOW_APPLIANCES]
-    today = vt_grid([donut_tile("Heute nach Gerät", None, parts, APPL_DAY, fixed(APPL_DAY, 2), "kWh"),
+    today = vt_grid([donut_tile("Heute nach Gerät", None, parts, APPL_DAY, fixed(APPL_DAY, 1), "kWh"),
                      *[compare_tile(GEN_DE[title], p + "_energy_today", color) for p, title, color in FLOW_APPLIANCES]])
     days = chart({"chartType": "month", "periodVisible": True, "height": "260px"},
                  grid=[comp("oh-chart-grid", {"top": "40", "bottom": "60", "left": "45", "right": "20"})],
@@ -6699,7 +6971,7 @@ def kwc(item):
 
 
 def kw_signed(item):
-    return f"={fixed(f'{num(item)} / 1000', 3)} + ' kW'"
+    return "=" + power_fmt(num(item))
 
 
 POPUP_COLOR = "#5c6bc0"  # the course in an item popup, where the tile has no colour of its own
@@ -7154,7 +7426,7 @@ def change_class(now, then, better, least):
     return f"(Math.abs({a}) < {least} ? 'neutral' : ({a} > 0) === {good} ? 'good' : 'warn')"
 
 
-def day_change(item, better="less", unit="kWh", digits=2):
+def day_change(item, better="less", unit="kWh", digits=1):
     """A day counter today against yesterday at this time, as (text, class, visible) for a pill: the difference in
     unit (change_text()), coloured once it reaches DAY_BASE_MIN."""
     track_history(item, c=True)
@@ -7289,7 +7561,7 @@ def vt_dot(color):
 # ---------------------------------------------------------------- 15 · comparison with yesterday and the last 7 days
 
 
-def compare_tile(title, item, color, better=None, digits=2, unit="kWh", factor=1, value_expr=None, extra=(), tap=True):
+def compare_tile(title, item, color, better=None, digits=1, unit="kWh", factor=1, value_expr=None, extra=(), tap=True):
     """Today's value against yesterday and the mean of the last 7 days, as three bars on one scale. Yesterday's and the
     mean's numbers are whole days, their bars pale up to them and strong up to this time of day, so that today's bar
     still reads against the same time (user, 2026-10-21: the values at this time said nothing, at 2 a.m. "gestern
@@ -7429,9 +7701,10 @@ def spark_tile(title, item, color, unit, digits=1, span=4, factor=1, trend_h=1, 
 # ---------------------------------------------------------------- 12 · rating in words
 
 
-def rating_parts(expr, lo, hi, segs, digits=None):
+def rating_parts(expr, lo, hi, segs, digits=None, factor=1):
     """A segment band with the value's place marked and the segment's word: segs = [(upper, word, cls, colour)], the
-    last upper ends the scale (hi). Under the band the bounds between the segments. Returns (chip, band)."""
+    last upper ends the scale (hi). Under the band the bounds between the segments, times factor. Returns (chip,
+    band)."""
     idx = " : ".join(f"({expr}) < {u} ? {i}" for i, (u, *_ ) in enumerate(segs[:-1])) + f" : {len(segs) - 1}"
     idx = f"({idx})"
     words = "[" + ", ".join(js_str(w) for _, w, _, _ in segs) + "]"
@@ -7444,7 +7717,7 @@ def rating_parts(expr, lo, hi, segs, digits=None):
         parts.append(div([], **{"flex": f"{share} 1 0", "height": "8px", "border-radius": "4px", "background": colour,
                                 "opacity": f"={idx} === {i} ? 1 : 0.28"}))
     fmt = lambda x: (f"{x:.{digits}f}" if digits is not None else f"{x:g}").replace(".", ",")
-    ticks = [label(fmt(u), **{"position": "absolute", "top": "0", "transform": "translateX(-50%)",
+    ticks = [label(fmt(factor * u), **{"position": "absolute", "top": "0", "transform": "translateX(-50%)",
                               "left": f"{(u - lo) / (hi - lo) * 100:.2f}%"}) for u, *_ in segs[:-1]]
     marker = svg("svg", [svg("path", d="M0 0 H10 L5 6 Z", fill="currentColor")], viewBox="0 0 10 6",
                  style={"position": "absolute", "top": "0", "width": "10px", "height": "6px",
@@ -7510,7 +7783,7 @@ def rating_tile(title, item, scale, expr=None, value_expr=None, color=None, spar
     """The value with its word and a segment band; with spark_of=(colour, span, unit, digits, threshold) its day's
     course below as well (12 + 03), the change of the last hour beside the value."""
     lo, hi, segs = VT_SCALES[scale]
-    word, band = rating_parts(expr or num(item), lo, hi, segs)
+    word, band = rating_parts(expr or num(item), lo, hi, segs, factor=100 if scale == "price" else 1)
     shown = value_expr or f"={dash(disp(item))}"
     if not spark_of:
         return vt_tile([vt_head(title, word), vt_value(shown, color), band, *extra], item, title, color, wide)
@@ -7631,7 +7904,7 @@ def donut_svg(parts, total_expr, size, center_expr=None, unit=""):
                viewBox="0 0 100 100", style={"width": f"{size}px", "height": f"{size}px", "flex": "0 0 auto"})
 
 
-def donut_split(parts, total_expr, digits=2, size=92):
+def donut_split(parts, total_expr, digits=1, size=92):
     """Parts of a whole inside a tile, under its value: the donut, its middle empty as the tile names the whole, and
     beside it each part on two lines, its name, then its value and share, so that it fits a tile half a card wide
     (user, 2026-11-11: the heat pump's Heute as pies, as the AIR-1's particle sizes). The donut as high as three
@@ -7653,7 +7926,7 @@ def donut_split(parts, total_expr, digits=2, size=92):
                **{"display": "flex", "align-items": "center", "gap": "12px", "margin-top": "10px"})
 
 
-def donut_tile(title, item, parts, total_expr, center_expr, unit, color=None, footer=None, digits=2, wide=True,
+def donut_tile(title, item, parts, total_expr, center_expr, unit, color=None, footer=None, digits=1, wide=True,
                size=112):
     """Parts of a whole as a donut with the whole in its middle, each part with value and share beside it:
     parts = [(name, expr, colour)]."""
@@ -7694,8 +7967,9 @@ def split_bar(parts, total_expr, height=16):
                         "overflow": "hidden", "margin-top": "8px", "background": "rgba(127, 127, 127, 0.12)"})
 
 
-def split_legend(parts, digits=2):
-    return div([div([vt_dot(c), label(f"='{n} ' + {fixed(e, digits)}")],
+def split_legend(parts, text=lambda e: fixed(e, 1)):
+    """The parts of a split_bar() by name and amount; text: writes an amount (power_fmt() for a power)."""
+    return div([div([vt_dot(c), label(f"='{n} ' + {text(e)}")],
                     **{"display": "inline-flex", "align-items": "center", "gap": "5px"}) for n, e, c in parts],
                **{"display": "flex", "flex-wrap": "wrap", "gap": "4px 14px", "font-size": "11px", "opacity": "0.8",
                   "margin-top": "6px"})
@@ -7719,12 +7993,15 @@ def bars_tile(title, item, rows, value_expr, color=None, digits=2, least=1):
 
 
 def split_tile(title, item, parts, total_expr, value_expr, color=None, right=None):
-    return vt_tile([vt_head(title, right), vt_value(value_expr, color), split_bar(parts, total_expr), split_legend(parts)],
-                item, title, color)
+    """A power as one bar of its parts, all in W."""
+    return vt_tile([vt_head(title, right), vt_value(value_expr, color), split_bar(parts, total_expr),
+                    split_legend(parts, power_fmt)], item, title, color)
 
 
-def balance_tile(title, item, left, right, unit="kWh", digits=2, net_words=("eingespeist", "bezogen"), extra=()):
-    """Two opposing amounts around a middle line: left = (name, expr, colour), right likewise; the net below."""
+def balance_tile(title, item, left, right, net_words=("eingespeist", "bezogen"), extra=(), least=0.05,
+                 text=lambda e: f"{fixed(e, 1)} + ' kWh'"):
+    """Two opposing amounts around a middle line: left = (name, expr, colour), right likewise; the net below, its word
+    from net_words left out below least. text: writes an amount, an energy unless given."""
     (ln, le, lc), (rn, re_, rc) = left, right
     top = f"(Math.max(Math.abs({le}), Math.abs({re_}), 0.0001) * 1.1)"
     net = f"({re_} - {le})"
@@ -7739,15 +8016,15 @@ def balance_tile(title, item, left, right, unit="kWh", digits=2, net_words=("ein
                 div([], **{"position": "absolute", "left": "50%", "top": "0", "width": "2px", "height": "26px",
                            "margin-left": "-1px", "background": "currentColor", "opacity": "0.8"})],
                **{"position": "relative", "height": "26px", "margin-top": "4px"})
-    ends = div([div([label(ln, **VT_SUB), label(f"={fixed(f'Math.abs({le})', digits)} + ' {unit}'",
+    ends = div([div([label(ln, **VT_SUB), label(f"={text(f'Math.abs({le})')}",
                                              **{"font-size": "15px", "font-weight": "700"})]),
                 label(title, **{**VT_TITLE, "align-self": "flex-start"}),
                 div([label(rn, **{**VT_SUB, "text-align": "right"}),
-                     label(f"={fixed(f'Math.abs({re_})', digits)} + ' {unit}'",
+                     label(f"={text(f'Math.abs({re_})')}",
                            **{"font-size": "15px", "font-weight": "700", "text-align": "right"})])],
                **{"display": "flex", "justify-content": "space-between", "align-items": "flex-end", "gap": "8px"})
-    words = f"(Math.abs({net}) < {0.5 * 10 ** -digits} ? '' : {net} >= 0 ? ' {net_words[0]}' : ' {net_words[1]}')"
-    saldo = label(f"='Saldo ' + {fixed(f'Math.abs({net})', digits)} + ' {unit}' + {words}",
+    words = f"(Math.abs({net}) < {least} ? '' : {net} >= 0 ? ' {net_words[0]}' : ' {net_words[1]}')"
+    saldo = label(f"='Saldo ' + {text(f'Math.abs({net})')} + {words}",
                   **{"text-align": "center", "font-size": "12px", "font-weight": "600", "opacity": "0.8"})
     return vt_tile([ends, bars, saldo, *extra], item, title, wide=True)
 
@@ -7992,11 +8269,12 @@ def strings_tile(title, items_, names, volts, amps, colors):
 # ---------------------------------------------------------------- 08 · flow bands
 
 
-def flow_cop(title, power, heat, cop_expr=None, unit="kW", factor=0.001, digits=2, footer=None, still="steht",
+def flow_cop(title, power, heat, cop_expr=None, unit="kW", factor=0.001, footer=None, still="steht",
              hide_idle=False):
     """Electricity plus ambient heat become heat: band widths by amount, the electricity's share of the heat's
     height, so the widening is the COP; cop_expr the COP beside the title, None where a footer shows the COPs."""
     e, h = f"({num(power)} * {factor})", f"({num(heat)} * {factor})"
+    text = (lambda x: power_fmt(f"1000 * {x}")) if unit == "kW" else (lambda x: fixed(x, 1))
     hs = f"({vt_clamp(f'{e} / Math.max({h}, {e}, 0.0001) * 92', 6, 92)})"
     f1 = lambda e_: f"({e_}).toFixed(1)"
     strom = (f"='M70 10 C160 10 160 17 250 17 L250 ' + {f1(f'17 + {hs}')} + ' C160 ' + {f1(f'17 + {hs}')} + "
@@ -8008,14 +8286,14 @@ def flow_cop(title, power, heat, cop_expr=None, unit="kW", factor=0.001, digits=
     amb_mid = f"Math.min(108, 24 + {hs} + (92 - {hs}) / 2)"
     texts = [svg("text", x=56, y=f"={f1(f'10 + {hs} / 2 - 1')}", content="Strom", fill="currentColor",
                  **{"font-size": "10.5", "text-anchor": "end", "opacity": "0.65"}),
-             svg("text", x=56, y=f"={f1(f'10 + {hs} / 2 + 12')}", content=f"={fixed(e, digits)}", fill="#ffb74d",
+             svg("text", x=56, y=f"={f1(f'10 + {hs} / 2 + 12')}", content=f"={text(e)}", fill="#ffb74d",
                  **{"font-size": "13", "font-weight": "700", "text-anchor": "end"}),
              svg("text", x=56, y=f"={f1(f'{amb_mid} - 3')}", content="Umwelt", fill="currentColor",
                  **{"font-size": "10.5", "text-anchor": "end", "opacity": "0.65"}),
-             svg("text", x=56, y=f"={f1(f'{amb_mid} + 11')}", content=f"={fixed(amb, digits)}",
+             svg("text", x=56, y=f"={f1(f'{amb_mid} + 11')}", content=f"={text(amb)}",
                  fill="#4db6ac", **{"font-size": "13", "font-weight": "700", "text-anchor": "end"}),
              svg_text(264, 58, "Wärme", 10.5, anchor="start", opacity="0.65"),
-             svg("text", x=264, y=72, content=f"={fixed(h, digits)} + ' {unit}'", fill="#ef5350",
+             svg("text", x=264, y=72, content=f"={text(h)}" + ("" if unit == "kW" else f" + ' {unit}'"), fill="#ef5350",
                  **{"font-size": "13", "font-weight": "700"})]
     drawing = svg("svg", [svg("path", d=strom, fill="#fb8c00", **{"fill-opacity": "0.45"}),
                           svg("path", d=umwelt, fill="#26a69a", **{"fill-opacity": "0.4"}),
@@ -8037,7 +8315,7 @@ def flow_cop(title, power, heat, cop_expr=None, unit="kW", factor=0.001, digits=
                 visible=f"={h} > {e} && {e} > 0" if hide_idle else None)
 
 
-def flow_split(title, item, parts, unit="kWh", digits=2, source_name="", source_color="#e53935"):
+def flow_split(title, item, parts, unit="kWh", digits=1, source_name="", source_color="#e53935"):
     """A whole fanning out into its two parts, band widths by amount: parts = [(name, expr, colour)]."""
     (an, ae, ac), (bn, be, bc) = parts
     total = f"Math.max({ae} + {be}, 0.0001)"
@@ -8804,7 +9082,7 @@ def vt_r(fn, *consumes):
 
 W, O = "netatmo_weatherstation_", "netatmo_outdoor_"
 HP_POWER_ALL = HPX["power"]  # the heat pump's electrical power, incl. its heaters
-kw_text = lambda item, d=2: f"={fixed(f'{num(item)} / 1000', d)} + ' kW'"
+kw_text = lambda item: "=" + power_fmt(num(item))
 STORAGE_ = "huawei_inverter_energy_storage_"
 STORAGE_UNIT1_ = STORAGE_ + "unit_1_"
 # the strings' generation, as the inverter's yield (huawei_inverter_e_day) counts the battery's discharge (2026-10-19)
@@ -8833,9 +9111,9 @@ def airing_line(inside=(W + "temperature", W + "atmospheric_humidity")):
 
 
 def battery_power(title, item):
-    return balance_tile(title, item, ("Entladen", f"Math.max(0, {num(item)} / 1000)", "#c5e1a5"),
-                   ("Laden", f"Math.max(0, -{num(item)} / 1000)", "#7cb342"), unit="kW", digits=2,
-                   net_words=("lädt", "entlädt"))
+    return balance_tile(title, item, ("Entladen", f"Math.max(0, {num(item)})", "#c5e1a5"),
+                        ("Laden", f"Math.max(0, -{num(item)})", "#7cb342"), net_words=("lädt", "entlädt"), least=10,
+                        text=power_fmt)
 
 
 def battery_day(title, item, other):
@@ -8865,14 +9143,15 @@ def price_mix(title, item):
     market, net, gross = num("epex_spot_awattar"), num("epex_spot_awattar_total_net"), num(PRICE)
     parts = [("Markt", market, "#fb8c00"), ("Netz & Abgaben", f"Math.max(0, {net} - {market})", "#7986cb"),
              ("USt.", f"Math.max(0, {gross} - {net})", "#90a4ae")]
-    return vt_tile([vt_head("Zusammensetzung brutto", vt_value(f"={fixed(gross, 3)} + ' €'", **{"font-size": "16px"})),
-                 split_bar(parts, gross, 18), split_legend(parts, 3),
-                 label(f"='netto ' + {fixed(net, 3)} + ' € · Markt brutto ' + {fixed(num('epex_spot_awattar_market_gross'), 3)} + ' €'",
+    return vt_tile([vt_head("Zusammensetzung brutto", vt_value(f"={price_fmt(gross)}", **{"font-size": "16px"})),
+                 split_bar(parts, gross, 18), split_legend(parts, lambda e: price_fmt(e, " ct")),
+                 label(f"='netto ' + {price_fmt(net, ' ct')} + ' · Markt brutto ' + "
+                       f"{price_fmt(num('epex_spot_awattar_market_gross'), ' ct')}",
                        **{**VT_SUB, "margin-top": "6px"})], item, title, wide=True)
 
 
 def price_now(title, item):
-    return rating_tile("Strompreis jetzt", PRICE, "price", value_expr=f"={fixed(num(PRICE), 3)} + ' €/kWh'")
+    return rating_tile("Strompreis jetzt", PRICE, "price", value_expr=f"={price_fmt(num(PRICE))}")
 
 
 def ec_now(title, item):
@@ -8882,7 +9161,7 @@ def ec_now(title, item):
     cert_ok = f"!['NULL', 'UNDEF'].includes(items.{EC}certainty.state)"
     pill = f"={disp(EC + 'level')} + ({cert_ok} ? ' · ' + {disp(EC + 'certainty')}.toLowerCase() : '')"
     return vt_tile([vt_head("EEG jetzt", vt_chip(pill, EC_LEVEL_CLS, visible=f"={level_ok}")),
-                    vt_value(f"={ec_kw(EC + 'balance', 1, True)}"),
+                    vt_value(f"={ec_kw(EC + 'balance', True)}"),
                     label(f"='Erzeugung ' + {ec_kw(EC + 'production')} + ' · Verbrauch ' + {ec_kw(EC + 'consumption')}",
                           **VT_SUB)], EC + "balance", "EEG Bilanz")
 
@@ -8952,19 +9231,18 @@ def hp_heat(title, item):
 
 
 def hp_split_power(title, item):
-    # the parts in kW as the total above them (they read 22,70 for 22.7 W before)
-    parts = [("Heizung", f"{num('espaltherma_electrical_power_space')} / 1000", SPACE_C),
-             ("Warmwasser", f"{num('espaltherma_electrical_power_dhw')} / 1000", DHW_C),
-             ("Standby", f"{num('espaltherma_electrical_power_standby')} / 1000", STANDBY_C)]
+    parts = [("Heizung", num("espaltherma_electrical_power_space"), SPACE_C),
+             ("Warmwasser", num("espaltherma_electrical_power_dhw"), DHW_C),
+             ("Standby", num("espaltherma_electrical_power_standby"), STANDBY_C)]
     total = " + ".join(e for _, e, _ in parts)
-    return split_tile("Strom nach Zweck jetzt", item, parts, total, f"={fixed(f'({total})', 2)} + ' kW'")
+    return split_tile("Strom nach Zweck jetzt", item, parts, total, f"={power_fmt(total)}")
 
 
 def hp_split_heat(title, item):
-    parts = [("Heizung", f"{num('espaltherma_heating_power_space')} / 1000", SPACE_C),
-             ("Warmwasser", f"{num('espaltherma_heating_power_dhw')} / 1000", DHW_C)]
+    parts = [("Heizung", num("espaltherma_heating_power_space"), SPACE_C),
+             ("Warmwasser", num("espaltherma_heating_power_dhw"), DHW_C)]
     total = " + ".join(e for _, e, _ in parts)
-    return split_tile("Wärme nach Zweck jetzt", item, parts, total, f"={fixed(f'({total})', 2)} + ' kW'", "#e53935")
+    return split_tile("Wärme nach Zweck jetzt", item, parts, total, f"={power_fmt(total)}", "#e53935")
 
 
 def hp_heat_source(title, item):
@@ -8974,9 +9252,9 @@ def hp_heat_source(title, item):
     water = num("espaltherma_heating_power_after_buh")
     after = f"Math.max(0, {water})"
     heater = f"({num(HPX['buh_power'])} > 0 ? Math.min({after}, Math.max(0, {after} - {num(item)})) : 0)"
-    parts = [("Wärmepumpe", f"({after} - {heater}) / 1000", HP_ORANGE), ("Heizstab", f"{heater} / 1000", HEATER_RED)]
+    parts = [("Wärmepumpe", f"({after} - {heater})", HP_ORANGE), ("Heizstab", heater, HEATER_RED)]
     total = " + ".join(e for _, e, _ in parts)
-    return split_tile("Wärme nach Quelle jetzt", item, parts, total, f"={fixed(f'{water} / 1000', 2)} + ' kW'", "#e53935")
+    return split_tile("Wärme nach Quelle jetzt", item, parts, total, f"={power_fmt(water)}", "#e53935")
 
 
 def hp_cop_split(title, item):
@@ -9017,10 +9295,10 @@ def pv_power(title, item):
     bars = track_bar([fill_bar(vt_clamp(f"{num(PV)} / {top} * 100"), "#ffb300", height=10),
                       div([], **{"position": "absolute", "right": "0", "top": "-5px", "height": "20px", "width": "2px",
                                  "background": "currentColor"})], height=10, **{"margin": "12px 0 4px"})
-    sub = div([label("0"), label(f"='jetzt ' + {kw_text(PV, 3)[1:]}")],
+    sub = div([label("0"), label(f"='jetzt ' + {kw_text(PV)[1:]}")],
               **{"display": "flex", "justify-content": "space-between", **VT_SUB, "margin-top": "6px"})
     return vt_tile([vt_head(title, vt_chip(f"='jetzt ' + Math.round({num(PV)} / {top} * 100) + ' % der Spitze'")),
-                 vt_value(kw_text(item, 3)), bars, sub], item, title, "#ffb300")
+                 vt_value(kw_text(item)), bars, sub], item, title, "#ffb300")
 
 
 def pv_forecast_tile(title, item):
@@ -9163,7 +9441,7 @@ VALUE_RENDER = {
     STORAGE_ + "power": vt_r(battery_power),
     STORAGE_ + "day_charge": vt_r(lambda t, i: battery_day(t, i, STORAGE_ + "day_discharge"), STORAGE_ + "day_discharge"),
     STORAGE_ + "soc": vt_r(lambda t, i: cells_tile(t, i, "#7cb342",
-                                        sub=f"={fixed(f'Math.max(0, {num(i)} - 3) * 0.07', 2)} + ' kWh nutzbar'")),
+                                        sub=f"={fixed(f'Math.max(0, {num(i)} - 3) * 0.07', 1)} + ' kWh nutzbar'")),
     STORAGE_ + "total_charge": vt_r(lambda t, i: battery_totals(t, i, STORAGE_ + "total_discharge"), STORAGE_ + "total_discharge"),
     STORAGE_UNIT1_ + "soc": vt_r(lambda t, i: cells_tile(t, i, "#7cb342")),
     STORAGE_UNIT1_ + "power": vt_r(battery_power),
@@ -9718,7 +9996,7 @@ def ventilation_blocks():
     level = "=" + " : ".join(f"items.esplyfterl_level.state === '{v}' ? '{t}'" for v, t in VENT_LEVELS) + " : '–'"
     auto = "items.ventilation_management.state === 'ON'"
     now = [hero("material:air", VENT_TEAL, "Stufe", level,
-                [chips(chip(f"={fixed(f'{VENT_POWER} / 1000', 3)} + ' kW'", VENT_TEAL),
+                [chips(chip(f"={power_fmt(VENT_POWER)}", VENT_TEAL),
                        timer_chip(f"={hm(M_VENT)}", f"={M_VENT} > 0", tint=VENT_TEAL)),
                  label(f"=({auto} ? 'Automatik ab ' : 'Timer bis ') + {clock_in(M_VENT)}", f"={M_VENT} > 0",
                        **{"font-size": "22px", "font-weight": "700"})], picture=icon),
@@ -9758,8 +10036,8 @@ def energy_storage_blocks():
     icon = node_icon("battery", BATTERY_GREEN, flowing(num(BATT), 10), share=f"{num(SOC)} / 100", soc=num(SOC))
     now = [hero("material:battery_charging_full", BATTERY_GREEN, f"={direction}", kw_signed(BATT), picture=icon),
            bar(soc, BATTERY_GREEN,
-               f"={fixed(f'Math.max(0, {soc} - {BATT_FLOOR}) * {BATT_KWH_PER_PERCENT}', 2)} + ' kWh nutzbar'",
-               f"={fixed(f'(100 - {soc}) * {BATT_KWH_PER_PERCENT}', 2)} + ' kWh frei'"),
+               f"={fixed(f'Math.max(0, {soc} - {BATT_FLOOR}) * {BATT_KWH_PER_PERCENT}', 1)} + ' kWh nutzbar'",
+               f"={fixed(f'(100 - {soc}) * {BATT_KWH_PER_PERCENT}', 1)} + ' kWh frei'"),
            value_grid([vtile("Leistung", BATT, kw_signed(BATT)),
                       vtile("Status", "huawei_inverter_energy_storage_running_status"),
                       vtile("Geladen heute", "huawei_inverter_energy_storage_day_charge"),
@@ -10664,7 +10942,7 @@ def roof_map():
     # the last line's baseline
     def plane_label(x, bottom, anchor, name, power_item, energy_item):
         lines = [(name, "700"), (f"={kw(power_item)}", "normal"),
-                 (f"={fixed(num(energy_item), 2)} + ' kWh'", "normal")]
+                 (f"={fixed(num(energy_item), 1)} + ' kWh'", "normal")]
         return [text(x, bottom - 25 * (len(lines) - 1 - k), content, ROOF_PLANE, "roof-plane", weight=weight,
                      anchor=anchor) for k, (content, weight) in enumerate(lines)]
     above_blocks = _Y0 + ROOF_TOP - 34
@@ -10868,12 +11146,12 @@ def peak_box(title, sub, q, scale, tap=None):
     it. A segment's or a chip's tooltip names the group with its kW and its share of the draw, hovering lifts the
     pair (user, 2026-11-20: as Verbrauch heute)."""
     total = f"{q}.p.reduce((a, x) => a + x[1], 0)"
-    tip = (f"=loop.part[0] + ' · ' + loop.part[1].toFixed(2).replace('.', ',') + ' kW · ' + "
+    tip = (f"=loop.part[0] + ' · ' + {power_fmt('1000 * loop.part[1]')} + ' · ' + "
            f"Math.round(100 * loop.part[1] / Math.max(0.001, {total})) + ' %'")
     head = div([div([label(f"={title}", **{"font-weight": "700"}),
                      *([label(f"={sub}", **{**VT_SUB, "font-size": "12px"})] if sub else [])],
                     **{"min-width": "0"}),
-                label(f"={q}.kw.toFixed(2).replace('.', ',') + ' kW'",
+                label(f"={power_fmt(f'1000 * {q}.kw')}",
                       **{"font-weight": "700", "font-size": "17px", "color": "#e53935", "white-space": "nowrap"})],
                **{"display": "flex", "justify-content": "space-between", "align-items": "baseline", "gap": "8px"})
     segment_ = keyed(peak_key("seg"), [], title=tip, style={
@@ -11160,7 +11438,8 @@ def epex_spot_blocks():
                              [community,
                               *price("Gesamt", PRICE, "epex_spot_awattar_total_net", "#e53935", now=True),
                               *price("Markt", "epex_spot_awattar_market_gross", "epex_spot_awattar", "#fb8c00")],
-                             [value_axis("EUR/kWh"), value_axis("W")])], 400, period="2D", future="0.75")
+                             [value_axis("ct/kWh", axisLabel=CT_LABELS), value_axis("W")])], 400, period="2D",
+                           future="0.75")
     # as high as Jetzt beside it, at least 300 px (user, 2026-10-05: 400 px left Jetzt with 100 px of empty card)
     return [two(card("Jetzt", now),
                 card("Preise und EEG-Bilanz, 12 h zurück, 36 h voraus", [fill_stacked(prices, "300px")], fill=True))]
@@ -11336,8 +11615,8 @@ def share_card(prefix, color):
                          label(f"={text}", **{**VT_SUB, "white-space": "normal"})], **{"min-width": "0"})],
                    **{"display": "flex", "align-items": "center", "gap": "12px", "padding": "10px 12px",
                       "border-radius": "12px", "background": TILE_BG, "min-width": "0"})
-    now = tile("jetzt", w, home_w, f"{fixed(f'{w} / 1000', 2)} + ' von ' + {fixed(f'{home_w} / 1000', 2)} + ' kW'")
-    today = tile("heute", kwh, home_kwh, f"{fixed(kwh, 2)} + ' von ' + {fixed(home_kwh, 1)} + ' kWh'")
+    now = tile("jetzt", w, home_w, f"{power_fmt(w)} + ' von ' + {power_fmt(home_w)}")
+    today = tile("heute", kwh, home_kwh, f"{fixed(kwh, 1)} + ' von ' + {fixed(home_kwh, 1)} + ' kWh'")
     grid = div([now, today], **{"display": "grid", "gap": "8px", "padding": "0 16px 16px",
                                 "grid-template-columns": "repeat(2, minmax(0, 1fr))", "flex": "1 1 auto"})
     return filled(card("Anteil am Hausverbrauch", [grid]))
@@ -11656,7 +11935,7 @@ def overview_cards():
         "switches-card": card("Switches", [div([switch_tiles()], **{"padding": "12px 16px 16px"})]),
         "appliances-card": card("Appliances", appliance_strip()),
         "heating-card": card("Heating & Hot Water", heating()),
-        "electricity-price-card": card("Electricity Price", price, fill=True),
+        "electricity-price-card": card("Electricity Price", [price_card()], fill=True),
         "heatpump-card": card("Heatpump", heatpump_content(), fill=True),
         "consumption-card": card("='Verbrauch heute · ' + " + disp("home_ec_day"), consumption_content()),
         "energy-days-card": card("Energy per Day", [fill_chart(energy_days, "340px")], fill=True),
@@ -12119,8 +12398,7 @@ def item_popup():
         if today:
             chart_["config"]["chartType"] = "day"
         chart_["slots"]["tooltip"][0]["config"]["valueFormatter"] = (
-            "=(x) => props.positive && Number(x) <= 0 ? '–' : Number(x).toLocaleString('de-AT') + ' ' + "
-            "p.seriesId.split('#')[2]")
+            "=(x) => props.positive && Number(x) <= 0 ? '–' : " + unit_text("Number(x)", SERIES_UNIT))
         out["config"]["visible"] = ("=!props.item2 && (!props.kind || props.kind === 'number') && "
                                     + ("!!props.today" if today else "!props.today"))
         return out
@@ -12152,7 +12430,7 @@ def item_popup():
     axis = lambda **extra: value_axis("", scale="=!!props.scale", min="=props.abs ? 0 : null", max=top, **extra)
     # the tooltip names amounts with abs; the unit, as MainUI's smart formatter, from the series' id (the formatter
     # stands inside grid_boxes()' rows, where p is the series)
-    amounts = "=(x) => (props.abs ? Math.abs(Number(x)) : Number(x)).toLocaleString('de-AT') + ' ' + p.seriesId.split('#')[2]"
+    amounts = "=(x) => " + unit_text("props.abs ? Math.abs(Number(x)) : Number(x)", SERIES_UNIT)
     courses = card("Verlauf", [day_chart([course_of(k) for k in range(4)], [axis()])])
     courses["config"]["visible"] = "=!!props.item2 && !props.stacked"
     chart_ = courses["slots"]["content"][0]
@@ -12352,8 +12630,8 @@ def item_kind(item):
 
 
 # the overview's card widgets' props beyond their items
-CARD_PARAMS = {"consumption-card": [param("selfRow", "Self-consumption row", "Show today's self-consumption and "
-                                          "self-sufficiency as the top row; off where the page shows them already",
+CARD_PARAMS = {"consumption-card": [param("selfRow", "Self-consumption row", "Show today's self-consumption, "
+                                          "self-sufficiency, and the power's origin on top; off where a page has them",
                                           "BOOLEAN", default="true")]}
 
 

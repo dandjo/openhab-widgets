@@ -10,7 +10,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Nov 15, 2026, 9:47:20 AM
+timestamp: Dec 22, 2026, 7:24:02 PM
 component: oh-card
 config:
   title: PV Yield per Day
@@ -277,7 +277,10 @@ slots:
               formatter: '=(p) => p.seriesId && p.value ? ''<div'' + '' style="font-size: 12px; line-height: 18px; margin:
                 0 -10px 6px; padding: 0 10px 6px; border-bottom: 1px solid; border-bottom-color: inherit">'' + dayjs(p.value[0]).format(''ddd,
                 ll'') + ''</div>'' + p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b
-                style="text-align: right;">'' + Number(p.value[1]).toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2]
+                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
+                W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
+                W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
+                ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(Number(p.value[1]), p.seriesId.split(''#'')[2])
                 + ''</b></span><br/>'' : '''''
               transitionDuration: 0
               borderColor: '=themeOptions.dark === ''dark'' ? ''rgb(91, 94, 100)'' : ''rgb(183, 185, 190)'''
@@ -486,7 +489,10 @@ slots:
               formatter: '=(p) => p.seriesId && p.value ? ''<div'' + '' style="font-size: 12px; line-height: 18px; margin:
                 0 -10px 6px; padding: 0 10px 6px; border-bottom: 1px solid; border-bottom-color: inherit">'' + dayjs(p.value[0]).format(''ddd,
                 ll'') + ''</div>'' + p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b
-                style="text-align: right;">'' + Number(p.value[1]).toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2]
+                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
+                W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
+                W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
+                ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(Number(p.value[1]), p.seriesId.split(''#'')[2])
                 + ''</b></span><br/>'' : '''''
               transitionDuration: 0
               borderColor: '=themeOptions.dark === ''dark'' ? ''rgb(91, 94, 100)'' : ''rgb(183, 185, 190)'''
@@ -591,7 +597,10 @@ slots:
               formatter: '=(p) => p.seriesId && p.value ? ''<div'' + '' style="font-size: 12px; line-height: 18px; margin:
                 0 -10px 6px; padding: 0 10px 6px; border-bottom: 1px solid; border-bottom-color: inherit">'' + dayjs(p.value[0]).format(''ddd,
                 ll'') + ''</div>'' + p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b
-                style="text-align: right;">'' + Number(p.value[1]).toLocaleString(''en-GB'') + '' '' + p.seriesId.split(''#'')[2]
+                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
+                W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
+                W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
+                ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(Number(p.value[1]), p.seriesId.split(''#'')[2])
                 + ''</b></span><br/>'' : '''''
               transitionDuration: 0
               borderColor: '=themeOptions.dark === ''dark'' ? ''rgb(91, 94, 100)'' : ''rgb(183, 185, 190)'''

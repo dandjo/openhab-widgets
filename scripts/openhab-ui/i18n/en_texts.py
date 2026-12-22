@@ -183,6 +183,26 @@ EN = {
     "Wärmepumpe Abtauen als Zahl (1 = Abtauen)": "Heatpump Defrost as Number (1 = Defrost)",
     "Wärmepumpe Heizung läuft seit": "Heatpump Heating Running Since",
     "Wärmepumpe Warmwasser fertig um": "Heatpump DHW Done At", "Wärmepumpe Warmwasser lädt seit": "Heatpump DHW Charging Since",
+    # the consumers' ranking, the price card's sentences, the day against yesterday, the day on one axis (2026-12-22)
+    "kWh heute, das Größte oben": "kWh today, largest first", "Nichts verbraucht": "Nothing used",
+    "farbig der Unterschied zu gestern": "difference to yesterday in colour",
+    "gerade teuer": "expensive now", "gerade mittel": "average now", "gerade günstig": "cheap now",
+    "Noch keine Preise für die nächsten Stunden": "No prices for the next hours yet",
+    "Günstiger wird es nicht, am besten bis": "It gets no cheaper, best until",
+    "Von": "From", "Morgen von": "Tomorrow from", "kostet es rund": "it costs about", "ct weniger": "ct less",
+    "Viel günstiger wird es in den nächsten Stunden nicht":
+        "It gets hardly cheaper in the next hours",
+    "Strompreis der nächsten 24 Stunden": "Electricity price over the next 24 hours",
+    "EEG-Überschuss: in den nächsten Tagen keiner erwartet":
+        "Community surplus: none expected in the next days",
+    "Verbrauch heute und gestern": "Consumption Today and Yesterday", "Tagesverlauf": "Day Timeline",
+    "bis jetzt": "so far", "so viel wie gestern um diese Zeit": "as much as yesterday at this time",
+    "kWh mehr als gestern um diese Zeit": "kWh more than yesterday at this time",
+    "kWh weniger als gestern um diese Zeit": "kWh less than yesterday at this time",
+    "Vor allem": "Mainly", "und": "and", "nicht Gemessenes": "unmetered use",
+    "Entladen": "Discharged", "Geladen": "Charged", "< 0,1": "< 0.1",
+    "um": "at", "kWh pro Tag": "kWh per day", "PV-Prognose": "PV forecast", "Prognose gestrichelt": "Forecast dashed",
+    "Wärmepumpe: Heizung": "Heat pump: heating",
 }
 
     # the value tiles of the device pages, plug cards, overview cards and the heat pump card's popups (2026-10-06)
