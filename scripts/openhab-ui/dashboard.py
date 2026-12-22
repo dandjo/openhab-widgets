@@ -6760,22 +6760,27 @@ def house_two_days():
                **{"padding": "4px 16px 16px"})
 
 
-def run_band(title, runs, display=None):
-    """When something ran, as a slim band, a panel of stacked_chart(): the periods in which a power item, (name, item,
-    colour) of runs, stood above APPL_ON; its watts reach the tooltip by an invisible series beside it (band_panel()),
-    while it runs: a box for each that stood still covered the bands.
+def run_band(title, item, color):
+    """When a machine ran, as a slim band, a panel of stacked_chart(): the periods in which its power stood above
+    APPL_ON; its watts reach the tooltip by an invisible series beside it (band_panel()), while it runs: a box for
+    each that stood still covered the bands.
     The seconds between two moves of a drum split a programme into many bars, far below a pixel each on a day's
     axis."""
     # a zero-width space as the state of a run: MainUI writes every bar's state into it
-    bands = [comp("oh-state-series", {"name": name, "item": item, "yValue": 0, "yHeight": 1,
+    return (title,
+            [comp("oh-state-series", {"name": title, "item": item, "yValue": 0, "yHeight": 1,
                                       "mapState": f"=(s) => Number.parseFloat(s) > {APPL_ON} ? '\u200b' : 'UNDEF'",
-                                      "stateColor": {"\u200b": color}, "tooltip": {"show": False}})
-             for name, item, color in runs]
-    watts = [time_series(name, item, symbol="none", lineStyle={"opacity": 0}, itemStyle={"color": color}, ownAxis=True,
-                         tooltipAbove=APPL_ON, **({"markLine": now_mark()} if k == 0 else {}))
-             for k, (name, item, color) in enumerate(runs)]
-    return (display or title, bands + watts,
+                                      "stateColor": {"\u200b": color}, "tooltip": {"show": False}}),
+             time_series(title, item, symbol="none", lineStyle={"opacity": 0}, itemStyle={"color": color}, ownAxis=True,
+                         tooltipAbove=APPL_ON, markLine=now_mark())],
             comp("oh-category-axis", {"categoryType": "values", "data": [title], "show": False}), BAND_H)
+
+
+def run_area(name, item, color, **extra):
+    """A power item's runs as a filled area without a line, which would run along zero while it stands still: as wide
+    as each run, as high as what it draws. Its tooltip only while it runs, as run_band()'s."""
+    return time_series(name, item, symbol="none", sampling="lttb", lineStyle={"width": 0}, itemStyle={"color": color},
+                       areaStyle={"color": color, "opacity": 0.85}, tooltipAbove=APPL_ON, **extra)
 
 
 # what is left of today, in days: how far a day's chart that reaches to midnight looks ahead; 2 s short, as MainUI adds
@@ -6785,12 +6790,19 @@ REST_OF_DAY = "=(dayjs().startOf('day').add(1, 'day').valueOf() - 2000 - dayjs()
 
 def house_day(height):
     """The day on one time axis, from midnight to midnight: the price, the house's power over PV's with its forecast,
-    the grid, the battery, and when the heat pump and the appliances ran; right of the present the price and PV's
-    forecast (user, 2026-12-22: "Ein Tag auf einer Zeitachse"; the four powers of the last 24 hours alone before)."""
+    the grid, the battery, what the heat pump drew for the rooms and for hot water, and when the appliances ran; right
+    of the present the price and PV's forecast (user, 2026-12-22: "Ein Tag auf einer Zeitachse"; the four powers of the
+    last 24 hours alone before).
+    The heat pump by its power as well (user, 2026-12-22): as a band above 10 W it seemed to run through nights in
+    which only its water pump did, at 30 to 50 W; the compressor draws 200 W and more."""
     peak = lambda text, color: {
         "data": [{"type": "max", "name": "max"}], "symbol": "circle", "symbolSize": 8, "silent": True,
         "itemStyle": {"color": color}, "label": {"show": True, "position": "top", "distance": 5, "fontSize": 12,
                                                  "fontWeight": 700, "color": color, "formatter": f"=(p) => {text}"}}
+    # of the hot water only: the heating's peak is its start right after it, and the two labels ran into each other; a
+    # day without hot water has none
+    dhw_peak = peak(f"p.value > {APPL_ON} ? {power_fmt('Number(p.value)')} : ''", DHW_C)
+    dhw_peak["symbolSize"] = f"=(v) => v > {APPL_ON} ? 8 : 0"
     price_c = "#fb8c00"
     power = [
         ("Strompreis",
@@ -6801,7 +6813,8 @@ def house_day(height):
           time_series("Strompreis", PRICE, step="end", symbol="none", lineStyle={"width": 2, "color": price_c},
                       itemStyle={"color": price_c}, offsetAmount=-1, offsetUnit="hour", silent=True,
                       tooltip={"show": False})],
-         value_axis("ct/kWh", axisLabel=CT_LABELS, scale=True, splitNumber=3), 0.8),
+         # room over the highest price for its label, which else touches the period buttons
+         value_axis("ct/kWh", axisLabel=CT_LABELS, scale=True, splitNumber=3, boundaryGap=[0, "18%"]), 0.8),
         ([("Haus", HOME_BLUE), ("PV", PV_AMBER), ("Prognose gestrichelt", PV_AMBER)],
          [area("Haus", HOME, HOME_BLUE, markLine=now_mark(), markPoint=peak(power_fmt("Number(p.value)"), HOME_BLUE)),
           area("PV", PV, PV_AMBER), line("PV-Prognose", "pv_forecast_power", PV_AMBER, dashed=True)],
@@ -6810,12 +6823,13 @@ def house_day(height):
         ("Netz", [time_series("Netz", GRID, symbol="none", sampling="lttb", lineStyle={"width": 1.5},
                               areaStyle={"opacity": 0.25}, markLine=now_mark())], value_axis("W")),
         # negative while it charges
-        ("Batterie", [area("Batterie", BATT, BATTERY_GREEN, markLine=now_mark())], value_axis("W"))]
+        ("Batterie", [area("Batterie", BATT, BATTERY_GREEN, markLine=now_mark())], value_axis("W")),
+        ([("Wärmepumpe: Heizung", HP_ORANGE), ("Warmwasser", DHW_C)],
+         [run_area("Heizung", "espaltherma_electrical_power_space", HP_ORANGE, markLine=now_mark()),
+          run_area("Warmwasser", "espaltherma_electrical_power_dhw", DHW_C, markPoint=dhw_peak)],
+         value_axis("W", splitNumber=3))]
     grid_index = sum(len(p[1]) for p in power[:2])
-    bands = [run_band("Wärmepumpe", [("Heizung", "espaltherma_electrical_power_space", HP_ORANGE),
-                                     ("Warmwasser", "espaltherma_electrical_power_dhw", DHW_C)],
-                      display=[("Wärmepumpe: Heizung", HP_ORANGE), ("Warmwasser", DHW_C)]),
-             *[run_band(GEN_DE[t], [(GEN_DE[t], p + "_power", c)]) for p, t, c in FLOW_APPLIANCES]]
+    bands = [run_band(GEN_DE[t], p + "_power", c) for p, t, c in FLOW_APPLIANCES]
     return stacked_chart(power + bands, height, visual_map=sign_colors(grid_index), band_gap=24, future=REST_OF_DAY)
 
 
