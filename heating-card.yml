@@ -250,7 +250,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 23, 2026, 3:15:43 PM
+timestamp: Dec 23, 2026, 3:39:27 PM
 component: oh-card
 config:
   title: Heating & Hot Water
@@ -2626,8 +2626,16 @@ slots:
                 config:
                   for: phase
                   sourceType: array
-                  in: '=(((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').t
-                    || [])'
+                  in: '=((ps) => ps.map((q) => q.concat([q[5] > 0 && ps.every((o) => o[0] !== q[0] || o[1] === q[1] || Math.abs(o[5]
+                    - q[5]) >= 21)])))(((ps) => ps.map((q) => q.concat([q[0] === ''d'' ? Math.max(48, Math.min(300, (38 +
+                    Math.min(1440, Math.max(0, (q[1] + q[2]) / 2)) / 1440 * 274))) : ((l, r) => l > r ? -99 : Math.max(l,
+                    Math.min(r, Math.max(48, Math.min(300, (38 + Math.min(1440, Math.max(0, (q[1] + q[2]) / 2)) / 1440 * 274))))))(ps.filter((o)
+                    => o[0] === ''d'' && o[1] < q[1]).reduce((m, o) => Math.max(m, (38 + Math.min(1440, Math.max(0, o[2]))
+                    / 1440 * 274) + 11, Math.max(48, Math.min(300, (38 + Math.min(1440, Math.max(0, (o[1] + o[2]) / 2)) /
+                    1440 * 274))) + 21), 0), ps.filter((o) => o[0] === ''d'' && o[1] > q[1]).reduce((m, o) => Math.min(m,
+                    (38 + Math.min(1440, Math.max(0, o[1])) / 1440 * 274) - 11, Math.max(48, Math.min(300, (38 + Math.min(1440,
+                    Math.max(0, (o[1] + o[2]) / 2)) / 1440 * 274))) - 21), 999))])))((((s) => s.charAt(0) === ''{'' ? JSON.parse(s)
+                    : {})(items[props.heatpumpRunPhases].state || '''').t || [])))'
                   fragment: true
                 slots:
                   default:
@@ -2660,9 +2668,7 @@ slots:
                       rx: 1.5
                   - component: text
                     config:
-                      x: =(Math.max(48, Math.min(300, (38 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 274) + ((38
-                        + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 274) - (38 + Math.min(1440, Math.max(0, loop.phase[1]))
-                        / 1440 * 274)) / 2))).toFixed(1)
+                      x: =(loop.phase[5]).toFixed(1)
                       y: '=((126 - (loop.phase[4]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
                         || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
                         || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) - 4).toFixed(1)'
@@ -2671,16 +2677,11 @@ slots:
                       font-size: 9
                       font-weight: '700'
                       text-anchor: middle
-                      visible: '=(loop.phase[0] === ''d'' || (((38 + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 274)
-                        - (38 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 274)) >= 10 && (((s) => s.charAt(0) ===
-                        ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').t || []).every((q) => q[0]
-                        !== loop.phase[0] || q[1] === loop.phase[1] || Math.abs(q[1] + q[2] - loop.phase[1] - loop.phase[2])
-                        / 2 / 1440 * 274 >= 21)))'
+                      visible: =(loop.phase[0] === 'd' || (((38 + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 274)
+                        - (38 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 274)) >= 10 && loop.phase[6]))
                   - component: text
                     config:
-                      x: =(Math.max(48, Math.min(300, (38 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 274) + ((38
-                        + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 274) - (38 + Math.min(1440, Math.max(0, loop.phase[1]))
-                        / 1440 * 274)) / 2))).toFixed(1)
+                      x: =(loop.phase[5]).toFixed(1)
                       y: '=((126 - (loop.phase[3]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
                         || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
                         || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) + ((((loop.phase[3]) / (2 *
@@ -2699,20 +2700,18 @@ slots:
                       font-weight: '600'
                       text-anchor: middle
                       visible: '=(loop.phase[0] === ''d'' || (((38 + Math.min(1440, Math.max(0, loop.phase[2])) / 1440 * 274)
-                        - (38 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 274)) >= 10 && (((s) => s.charAt(0) ===
-                        ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').t || []).every((q) => q[0]
-                        !== loop.phase[0] || q[1] === loop.phase[1] || Math.abs(q[1] + q[2] - loop.phase[1] - loop.phase[2])
-                        / 2 / 1440 * 274 >= 21))) && ((((loop.phase[3]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ?
-                        JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').t || []).concat((((s) => s.charAt(0)
-                        === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').y || [])).reduce((m,
-                        p) => Math.max(m, p[4]), 1) / 2)) * 110) >= 12 && ((38 + Math.min(1440, Math.max(0, loop.phase[2]))
-                        / 1440 * 274) - (38 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 274)) >= 22) || ((loop.phase[4])
+                        - (38 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440 * 274)) >= 10 && loop.phase[6])) && ((((loop.phase[3])
                         / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
                         || '''').t || []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
-                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) - ((loop.phase[3]) / (2 * Math.ceil((((s)
-                        => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').t ||
-                        []).concat((((s) => s.charAt(0) === ''{'' ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state
-                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) >= 11)'
+                        || '''').y || [])).reduce((m, p) => Math.max(m, p[4]), 1) / 2)) * 110) >= 12 && ((38 + Math.min(1440,
+                        Math.max(0, loop.phase[2])) / 1440 * 274) - (38 + Math.min(1440, Math.max(0, loop.phase[1])) / 1440
+                        * 274)) >= 22) || ((loop.phase[4]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s)
+                        : {})(items[props.heatpumpRunPhases].state || '''').t || []).concat((((s) => s.charAt(0) === ''{''
+                        ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').y || [])).reduce((m, p) => Math.max(m,
+                        p[4]), 1) / 2)) * 110) - ((loop.phase[3]) / (2 * Math.ceil((((s) => s.charAt(0) === ''{'' ? JSON.parse(s)
+                        : {})(items[props.heatpumpRunPhases].state || '''').t || []).concat((((s) => s.charAt(0) === ''{''
+                        ? JSON.parse(s) : {})(items[props.heatpumpRunPhases].state || '''').y || [])).reduce((m, p) => Math.max(m,
+                        p[4]), 1) / 2)) * 110) >= 11)'
           - component: div
             config:
               style:

@@ -3449,8 +3449,9 @@ def mean_area():
     air in a light shade of its purpose's colour (MEAN_AIR), so each area is the phase's energy. Yesterday's phases
     stand behind as dashed outlines at their times; the scale is an even number of kW, written in W, up to the highest
     heat of today's and yesterday's phases, with a line at its half. A phase's heat in whole watts stands above it where
-    it is 10 wide and clear of the next one's, or hot water (a narrow run, but above its neighbours), its electricity
-    inside its band where it fits, else just above it while the heat from the air leaves room there. Two oh-repeaters
+    it is 10 wide and clear of the next one's, or hot water (a narrow run, but above its neighbours), a heating's beside
+    a charge moved aside from it, or left out between two charges without room for it, its electricity inside its band
+    where it fits, else just above it while the heat from the air leaves room there. Two oh-repeaters
     draw the phases: a fragment adds no element, so their rects stand right in the svg, the card stays small and takes
     any number of phases. Below, a legend with each purpose's hours of the day. A tap opens the quick popup with the
     means and hours per day of the month."""
@@ -3476,24 +3477,36 @@ def mean_area():
         kids += [svg("line", x1=xx, x2=xx, y1=base, y2=base + 3, stroke=grey(0.6), **{"stroke-width": 0.8}),
                  svg_text(xx, base + 12, f"{hour} h" if hour == 24 else str(hour), 8,
                           anchor="end" if hour == 24 else "middle", opacity="0.6")]
-    repeat = lambda name, day, parts: comp("oh-repeater", {  # noqa: E731
-        "for": name, "sourceType": "array", "in": f"={run_phases(day)}", "fragment": True}, default=parts)
+    repeat = lambda name, phases, parts: comp("oh-repeater", {  # noqa: E731
+        "for": name, "sourceType": "array", "in": phases, "fragment": True}, default=parts)
     p = "loop.past"  # yesterday's phases, behind today's
-    kids.append(repeat("past", "y", [svg(
+    kids.append(repeat("past", f"={run_phases('y')}", [svg(
         "rect", x=at(at_min(f"{p}[1]")), y=at(y(f"{p}[4]")), width=at(f"{at_min(f'{p}[2]')} - {at_min(f'{p}[1]')}"),
         height=at(high(f"{p}[4]")), fill="none", stroke="currentColor",
         **{"stroke-width": 0.8, "stroke-dasharray": "3 2", "stroke-opacity": "0.55"})]))
+    # each of today's phases with where its labels stand, [5], and whether that is clear of its purpose's others, [6]: a
+    # label in watts is up to 21 wide. In its phase's middle, a heating's beside a hot-water charge moved aside until it
+    # clears the charge's bar and label (user, 2026-12-23: "2215" and "1447" stood too close); without room for it
+    # between two charges off the drawing (-99) and not shown
+    middle = lambda q: (f"Math.max({x0 + 10}, Math.min({x1 - 12}, "  # noqa: E731
+                        f"{at_min(f'({q}[1] + {q}[2]) / 2')}))")
+    charges = lambda side: f"ps.filter((o) => o[0] === 'd' && o[1] {side} q[1])"  # noqa: E731
+    left = (f"{charges('<')}.reduce("
+            f"(m, o) => Math.max(m, {at_min('o[2]')} + 11, {middle('o')} + 21), 0)")
+    right = (f"{charges('>')}.reduce("
+             f"(m, o) => Math.min(m, {at_min('o[1]')} - 11, {middle('o')} - 21), 999)")
+    placed = (f"((ps) => ps.map((q) => q.concat([q[0] === 'd' ? {middle('q')} : ((l, r) => l > r ? -99 : "
+              f"Math.max(l, Math.min(r, {middle('q')})))({left}, {right})])))({run_phases('t')})")
+    placed = (f"=((ps) => ps.map((q) => q.concat([q[5] > 0 && ps.every((o) => o[0] !== q[0] || o[1] === q[1] || "
+              f"Math.abs(o[5] - q[5]) >= 21)])))({placed})")
     p = "loop.phase"
     x, w = at_min(f"{p}[1]"), f"({at_min(f'{p}[2]')} - {at_min(f'{p}[1]')})"
     color = f"={p}[0] === 'd' ? '{DHW_C}' : '{SPACE_C}'"
-    mid = f"Math.max({x0 + 10}, Math.min({x1 - 12}, {x} + {w} / 2))"
+    mid = f"{p}[5]"
     band = high(f"{p}[3]")
     inside = f"({band} >= 12 && {w} >= 22)"
-    # a label in watts is up to 21 wide: none where the next phase of the purpose has its middle nearer than that
-    apart = (f"{run_phases('t')}.every((q) => q[0] !== {p}[0] || q[1] === {p}[1] || "
-             f"Math.abs(q[1] + q[2] - {p}[1] - {p}[2]) / 2 / 1440 * {pw} >= 21)")
-    labelled = f"({p}[0] === 'd' || ({w} >= 10 && {apart}))"
-    kids.append(repeat("phase", "t", [
+    labelled = f"({p}[0] === 'd' || ({w} >= 10 && {p}[6]))"
+    kids.append(repeat("phase", placed, [
         svg("rect", x=at(x), y=at(y(f"{p}[4]")), width=at(w), height=at(high(f"{p}[4]")), fill=color, rx=1.5,
             **{"fill-opacity": str(MEAN_AIR)}),
         svg("rect", x=at(x), y=at(y(f"{p}[3]")), width=at(w), height=at(band), fill=color, rx=1.5),
