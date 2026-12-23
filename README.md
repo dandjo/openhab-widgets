@@ -49,7 +49,7 @@ number formats come from the items.
 | `flow-node` | – |
 | `grid-peaks-month` | – |
 | `ground-floor-quick` | – |
-| `heating-card` | `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup` |
+| `heating-card` | `flow-node`, `heatpump-means-quick`, `heatpump-tank-quick`, `item-popup`, `trip-popup` |
 | `heatpump-card` | `boost-pill`, `flow-node`, `ground-floor-quick`, `heatpump-circuit-quick`, `heatpump-control-quick`, `heatpump-cop-quick`, `heatpump-electric-quick`, `heatpump-heat-quick`, `heatpump-indoor-quick`, `heatpump-outdoor-quick`, `heatpump-refrigerant-quick`, `heatpump-tank-quick`, `heatpump-valve-quick`, `item-popup`, `pill-slider`, `pill-switch`, `state-bar`, `switch-row`, `trip-popup`, `upper-floor-quick`, `value-tile` |
 | `heatpump-circuit-quick` | `pill-slider` |
 | `heatpump-control-quick` | `boost-pill`, `pill-slider`, `pill-switch`, `state-bar`, `switch-row` |
@@ -328,37 +328,38 @@ by its temperature and a badge for where its heat comes from (the booster heater
 the compressor charges the tank); the heat pump as the energy flow's node with its mode badge, filled while the heat
 pump's own measured circuit draws, its red bolt only for the backup heater in the wall unit (the tank's booster heater
 shows on the tank), its ring as in the energy flow, whole while it draws and filling towards the expected end of a
-hot-water charge, while the setpoint pill gives way to the time left, as a Miele machine's, and a line names the end.
-Each tile's pill holds the temperature, the tank's and the leaving water's, filled in the tile's colour while hot water
-or heating is switched on, outlined while off, beside a tinted pill with the setpoint and a small target icon; a tap
-opens the heat pump's page of my installation. Below them today's electricity and heat of the heat pump as two rings of
-space heating, DHW and standby in small cards, the total inside, beside each the parts' shares in per cent (hovering a
-part lifts it everywhere) and today against yesterday at this time in a pill (the difference in kWh), and today's COPs
-of space heating, DHW and in total in one row as rings like the energy flow's self-consumption, each with yesterday's
-whole day's COP in a pill under its title, green or orange once today has a base; a tap on one opens the item popup with
-that COP large inside its ring, beside it today's heat and electricity it is the ratio of and yesterday's whole day, and
-its course over the day. Under them the day's run phases on a clock axis (hot water while the heat pump makes hot water,
-space heating while the heating is switched on otherwise): each a rectangle from its start to its end, as high as its
-mean heat, its mean electricity a solid band at its foot and the heat from the air a light shade above it, so each area
-is the phase's energy; yesterday's phases as dashed outlines behind them. The phases come as JSON from the rule in
+hot-water charge, during which it says so in place of its setpoint. The charge has a strip across both tiles: the time
+left, a bar filling towards the end, since when it runs and when it will be done, or that the booster heater heats; a
+tap opens the tank's popup. Each tile's pill holds the temperature, the tank's and the leaving water's, filled in the
+tile's colour while hot water or heating is switched on, outlined while off, beside a tinted pill with the setpoint and
+a small target icon; a tap opens the heat pump's page of my installation. Below them the day as a sum in one tile,
+electricity × COP = heat: electricity and heat as rings of space heating, DHW and standby with the total inside, the
+day's COP between them, each over a pill against yesterday (the energies at this time in kWh, the COP yesterday's whole
+day), and the same sum in a row for space heating and for DHW, with the parts' kWh, their shares in per cent and their
+COPs (hovering a part lifts it everywhere); a tap on one opens the item popup with that COP large inside its ring,
+beside it today's heat and electricity it is the ratio of and yesterday's whole day, and its course over the day. Under
+them the day's run phases on a clock axis (hot water while the heat pump makes hot water, space heating while the
+heating is switched on otherwise): each a rectangle from its start to its end, as high as its mean heat, its mean
+electricity a solid band at its foot and the heat from the air a light shade above it, so each area is the phase's
+energy; yesterday's phases as dashed outlines behind them. The phases come as JSON from the rule in
 [`scripts/openhab-ui/applied/hp_run_phases.py`](scripts/openhab-ui/applied/hp_run_phases.py), which works them out every
 five minutes from the day counters. A tap opens a popup with today's means and hours over the means and the hours per
-day of the month. While the tank charges or the heating runs, a line under its tile says since when. A round badge right
-of each tile's pills counts today's compressor runs in the tile's mode: every stretch of 2 minutes or more in which the
-compressor runs with the three-way valve on that side, so a charge that takes over a running heating run counts for hot
-water (the restarts of a defrost do not count), outlined in the tile's colour, grey at none; while the cycle guard of my
-installation holds back the next start after a stop (it lowers the leaving water setpoint until the return water has
-cooled well below the heating curve, so that the run after it lasts), a line under the heating tile says so. The
-screenshots show it with the heat pump card's demo values.
+day of the month. While the heating runs, a line under its tile says since when, on the tank's until the strip shows. A
+round badge right of each tile's pills counts today's compressor runs in the tile's mode: every stretch of 2 minutes or
+more in which the compressor runs with the three-way valve on that side, so a charge that takes over a running heating
+run counts for hot water (the restarts of a defrost do not count), outlined in the tile's colour, grey at none; while
+the cycle guard of my installation holds back the next start after a stop (it lowers the leaving water setpoint until
+the return water has cooled well below the heating curve, so that the run after it lasts), a line under the heating tile
+says so. The screenshots show it with the heat pump card's demo values.
 
-Needs `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup`.
+Needs `flow-node`, `heatpump-means-quick`, `heatpump-tank-quick`, `item-popup`, `trip-popup`.
 
 ![Heating and hot water](screenshots/heating-card.png)
 
 ![Heating and hot water in dark mode](screenshots/heating-card-dark.png)
 
 <details>
-<summary>40 props</summary>
+<summary>41 props</summary>
 
 | Prop | Item | Item type |
 |---|---|---|
@@ -370,10 +371,10 @@ Needs `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup`.
 | `heatpumpInvFrequency` | ESPAltherma Inverter Frequency | Number:Frequency |
 | `heatpumpDefrostOperaton` | ESPAltherma Defrost Operation | Switch |
 | `heatpumpDhwPower` | Pyaltherma DHW Power | Switch |
-| `heatpumpDhwEta` | Heatpump DHW Done At | DateTime |
-| `heatpumpDhwSince` | Heatpump DHW Charging Since | DateTime |
 | `heatpumpDhwSetpoint` | ESPAltherma DHW Setpoint | Number:Temperature |
 | `heatpumpStartsDhwToday` | Heatpump DHW Runs Today | Number |
+| `heatpumpDhwEta` | Heatpump DHW Done At | DateTime |
+| `heatpumpDhwSince` | Heatpump DHW Charging Since | DateTime |
 | `heatpumpPower` | ESPAltherma Electrical Power | Number:Power |
 | `heatpumpBuhStep1Mode` | ESPAltherma Backup Heater (BUH) Step 1 Mode | Switch |
 | `heatpumpBuhStep2Mode` | ESPAltherma Backup Heater (BUH) Step 2 Mode | Switch |
@@ -384,17 +385,18 @@ Needs `flow-node`, `heatpump-means-quick`, `item-popup`, `trip-popup`.
 | `heatpumpStartsHeatingToday` | Heatpump Heating Runs Today | Number |
 | `heatpumpHeatingSince` | Heatpump Heating Running Since | DateTime |
 | `heatpumpCycleLock` | Heatpump Cycle Guard Lock | Number |
+| `heatpumpBshPower` | ESPAltherma Electrical Power Booster Heater | Number:Power |
 | `heatpumpEnergyToday` | ESPAltherma Energy Today | Number:Energy |
 | `heatpumpEnergySpaceToday` | ESPAltherma Energy Space Today | Number:Energy |
 | `heatpumpEnergyDhwToday` | ESPAltherma Energy DHW Today | Number:Energy |
 | `heatpumpEnergyStandbyToday` | ESPAltherma Energy Standby Today | Number:Energy |
 | `tileHistory` | Tile history | String |
+| `heatpumpDcop` | ESPAltherma DCOP | Number |
 | `heatpumpHeatingEnergyToday` | ESPAltherma Heating Energy Today | Number:Energy |
 | `heatpumpHeatingEnergySpaceToday` | ESPAltherma Heating Energy Space Today | Number:Energy |
 | `heatpumpHeatingEnergyDhwToday` | ESPAltherma Heating Energy DHW Today | Number:Energy |
 | `heatpumpDcopSpace` | ESPAltherma DCOP Space | Number |
 | `heatpumpDcopDhw` | ESPAltherma DCOP DHW | Number |
-| `heatpumpDcop` | ESPAltherma DCOP | Number |
 | `heatpumpRunPhases` | Heat Pump Run Phases Today and Yesterday | String |
 | `dailyHeatpumpSpaceHours` | Heat Pump Heating Hours Daily | Number:Time |
 | `dailyHeatpumpDhwHours` | Heat Pump Hot Water Hours Daily | Number:Time |
@@ -1458,7 +1460,7 @@ values, for voltages. Given `curve`, a String item holding the heating curve my 
 present point (`item` the outdoor mean, `item2` the setpoint). Given `ring`, the value stands large inside a ring
 filled in the colour up to the value / `ring`, `caption` small under it, as the plug card shows a device; beside it the
 items `fact1` and `fact2` under their names with one decimal, and given `history` (the item the rule tile_history
-writes) the value's whole day yesterday. My heating card's COP tiles open it so (`ring: 6`, the day's heat and
+writes) the value's whole day yesterday. My heating card's COPs open it so (`ring: 6`, the day's heat and
 electricity as the facts), with `positive`, which leaves values of 0 and below out of the course (a day's COP before
 the day's first run), and `today`, which shows the calendar day instead of the last 24 hours.
 Open it from any link with `action: popup`, `actionModal:

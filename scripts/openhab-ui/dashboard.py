@@ -2891,7 +2891,7 @@ TANK_EMPTY = 20
 DHW_MODE = f"items.{HPX['valve']}.state === 'DHW'"
 # the tank's charge: since when (rule heatpump_run_since) and when it will end (rule heatpump_dhw_eta, from the charge's
 # 10th minute on, else UNDEF); the heat pump's ring in the energy flow and in the heating card fills towards that end
-# (user, 2026-10-04), the minutes left go under the heating tile
+# (user, 2026-10-04), the minutes left stand in the heating card's strip (dhw_strip())
 DHW_SINCE, DHW_ETA = "heatpump_dhw_since", "heatpump_dhw_eta"
 DHW_ETA_OK = (f"(items.{DHW_ETA}.state !== 'UNDEF' && items.{DHW_ETA}.state !== 'NULL' && "
               f"items.{DHW_SINCE}.state !== 'UNDEF' && items.{DHW_SINCE}.state !== 'NULL')")
@@ -3365,15 +3365,10 @@ def part_shares(total, parts):
     return out
 
 
-def split_ring(title, total_item, parts, better, named=False):
-    """Today's energy as a ring of its parts (key, name, value expression, colour) in a small card, as the COPs' rings
-    under it stand (user, 2026-11-09: rings, after pies with their shares written in looked bad): each part an arc in
-    its colour, clockwise from the top, PART_GAP apart, the total inside; beside it the title, each part's share in
-    per cent behind a dot in its colour (from 1 %), with its name and kWh where named (no legend names them), and the
-    pill against yesterday. An arc's tooltip names the part with its kWh; hovering an arc or a share lifts that part
-    wherever its key stands in the hover group (hover_group()). Grey while nothing counts yet."""
-    total = num(total_item)
-    split = part_shares(total, parts)
+def parts_ring(total, split, size=66):
+    """A day's energy (total, a value expression in kWh) as a ring of its parts (part_shares()): each an arc in its
+    colour, clockwise from the top, PART_GAP apart, the total inside; an arc's tooltip names the part with its kWh,
+    hovering it lifts the part wherever its key stands in the hover group (hover_group()). Grey while nothing counts."""
     arcs = []
     for key, name, value, color, share, before in split:
         # its own transform lifts it, so the turn to the top sits on the group around the arcs
@@ -3384,13 +3379,23 @@ def split_ring(title, total_item, parts, better, named=False):
                            "stroke-dasharray": f"=Math.max(0, {share} - ({share} < 99.9 ? {PART_GAP} : 0))"
                                                f".toFixed(2) + ' 100'",
                            "stroke-dashoffset": f"=(-({before} + {PART_GAP / 2})).toFixed(2)"}))
-    ring_ = svg("svg", [svg("circle", cx=25, cy=25, r=20, fill="none", stroke="rgba(127, 127, 127, 0.25)",
-                            visible=f"={total} <= 0", **{"stroke-width": 7}),
-                        svg("g", arcs, transform="rotate(-90 25 25)"),
-                        svg_text(25, 26.5, f"={fixed(total, 1)}", 11, "700"),
-                        svg_text(25, 34, "kWh", 6, opacity="0.6")],
-                viewBox="0 0 50 50", width=66, height=66,
-                style={"display": "block", "flex": "0 0 auto", "overflow": "visible"})
+    return svg("svg", [svg("circle", cx=25, cy=25, r=20, fill="none", stroke="rgba(127, 127, 127, 0.25)",
+                           visible=f"={total} <= 0", **{"stroke-width": 7}),
+                       svg("g", arcs, transform="rotate(-90 25 25)"),
+                       svg_text(25, 26.5, f"={fixed(total, 1)}", 11, "700"),
+                       svg_text(25, 34, "kWh", 6, opacity="0.6")],
+               viewBox="0 0 50 50", width=size, height=size,
+               style={"display": "block", "flex": "0 0 auto", "overflow": "visible"})
+
+
+def split_ring(title, total_item, parts, better, named=False):
+    """Today's energy as a ring of its parts (key, name, value expression, colour; parts_ring()) in a small card
+    (user, 2026-11-09: rings, after pies with their shares written in looked bad); beside it the title, each part's
+    share in per cent behind a dot in its colour (from 1 %), with its name and kWh where named (no legend names them),
+    and the pill against yesterday; hovering a share lifts its part as hovering its arc does."""
+    total = num(total_item)
+    split = part_shares(total, parts)
+    ring_ = parts_ring(total, split)
     # a name as a literal of its own, which the repository's English texts translate whole
     text = (lambda name, value, share: f"=Math.round({share}) + ' % ' + '{name}' + ' · ' + {fixed(value, 1)} + ' kWh'"
             ) if named else (lambda name, value, share: f"=Math.round({share}) + ' %'")
@@ -3414,38 +3419,12 @@ def split_ring(title, total_item, parts, better, named=False):
 # the electricity each day's COP is a ratio of: its pill shows where yesterday's had a base, coloured once today's has
 COP_BASE = {"espaltherma_dcop": "espaltherma_energy_today", "espaltherma_dcop_space": "espaltherma_energy_space_today",
             "espaltherma_dcop_dhw": "espaltherma_energy_dhw_today"}
-# the value a day's COP fills its ring at, in its tile and its popup
+# the value a day's COP fills its ring at in its popup
 COP_FULL = 6
 # the heat each day's COP is the ratio of, beside its electricity (COP_BASE) in its popup
 COP_HEAT = {"espaltherma_dcop": "espaltherma_heating_energy_today",
             "espaltherma_dcop_space": "espaltherma_heating_energy_space_today",
             "espaltherma_dcop_dhw": "espaltherma_heating_energy_dhw_today"}
-
-
-def cop_tile(title, item, color, width="100%", name=None):
-    """A day's COP as Eigenverbrauch and Autarkie stand under the energy flow, the ring the same size at the same
-    width: a small card with a ring filled up to 6, the value inside, the title and heute beside it; width is the
-    drawing's width in the card; a tap opens the item popup with the COP and its course over the day, titled name
-    (user, 2026-10-15; before, the heat pump's page)."""
-    value = num(item)
-    length = round(2 * math.pi * 22, 2)
-    ring = svg("svg", [svg("circle", cx=24, cy=25, r=22, **stroke(5, "#9e9e9e", **{"stroke-opacity": "0.25"})),
-                       svg("circle", cx=24, cy=25, r=22, transform="rotate(-90 24 25)",
-                           **stroke(5, color, **{"stroke-dasharray":
-                                                  f"=({length} * Math.min(1, {value} / {COP_FULL})).toFixed(1) + ' {length}'"})),
-                       svg_text(24, 30, f"={value} > 0 ? {fixed(value, 1)} : '–'", 13, "700"),
-                       # title, heute and yesterday's whole day's COP in a pill, as one block in the ring's vertical
-                       # middle, as the energy flow's tiles (user, 2026-10-06; yesterday's whole day since 2026-11-11)
-                       svg_text(56, 13, title, 12, anchor="start", opacity="0.7"),
-                       svg_text(56, 29, "heute", 11, anchor="start", opacity="0.5"),
-                       svg_pill(56, 34, *day_value_change(item, 1, base=COP_BASE.get(item)))],
-               viewBox="0 0 150 50", width="100%", style={"display": "block", "overflow": "visible", "max-width": "170px",
-                                                          "width": width})
-    link = comp("oh-link", {**item_modal(item, name or title, color),
-                            "style": {"position": "absolute", "inset": "0", "display": "block", "border-radius": "12px"}})
-    return div([div([ring], **{"position": "relative", "min-width": "0", "flex": "1 1 auto"}), link],
-               **{"position": "relative", "overflow": "hidden", "padding": "8px 10px", "border-radius": "12px",
-                  "background": TILE_BG, "min-width": "0", "display": "flex", "align-items": "center"})
 
 
 MEAN_AIR = 0.35  # the heat from the air: its purpose's colour at this opacity (the card's chart, the bars per day)
@@ -3462,7 +3441,7 @@ def run_phases(day):
 
 
 def mean_area():
-    """The day's run phases under the heating card's COPs, each at its time of day with its mean powers (user,
+    """The day's run phases under the heating card's sum of the day, each at its time of day with its mean powers (user,
     2026-12-01: the x axis the real time of the modes, "Ø je Laufphase"; the fifth of five proposals, "Fläche =
     Energie", chosen earlier that day, had put a rectangle per purpose, as wide as its hours, side by side from
     midnight): a 24-hour axis with a rectangle for each phase of RUN_PHASES (applied/hp_run_phases.py) from its start
@@ -3545,9 +3524,6 @@ def mean_area():
                   "background": TILE_BG, "min-width": "0", "margin-top": "8px"})
 
 
-legend_dot = lambda name, c: keyed(f"item k k-{name.lower()}", [
-    div([], **{"width": "10px", "height": "10px", "border-radius": "3px", "background": c}),
-    label(name, **{"font-size": "12px", "opacity": "0.75"})], style={"display": "flex", "align-items": "center", "gap": "5px"})
 def hp_stats():
     """The figures above the drawing, built with it, as their tiles link to quick popups; a row across the card's
     whole width, as the energy flow's tiles under its star (user, 2026-10-05); the powers as power_fmt() writes them
@@ -3562,27 +3538,79 @@ def hp_stats():
                   "font-size": "14px", "container-type": "inline-size"})
 
 
-def hp_day_split():
-    """Today's electricity and heat of the heat pump, each a ring of space heating, hot water and standby in a small
-    card titled with "heute" (split_ring(); user, 2026-11-09: rings instead of the bars), side by side, one over the
-    other where the card is too narrow for two (a phone) so their texts keep their room, with their legend; hovering a
-    part lifts it, the same part in the other ring and its legend entry, as in Consumption Today."""
-    # the chips against yesterday in kWh, as Verbrauch heute (user, 2026-10-07)
-    parts = lambda *spec: [(name.lower(), name, num(item), color) for name, item, color in spec]
-    rings = div([split_ring("Electricity Today", "espaltherma_energy_today",
-                            parts(("Heizung", "espaltherma_energy_space_today", SPACE_C),
-                                  ("Warmwasser", "espaltherma_energy_dhw_today", DHW_C),
-                                  ("Standby", "espaltherma_energy_standby_today", STANDBY_C)), "less"),
-                 split_ring("Heat Today", "espaltherma_heating_energy_today",
-                            parts(("Heizung", "espaltherma_heating_energy_space_today", SPACE_C),
-                                  ("Warmwasser", "espaltherma_heating_energy_dhw_today", DHW_C)), "more")],
-                **{"display": "grid", "gap": "8px", "margin-bottom": "10px",
-                   "grid-template-columns": "repeat(auto-fit, minmax(225px, 1fr))"})
-    return [hover_group([
-        rings,
-        div([legend_dot("Heizung", SPACE_C), legend_dot("Warmwasser", DHW_C), legend_dot("Standby", STANDBY_C)],
-            **{"display": "flex", "gap": "14px", "margin": "0 0 14px"})],
-        [("heizung", SPACE_C), ("warmwasser", DHW_C), ("standby", STANDBY_C)])]
+def hp_day_sum():
+    """Today's electricity times the day's COP is today's heat, in one tile (user, 2026-12-23, the first of four looks:
+    "1, Streifen"; before, a small card per ring, a legend and a card per COP): electricity and heat as rings of space
+    heating, hot water and standby (parts_ring()) with the COP between them, each over its pill against yesterday; under
+    them the same sum per purpose, its kWh and share on the sides and its COP in the middle, whose dot names the rings'
+    colours; standby, electricity without heat, in a line of its own from 1 % on. Hovering a part lifts it everywhere.
+    A tap on a COP opens its popup with its course over the day (user, 2026-10-15), named as the heat pump page does."""
+    energy, heat_ = "espaltherma_energy_today", "espaltherma_heating_energy_today"
+    purposes = [("heizung", "Heizung", SPACE_C, "space", "Tages-COP Heizung"),
+                ("warmwasser", "Warmwasser", DHW_C, "dhw", "Tages-COP Warmwasser")]
+    standby = num("espaltherma_energy_standby_today")
+    column = {"display": "flex", "flex-direction": "column", "align-items": "center", "min-width": "0"}
+
+    def side(title, item, better, *more):
+        prefix = item.removesuffix("_today")
+        parts = [(key, name, num(f"{prefix}_{part}_today"), color) for key, name, color, part, _ in purposes]
+        # on a phone the pill is as wide as its column and leaves out the unit, which the ring above it names
+        text, cls, seen = day_change(item, better)
+        return div([label(title, **VT_TITLE), parts_ring(num(item), part_shares(num(item), [*parts, *more]), 92),
+                    vt_chip(f"={NARROW} ? ({text[1:]}).replace(' kWh', '') : ({text[1:]})", cls, seen)],
+                   **column, gap="4px")
+
+    cop = lambda item: f"={num(item)} > 0 ? {fixed(num(item), 1)} : '–'"  # noqa: E731
+    link = lambda item, name, color: comp("oh-link", {  # noqa: E731
+        **item_modal(item, name, color),
+        "style": {"position": "absolute", "inset": "0", "display": "block", "border-radius": "8px"}})
+    sign = lambda char: label(f"='{char}'", **{"font-size": "20px", "opacity": "0.5"})  # noqa: E731
+    total = "espaltherma_dcop"
+    big = div([sign("×"), label(cop(total), **{"font-size": "28px", "font-weight": "700", "line-height": "1.1",
+                                               "color": f"={VT_DARK} ? '#81c784' : '#2e7d32'"}),
+               sign("="), link(total, "Tages-COP", COP_C)],
+              **{"position": "relative", "display": "flex", "align-items": "center", "align-self": "stretch",
+                 "justify-content": "space-between", "min-height": "92px"})
+    cells = [side("Electricity Today", energy, "less", ("standby", "Standby", standby, STANDBY_C)),
+             div([label("COP heute", **VT_TITLE), big, vt_chip(*day_value_change(total, 1, base=COP_BASE[total]))],
+                 **column, gap="4px"),
+             side("Heat Today", heat_, "more")]
+
+    dot = lambda color: div([], **{"width": "8px", "height": "8px", "border-radius": "50%",  # noqa: E731
+                                   "background": color, "flex": "0 0 auto"})
+    share_of = lambda part, whole: (f"({num(whole)} > 0 ? "  # noqa: E731
+                                    f"Math.min(100, Math.round(100 * {part} / {num(whole)})) : 0)")
+    small = {"font-size": "11px", "opacity": "0.75"}
+    place = {"margin": "0", "padding": "2px 0"}  # over the hover group's own
+
+    def amount(key, item, whole):
+        return keyed(f"item k k-{key}", [
+            label(f"={fixed(num(item), 1)} + ' kWh'", **{"font-size": "13px", "font-weight": "600",
+                                                         "white-space": "nowrap"}),
+            label(f"={share_of(num(item), whole)} + ' %'", **small)], style={**column, **place})
+
+    for key, name, color, part, popup in purposes:
+        item = f"espaltherma_dcop_{part}"
+        text, cls, seen = day_value_change(item, 1, base=COP_BASE[item])
+        cells += [
+            amount(key, f"espaltherma_energy_{part}_today", energy),
+            keyed(f"item k k-{key}", [
+                div([dot(color), label(name, **{"font-size": "12px"}),
+                     label(cop(item), **{"font-size": "13px", "font-weight": "700"})],
+                    **{"display": "flex", "align-items": "center", "gap": "5px", "white-space": "nowrap"}),
+                label(text, seen, **{"font-size": "11px", "font-weight": "600", "white-space": "nowrap",
+                                     "color": "=" + cls_color(cls)}),
+                link(item, popup, color)], style={**column, **place, "position": "relative"}),
+            amount(key, f"espaltherma_heating_energy_{part}_today", heat_)]
+    idle = share_of(standby, energy)
+    cells.append(keyed("item k k-standby", [
+        dot(STANDBY_C), label(f"='Standby ' + {fixed(standby, 1)} + ' kWh · ' + {idle} + ' %'", **small)],
+        visible=f"={idle} >= 1", style={**place, "grid-column": "1 / -1", "display": "flex", "align-items": "center",
+                                        "justify-content": "center", "gap": "5px"}))
+    return hover_group([div(cells, **{"display": "grid", "gap": "8px 0", "grid-template-columns":
+                                      "minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr)"})],
+                       [("heizung", SPACE_C), ("warmwasser", DHW_C), ("standby", STANDBY_C)],
+                       **{"padding": "10px 12px", "border-radius": "12px", "background": TILE_BG, "min-width": "0"})
 
 
 def hp_box(x, y, w, h, radius):
@@ -5800,19 +5828,17 @@ def hp_device_icon(kind, tank_id="quickTank", loop_id="quickLoop"):
     return heat_icon([*drawing, *badges], orbit, defs)
 
 
-def heat_tile(icon, title, on, color, value, setpoint, dark, light, runtime=None, notes=(), countdown=None,
-              starts=None):
+def heat_tile(icon, title, on, color, value, setpoint, dark, light, runtime=None, notes=(), starts=None,
+              setpoint_off=None):
     """A tile like the appliances': the icon, the title, the temperature as a pill (user's variant E, 2026-10-03),
-    filled in the tile's colour while switched on, only outlined in it while off, and beside it the setpoint as a
-    tinted pill with a small target icon, as the dishwasher's remaining time; both pills the size of the appliances'
-    (user, 2026-10-04: 12 px, the outline inside the chip's size). dark and light: the setpoint's text colour in each
-    theme. runtime: (since item, what) for a line under them while a run lasts, 'Laden seit 18:05 · 35 min', in the
-    style of a Miele machine's program line; notes: (text, visible) expressions for further lines in its style;
-    starts: an item with today's compressor starts, for a round badge with the count right of the pills, hidden
-    while its count is unknown; countdown: (seconds, visible) expressions for a pill with a timer that stands in the
-    setpoint's place while
-    visible, as a Miele machine's remaining time (the heating tile during a hot-water charge). A tap opens the heat
-    pump's page, as in the energy flow."""
+    filled in the tile's colour while switched on, only outlined in it while off, and beside it the setpoint as a tinted
+    pill with a small target icon, as the dishwasher's remaining time; both pills the size of the appliances' (user,
+    2026-10-04: 12 px, the outline inside the chip's size). dark and light: the setpoint's text colour in each theme.
+    runtime: (since item, what, while) for a line under them while a run lasts and the expression while holds, 'Laden
+    seit 18:05 · 35 min', in the style of a Miele machine's program line; notes: (text, visible) expressions for further
+    lines in its style; starts: an item with today's compressor starts, for a round badge with the count right of the
+    pills, hidden while its count is unknown; setpoint_off: an expression, the setpoint left out while it holds. A tap
+    opens the heat pump's page, as in the energy flow."""
     temperature = label(value, **{"background": f"={on} ? '{color}' : 'transparent'",
                                   "color": f"={on} ? '#ffffff' : '{color}'", "border": f"1.5px solid {color}",
                                   "border-radius": PILL_R, "padding": "0.5px 8.5px", "font-size": "12px",
@@ -5823,11 +5849,8 @@ def heat_tile(icon, title, on, color, value, setpoint, dark, light, runtime=None
             "white-space": "nowrap"}
     target = div([comp("f7-icon", {"f7": "scope", "size": 13}), label(setpoint)], **pill)
     pills = [temperature, target]
-    if countdown:
-        secs, shown_ = countdown
-        target["config"]["visible"] = f"=!({shown_})"
-        pills.append(div([comp("f7-icon", {"f7": "timer", "size": 13}), label(f"={duration(None, secs)}")],
-                         visible=f"={shown_}", **pill))
+    if setpoint_off:
+        target["config"]["visible"] = f"=!({setpoint_off})"
     if starts:
         # today's compressor starts as a round badge right of the pills, as high as they are (22 px; user, 2026-10-11:
         # "das Badge ... rechts neben die Pillen"): outlined in the tile's colour, transparent, the number in the
@@ -5851,9 +5874,10 @@ def heat_tile(icon, title, on, color, value, setpoint, dark, light, runtime=None
         pills = [pills[0], last]
     lines = []
     if runtime:
-        since, what = runtime
+        since, what, shown = runtime
         minutes = f"dayjs().diff(dayjs(items.{since}.state), 'minute')"
-        lines = [(f"{what} + ' seit ' + dayjs(items.{since}.state).format('HH:mm') + ' · ' + {hm(minutes)}", ok(since))]
+        lines = [(f"{what} + ' seit ' + dayjs(items.{since}.state).format('HH:mm') + ' · ' + {hm(minutes)}",
+                  f"{shown} && {ok(since)}")]
     lines += list(notes)
     # the lines as one block, close together (user, 2026-10-06: the tile's gap between them was too wide), shown only
     # while one of them is, so an empty block adds no gap
@@ -5861,7 +5885,10 @@ def heat_tile(icon, title, on, color, value, setpoint, dark, light, runtime=None
                 visible="=" + " || ".join(f"({visible})" for _, visible in lines),
                 **{"display": "flex", "flex-direction": "column", "font-size": "12px", "line-height": "1.35",
                    "opacity": "0.75"}) if lines else None
-    return tile([icon, label(title, **TILE_TITLE), chips(*pills), *([block] if block else [])], "heatpump")
+    tile_ = tile([icon, label(title, **TILE_TITLE), chips(*pills), *([block] if block else [])], "heatpump")
+    # from the top, so the two icons stand at one height whatever lines stand under them (user, 2026-12-23)
+    tile_["config"]["style"]["justify-content"] = "flex-start"
+    return tile_
 
 
 def heat_specs():
@@ -5869,62 +5896,71 @@ def heat_specs():
     card with the source of its heat as a badge, its grey ring filled by its temperature, and the tank's temperature;
     the heat pump as its node in the energy flow with its badge (the red bolt only for the backup heater), its ring as
     the energy flow's (user, 2026-10-04): full while it draws, no share as what one would show was unclear, but filling
-    towards the tank's expected end while it charges, the end in a line under the tile; and the leaving water; on is
-    the switch for hot water and for heating. The charge's time left and end stand under the heat pump while it charges
-    the tank, under the tank while its booster heater heats it alone (user, 2026-10-06), as rule heatpump_dhw_eta
-    tells the two apart: the valve off hot water with the booster heater on. starts: today's compressor runs in the
-    tile's mode (rule heatpump_starts_today, user 2026-10-11, runs since 2026-10-19); while the cycle guard lifts the setpoint, a line
-    under the heating says by how much."""
+    towards the tank's expected end while it charges; and the leaving water; on is the switch for hot water and for
+    heating. The charge's time left and end stand in a strip under both tiles (dhw_strip(); user, 2026-12-23), which
+    then says since when, so the tank's tile does until then only; while the heat pump charges the tank, not its booster
+    heater alone (the valve off hot water with the booster heater on), the heating's tile says so in its setpoint's
+    place, as its temperature is then the water's into the tank. starts: today's compressor runs in the tile's mode
+    (rule heatpump_starts_today, user 2026-10-11, runs since 2026-10-19); while the cycle guard lifts the setpoint, a
+    line under the heating says by how much."""
     tank = hp_device_icon("tank", "heatTank")
     # the heating's badge: its red bolt only for the backup heater in the wall unit, filled by the heat pump's own
     # draw, not by the booster heater in the tank (user, 2026-10-04)
     pump = heat_icon([flow_node("heat-pump-split", (0, 0), num(HPX["power"]), frequency=num(HPX["hz"])),
                       *hp_mode_badges(0, 0, heaters=BUH_ON, running=f"{num(HPX['circuit'])} > {HP_ON}")],
                      hp_orbit((0, 0), HP_ORANGE, flowing(num(HP), HP_FLOW), DHW_PROGRESS))
-    # during a hot-water charge the time left in the setpoint's place, as a Miele machine's, and the end under it
-    # (user, 2026-10-04), on the tile of what charges the tank
-    bsh_alone = f"({BSH_ON} && !({DHW_MODE}))"
-    by_bsh, by_pump = f"({DHW_ETA_OK} && {bsh_alone})", f"({DHW_ETA_OK} && !{bsh_alone})"
-    charge = lambda shown: dict(countdown=(f"({DHW_LEFT}) * 60", shown),
-                                notes=[(f"'Warmwasserladung · fertig ' + {DHW_DONE}", shown)])
+    charging = f"({ok(DHW_SINCE)} && !({BSH_ON} && !({DHW_MODE})))"
+    heating_on = "items.pyaltherma_climate_control_power.state === 'ON'"
     # while the cycle guard locks the heating's starts after a stop (rule heatpump_cycle_management, user
     # 2026-10-11, a start lock since 2026-10-12), a line under the heating says so, as its setpoint pill then shows the
     # setpoint lowered by the lock
     lock = num("heatpump_cycle_lock")
-    heat_charge = charge(by_pump)
-    heat_charge["notes"] = [*heat_charge["notes"], ("'Taktschutz · Pause'", f"{lock} > 0")]
+    notes = [("'Warmwasserladung'", charging), ("'Heizen pausiert'", f"{charging} && {heating_on} && {lock} <= 0"),
+             ("'Taktschutz · Pause'", f"{lock} > 0")]
     return [dict(icon=tank, title="Warmwasserspeicher", on="items.pyaltherma_dhw_power.state === 'ON'", color=DHW_C,
                  value=f"={disp(HPX['tank'])}", setpoint=f"={disp(HPX['tank_set'])}", dark=DHW_C, light="#c62828",
-                 runtime=("heatpump_dhw_since", f"({BSH_ON} ? 'Zusatzheizung' : 'Laden')"), **charge(by_bsh),
+                 runtime=(DHW_SINCE, f"({BSH_ON} ? 'Zusatzheizung' : 'Laden')", f"!{DHW_ETA_OK}"),
                  starts="heatpump_starts_dhw_today"),
-            dict(icon=pump, title="Heizung", on="items.pyaltherma_climate_control_power.state === 'ON'",
+            dict(icon=pump, title="Heizung", on=heating_on,
                  color=SPACE_C, value=f"={disp(HPX['supply'])}",
                  setpoint=f"={disp('espaltherma_leaving_water_setpoint')}", dark=SPACE_C, light="#e65100",
-                 runtime=("heatpump_heating_since", "'Heizen'"), **heat_charge,
+                 runtime=("heatpump_heating_since", "'Heizen'", "true"), notes=notes, setpoint_off=charging,
                  starts="heatpump_starts_heating_today")]
 
 
+def dhw_strip():
+    """The hot water's charge across both tiles, from its tenth minute on, when its end is known (DHW_ETA): the time
+    left large, a bar filling towards the end, under it since when it runs and when it is done (user, 2026-12-23: the
+    time left shown at the hot water "hat mir gefallen", as a strip of its own); a tap opens the tank's popup."""
+    ends = lambda *kids: div(list(kids), **{"display": "flex", "justify-content": "space-between",  # noqa: E731
+                                            "align-items": "baseline", "gap": "8px", "white-space": "nowrap"})
+    run = f"dayjs().diff(dayjs(items.{DHW_SINCE}.state), 'minute')"
+    fill = div([], **{"width": f"=Math.min(100, 100 * {DHW_PROGRESS}).toFixed(1) + '%'", "height": "100%",
+                      "border-radius": "4px", "background": DHW_C})
+    return div([
+        ends(label("Warmwasser lädt", **{"font-size": "14px", "font-weight": "600"}),
+             label(f"='noch ' + {duration(None, f'({DHW_LEFT}) * 60')}",
+                   **{"font-size": "16px", "font-weight": "700", "color": f"={VT_DARK} ? '#ef9a9a' : '#c62828'"})),
+        div([fill], **{"height": "8px", "border-radius": "4px", "overflow": "hidden",
+                       "background": "rgba(127, 127, 127, 0.18)"}),
+        ends(label(f"=({BSH_ON} ? 'Zusatzheizung seit ' : 'seit ') + dayjs(items.{DHW_SINCE}.state).format('HH:mm') + "
+                   f"' · ' + {hm(run)}", opacity="0.75"),
+             label(f"='fertig ' + {DHW_DONE}", opacity="0.75")),
+        hp_popup_link(TILE_LINK, "heatpump-tank-quick")], f"={DHW_ETA_OK}",
+        **{"position": "relative", "grid-column": "1 / -1", "display": "grid", "gap": "6px", "font-size": "12px",
+           "padding": "10px 12px", "border-radius": "12px", "background": TILE_BG})
+
+
 def heating(tile=heat_tile):
-    """The heating card's content: the tank and the heat pump as tiles (built by tile), today's split of electricity
-    and heat, the day's three COPs in one row (on a phone two abreast over the total) and under them the day's mean
-    powers of space heating and hot water (mean_area())."""
-    tiles = div([tile(**spec) for spec in heat_specs()],
+    """The heating card's content: the tank and the heat pump as tiles (built by tile), under them the hot water's
+    charge while it runs (dhw_strip()), the day's electricity, COP and heat as one sum (hp_day_sum()) and the day's
+    mean powers of space heating and hot water (mean_area())."""
+    tiles = div([*(tile(**spec) for spec in heat_specs()), dhw_strip()],
                 **{"display": "grid", "grid-template-columns": "1fr 1fr", "gap": "10px", "margin-bottom": "16px"})
-    # one row of three (user, 2026-10-04: back to one row, "COP WW" so the title fits), every ring as large as
-    # Eigenverbrauch's and Autarkie's under the energy flow, which stand three abreast on a desktop and two on a phone;
-    # on a phone space heating and DHW side by side over the total, its drawing half its width less 14 px
-    # a tap on one opens its popup with the COP's course over the day (user, 2026-10-15), named as the heat pump
-    # page's tiles name them
-    total = cop_tile("COP gesamt", "espaltherma_dcop", COP_C, f"={NARROW} ? 'calc(50% - 14px)' : '100%'", "Tages-COP")
-    total["config"]["style"]["grid-column"] = f"={NARROW} ? '1 / -1' : 'auto'"
-    cops = div([cop_tile("COP Heizung", "espaltherma_dcop_space", SPACE_C, "100%", "Tages-COP Heizung"),
-                cop_tile("COP WW", "espaltherma_dcop_dhw", DHW_C, "100%", "Tages-COP Warmwasser"), total],
-               **{"display": "grid", "gap": "8px",
-                  "grid-template-columns": f"={NARROW} ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))'"})
     # the day's mean powers under the COPs (user, 2026-11-28: "auf der Übersicht in der Karte"), since
     # 2026-12-01 as an area chart
     means = mean_area()
-    content = div([tiles, *hp_day_split(), cops, means], **{"padding": "12px 16px 16px", "font-size": "14px"})
+    content = div([tiles, hp_day_sum(), means], **{"padding": "12px 16px 16px", "font-size": "14px"})
     return [content]
 
 # ---------------------------------------------------------------- 8b. appliance pages

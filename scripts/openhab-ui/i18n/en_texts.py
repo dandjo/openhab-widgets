@@ -60,7 +60,7 @@ EN = {
     "Tages-COP Heizung": "Daily COP heating", "Tages-COP Warmwasser": "Daily COP hot water", "Abtauen": "Defrost",
     "Betrieb": "Operation", "Heizen": "Heating", "Laden": "Charging", "Zusatzheizung": "Booster heater",
     "Zusatzheizung Speicher": "Booster heater", "Heizstab": "Backup heater", "Heizstab Stufe 1": "Backup heater step 1",
-    "Heizstab Stufe 2": "Backup heater step 2", "Warmwasserladung · fertig": "Hot water charge · done at",
+    "Heizstab Stufe 2": "Backup heater step 2", "Warmwasserladung": "Hot water charge",
     "WW fertig um": "DHW done at", "seit": "since", "Läuft seit": "Running since", "noch": "left",
     "läuft seit": "on since",  # appliances' small tiles: "running since 19:56" overflows a 172-px tile
     "Heizen seit": "Heating since", "Laden seit": "Charging since", "Außen": "Outdoor", "Innen": "Indoor",
@@ -262,6 +262,8 @@ EN.update({"Kartendaten © OpenStreetMap": "Map data © OpenStreetMap", "Zwische
 
     # the heating card's compressor run badges and the cycle guard's note (2026-10-11)
 EN.update({"Taktschutz · Pause": "Cycle guard · pause",
+           "Warmwasser lädt": "Hot water is charging", "Heizen pausiert": "Heating paused",
+           "Zusatzheizung seit": "Booster heater since", "COP heute": "COP today",
            "Wärmepumpe Läufe Warmwasser heute": "Heatpump DHW Runs Today",
            "Wärmepumpe Läufe Heizung heute": "Heatpump Heating Runs Today",
            "Wärmepumpe Taktschutz Sperre": "Heatpump Cycle Guard Lock"})

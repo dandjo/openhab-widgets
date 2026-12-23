@@ -69,17 +69,18 @@ OVERVIEW = [
      "where its heat comes from (the booster heater's red bolt, else the heat pump while the compressor charges the tank); the "
      "heat pump as the energy flow's node with its mode badge, filled while the heat pump's own measured circuit "
      "draws, its red bolt only for the backup heater in the wall unit (the tank's booster heater shows on the tank), "
-     "its ring as in the energy flow, whole while it draws and filling towards the expected end of a hot-water charge, "
-     "while the setpoint pill gives way to the time left, as a Miele machine's, and a line names the end. "
+     "its ring as in the energy flow, whole while it draws and filling towards the expected end of a hot-water "
+     "charge, during which it says so in place of its setpoint. The charge has a strip across both tiles: the time "
+     "left, a bar filling towards the end, since when it runs and when it will be done, or that the booster heater "
+     "heats; a tap opens the tank's popup. "
      "Each tile's pill holds the temperature, the tank's and the leaving water's, filled in the tile's colour while "
      "hot water or heating is switched on, outlined while off, beside a tinted pill with the setpoint and a small "
      "target icon; a tap opens the heat pump's page of my installation. Below them "
-     "today's electricity and heat of the heat pump as two rings of space heating, DHW and standby in small cards, the "
-     "total inside, beside each the parts' shares in per cent (hovering a part lifts it everywhere) and today against "
-     "yesterday at this time in a pill (the difference in kWh), "
-     "and today's COPs of space heating, DHW and in total in one row as rings like the energy "
-     "flow's self-consumption, each with yesterday's whole day's COP in a pill under its title, green or orange "
-     "once today has a base; a tap on "
+     "the day as a sum in one tile, electricity × COP = heat: electricity and heat as rings of space heating, DHW "
+     "and standby with the total inside, the day's COP between them, each over a pill against yesterday (the "
+     "energies at this time in kWh, the COP yesterday's whole day), and the same sum in a row for space heating "
+     "and for DHW, with the parts' kWh, their shares in per cent and their COPs (hovering a part lifts it "
+     "everywhere); a tap on "
      "one opens the item popup with that COP large inside its ring, beside it today's heat and electricity it is "
      "the ratio of and yesterday's whole day, and its course over the day. Under them the day's run phases on a "
      "clock axis (hot water while the heat pump makes hot water, space heating while the heating is switched on "
@@ -89,7 +90,8 @@ OVERVIEW = [
      "[`scripts/openhab-ui/applied/hp_run_phases.py`](scripts/openhab-ui/applied/hp_run_phases.py), which works "
      "them out every five minutes from the day counters. A tap opens a popup with today's means and hours over the "
      "means and the hours per day of the month. "
-     "While the tank charges or the heating runs, a line under its tile says since when. A round badge right of "
+     "While the heating runs, a line under its tile says since when, "
+     "on the tank's until the strip shows. A round badge right of "
      "each tile's pills counts today's compressor runs in the tile's mode: every stretch of 2 minutes or more in "
      "which the compressor runs with the three-way valve on that side, so a charge that takes over a running heating "
      "run counts for hot water (the restarts of a defrost do not count), outlined in the tile's colour, grey at "
@@ -680,7 +682,7 @@ values, for voltages. Given `curve`, a String item holding the heating curve my 
 present point (`item` the outdoor mean, `item2` the setpoint). Given `ring`, the value stands large inside a ring
 filled in the colour up to the value / `ring`, `caption` small under it, as the plug card shows a device; beside it the
 items `fact1` and `fact2` under their names with one decimal, and given `history` (the item the rule tile_history
-writes) the value's whole day yesterday. My heating card's COP tiles open it so (`ring: 6`, the day's heat and
+writes) the value's whole day yesterday. My heating card's COPs open it so (`ring: 6`, the day's heat and
 electricity as the facts), with `positive`, which leaves values of 0 and below out of the course (a day's COP before
 the day's first run), and `today`, which shows the calendar day instead of the last 24 hours.
 Open it from any link with `action: popup`, `actionModal:
