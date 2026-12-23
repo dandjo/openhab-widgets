@@ -76,9 +76,9 @@ def fixed(expr, digits):
 
 
 def power_fmt(watts):
-    """A power (an expression in W) as text: whole watts below 1 kW, above it kW to one decimal; every power on every
-    page and popup reads so (user, 2026-12-22: no figure more precise than it needs to be; to three decimals before)."""
-    return f"((w) => Math.abs(w) < 999.5 ? Math.round(w) + ' W' : {fixed('w / 1000', 1)} + ' kW')({watts})"
+    """A power (an expression in W) as text in whole watts, whatever its size; every power on every page and popup reads
+    so (user, 2026-12-23: always W, never kW; for a day kW to one decimal from 1 kW on, to three decimals before)."""
+    return f"((w) => Math.round(w) + ' W')({watts})"
 
 
 def price_fmt(expr, unit=" ct/kWh"):
@@ -1797,27 +1797,49 @@ def house_share(power):
     return f"Math.min(100, Math.max(0, {power}) / Math.max(1, {num(HOME)}) * 100)"
 
 
-def share_text(power):
+def share_text(power, share=house_share):
     """A consumer's share of the house's power now as text in whole per cent, '<1 %' for a trace (the star's pills,
-    the strip's brackets)."""
-    return f"((v) => v > 0 && v < 1 ? '<1 %' : Math.round(v) + ' %')({house_share(power)})"
+    the strip's brackets); share: another share of a power, in per cent."""
+    return f"((v) => v > 0 && v < 1 ? '<1 %' : Math.round(v) + ' %')({share(power)})"
 
 
-def share_pill(node, power, threshold, color):
+# what PV, the grid and the battery deliver now, together: the import while power is drawn, the discharge likewise
+SUPPLY_NOW = "(" + " + ".join(f"Math.max(0, {num(i)})" for i in (PV, GRID, BATT)) + ")"
+
+
+def supply_share(power):
+    """PV's, the grid's or the battery's share of what all three deliver now (SUPPLY_NOW), in per cent (user,
+    2026-12-23): while it delivers, how much of it comes from there; of a feed-in or a charge, how much of it goes
+    there, the rest being the house's."""
+    return f"Math.min(100, Math.abs({power}) / Math.max(1, {SUPPLY_NOW}) * 100)"
+
+
+def sources():
+    """The star's other three nodes, as consumers() with the ink of their pills and how much nearer to the house these
+    stand: PV's amber and the battery's green are too light for white; the battery's keeps clear of the grid's second
+    line. The grid's colour is its direction's."""
+    return [(PV_XY, num(PV), 10, "#ffb300", SHARE_INK, 0), (GRID_XY, num(GRID), 10, GRID_COLOR, "#ffffff", 0),
+            (BATT_XY, num(BATT), 10, "#7cb342", SHARE_INK, 8)]
+
+
+def share_pill(node, power, threshold, color, ink="#ffffff", nearer=0, share=house_share):
     """The consumer's share in a pill in the middle of its line to the house, on an opaque face that the line's dots
-    run under: filled in its colour with white text while it works, grey tinted at rest; '<1 %' for a trace."""
+    run under: filled in its colour (an expression with '=') with its text in ink while it works, grey tinted at rest;
+    '<1 %' for a trace. With supply_share PV's, the grid's or the battery's; nearer: units from the line's middle
+    towards the house."""
     (hx, hy), (nx, ny) = HOME_XY, node
     d = math.hypot(nx - hx, ny - hy)
-    r = d / 2  # halfway between the two rims, 30 units from each end
+    r = d / 2 - nearer  # from halfway between the two rims, 30 units from each end
     cx, cy = round(hx + r * (nx - hx) / d, 1), round(hy + r * (ny - hy) / d, 1)
     on = flowing(power, threshold)
     w, h = 40, 18
     box = {"x": round(cx - w / 2, 1), "y": round(cy - h / 2, 1), "width": w, "height": h, "rx": SVG_PILL_RX[h]}
-    text = f"={share_text(power)}"
+    text = f"={share_text(power, share)}"
+    fill = f"({color[1:]})" if color.startswith("=") else f"'{color}'"
     return svg("g", [svg("rect", **box, style={"fill": "var(--f7-card-bg-color, #fff)"}),
-                     svg("rect", **box, fill=f"={on} ? '{color}' : 'rgba(158, 158, 158, 0.18)'",
-                         stroke=f"={on} ? '{color}' : '{BADGE_OFF}'", **{"stroke-width": 1}),
-                     svg("text", x=cx, y=round(cy + 4, 1), content=text, fill=f"={on} ? '#ffffff' : '{BADGE_OFF}'",
+                     svg("rect", **box, fill=f"={on} ? {fill} : 'rgba(158, 158, 158, 0.18)'",
+                         stroke=f"={on} ? {fill} : '{BADGE_OFF}'", **{"stroke-width": 1}),
+                     svg("text", x=cx, y=round(cy + 4, 1), content=text, fill=f"={on} ? '{ink}' : '{BADGE_OFF}'",
                          **{"font-size": 11, "font-weight": "700", "text-anchor": "middle"})])
 
 
@@ -1906,6 +1928,7 @@ def energy_flow():
         share_orbit(BATT_XY, f"{num(SOC)} / 100", "#7cb342", active=flowing(num(BATT), 10)),
         share_orbit(HP_XY, DHW_PROGRESS, HP_ORANGE, active=flowing(num(HP), HP_FLOW)),
         *[share_pill(*c) for c in consumers()],
+        *[share_pill(*c, share=supply_share) for c in sources()],
         flow_node("pv", PV_XY, num(PV)),
         flow_node("grid", GRID_XY, num(GRID)),
         flow_node("home", HOME_XY, num(HOME)),
@@ -3321,7 +3344,7 @@ hp_svg = svg("svg", [
 def stat_tile(title, value, color, icon, popup):
     """A figure of the heat pump card: a value tile sized by the width of its row (a container): a tenth larger than
     elsewhere where the row is as wide as the drawing, smaller down to 11.9 px in a narrow card or on a phone, where a
-    power in kW to three decimals still fits. A tap opens its quick popup."""
+    power still fits. A tap opens its quick popup."""
     tile = comp("widget:value-tile", {"title": title, "value": value, "icon": f"material:{icon}", "color": color,
                                       "fontSize": "clamp(11.9px, 2.93cqw, 15.4px)"})
     link = hp_popup_link({"position": "absolute", "inset": "0", "display": "block", "border-radius": "12px"}, popup)
@@ -3428,7 +3451,7 @@ def cop_tile(title, item, color, width="100%", name=None):
 MEAN_AIR = 0.35  # the heat from the air: its purpose's colour at this opacity (the card's chart, the bars per day)
 
 
-MEAN_PLOT = (34, 312, 126, 16)  # the area chart's plot in its drawing: left, right, the axis, the scale's top
+MEAN_PLOT = (38, 312, 126, 16)  # the area chart's plot in its drawing: left, right, the axis, the scale's top
 RUN_PHASES = "heatpump_run_phases"  # today's and yesterday's run phases (rule hp_run_phases)
 
 
@@ -3445,12 +3468,13 @@ def mean_area():
     midnight): a 24-hour axis with a rectangle for each phase of RUN_PHASES (applied/hp_run_phases.py) from its start
     to its end, as high as its mean heat; at its foot its mean electricity as a solid band, above it the heat from the
     air in a light shade of its purpose's colour (MEAN_AIR), so each area is the phase's energy. Yesterday's phases
-    stand behind as dashed outlines at their times; the kW scale is even, up to the highest heat of today's and
-    yesterday's phases, with a line at its half. A phase's heat stands above it where it is 10 wide or hot water (a
-    narrow run, but above its neighbours), its electricity inside its band where it fits, else just above it while the
-    heat from the air leaves room there. Two oh-repeaters draw the phases: a fragment adds no element, so their rects
-    stand right in the svg, the card stays small and takes any number of phases. Below, a legend with each purpose's
-    hours of the day. A tap opens the quick popup with the means and hours per day of the month."""
+    stand behind as dashed outlines at their times; the scale is an even number of kW, written in W, up to the highest
+    heat of today's and yesterday's phases, with a line at its half. A phase's heat in whole watts stands above it where
+    it is 10 wide and clear of the next one's, or hot water (a narrow run, but above its neighbours), its electricity
+    inside its band where it fits, else just above it while the heat from the air leaves room there. Two oh-repeaters
+    draw the phases: a fragment adds no element, so their rects stand right in the svg, the card stays small and takes
+    any number of phases. Below, a legend with each purpose's hours of the day. A tap opens the quick popup with the
+    means and hours per day of the month."""
     x0, x1, base, top = MEAN_PLOT
     pw, ph = x1 - x0, base - top
     grey = "rgba(127, 127, 127, {})".format
@@ -3465,7 +3489,7 @@ def mean_area():
         yy = round(base - frac * ph, 1)
         kids += [svg("line", x1=x0, x2=x1, y1=yy, y2=yy, stroke=grey(0.3),
                      **{"stroke-width": 0.6, "stroke-dasharray": "2 3"}),
-                 svg_text(x0 - 4, yy + 3, f"={fixed(f'{full_kw} * {frac}', 0)}" + (" + ' kW'" if frac == 1 else ""),
+                 svg_text(x0 - 4, yy + 3, f"=Math.round(1000 * {full_kw} * {frac})" + (" + ' W'" if frac == 1 else ""),
                           8, anchor="end", opacity="0.6")]
     kids.append(svg("line", x1=x0, x2=x1, y1=base, y2=base, stroke=grey(0.6), **{"stroke-width": 0.8}))
     for hour in (0, 6, 12, 18, 24):
@@ -3486,15 +3510,18 @@ def mean_area():
     mid = f"Math.max({x0 + 10}, Math.min({x1 - 12}, {x} + {w} / 2))"
     band = high(f"{p}[3]")
     inside = f"({band} >= 12 && {w} >= 22)"
-    labelled = f"({w} >= 10 || {p}[0] === 'd')"
+    # a label in watts is up to 21 wide: none where the next phase of the purpose has its middle nearer than that
+    apart = (f"{run_phases('t')}.every((q) => q[0] !== {p}[0] || q[1] === {p}[1] || "
+             f"Math.abs(q[1] + q[2] - {p}[1] - {p}[2]) / 2 / 1440 * {pw} >= 21)")
+    labelled = f"({p}[0] === 'd' || ({w} >= 10 && {apart}))"
     kids.append(repeat("phase", "t", [
         svg("rect", x=at(x), y=at(y(f"{p}[4]")), width=at(w), height=at(high(f"{p}[4]")), fill=color, rx=1.5,
             **{"fill-opacity": str(MEAN_AIR)}),
         svg("rect", x=at(x), y=at(y(f"{p}[3]")), width=at(w), height=at(band), fill=color, rx=1.5),
         svg("text", visible=f"={labelled}", x=at(mid), y=at(f"{y(f'{p}[4]')} - 4"), fill="currentColor",
-            content=f"={fixed(f'{p}[4]', 1)}", **{"font-size": 9, "font-weight": "700", "text-anchor": "middle"}),
+            content=f"=Math.round(1000 * {p}[4])", **{"font-size": 9, "font-weight": "700", "text-anchor": "middle"}),
         svg("text", visible=f"={labelled} && ({inside} || {high(f'{p}[4]')} - {band} >= 11)", x=at(mid),
-            y=at(f"{y(f'{p}[3]')} + ({inside} ? 10 : -3)"), content=f"={fixed(f'{p}[3]', 1)}",
+            y=at(f"{y(f'{p}[3]')} + ({inside} ? 10 : -3)"), content=f"=Math.round(1000 * {p}[3])",
             fill=f"={inside} ? 'rgba(0, 0, 0, 0.78)' : 'currentColor'",
             **{"font-size": 8.5, "font-weight": "600", "text-anchor": "middle"})]))
     drawing = svg("svg", kids, viewBox="0 0 320 142", width="100%",
@@ -3524,7 +3551,7 @@ legend_dot = lambda name, c: keyed(f"item k k-{name.lower()}", [
 def hp_stats():
     """The figures above the drawing, built with it, as their tiles link to quick popups; a row across the card's
     whole width, as the energy flow's tiles under its star (user, 2026-10-05); the powers as power_fmt() writes them
-    (user, 2026-12-22; to three decimals since 2026-11-24)."""
+    (user, 2026-12-23)."""
     return div([stat_tile("Electrical", f"={kw2(HPX['power'])}", ELECTRIC_C, "bolt",
                           "heatpump-electric-quick"),
                 stat_tile("Heat", f"={kw2(HPX['heat'])}", SUPPLY, "local_fire_department",
@@ -4241,7 +4268,8 @@ def day_heating_offset(row=False):
 
 def battery_power_slider(item, title, context):
     return pill_slider(item, BATTERY_GREEN, 100, 3500, 100, title, f"Math.round({num(item)}) + ' W'", f"'{context}'",
-                       [(100, "100 W"), (1000, "1 kW"), (2000, "2 kW"), (3500, "3,5 kW")], "W", icon="material:bolt",
+                       [(100, "100 W"), (1000, "1000 W"), (2000, "2000 W"),
+                        (3500, "3500 W")], "W", icon="material:bolt",
                        row=True)
 
 
@@ -4552,7 +4580,8 @@ def hp_day_means(height="320px"):
     for (el_name, el, c), (heat_name, heat, _) in (HP_DAY_MEANS[:2], HP_DAY_MEANS[2:]):
         series += [daily(el_name, el, c, xAxisIndex=1, z=3),
                    daily(heat_name, heat, light(c), itemStyle={"color": light(c), "borderRadius": [4, 4, 0, 0]})]
-    chart_ = month_chart(series, "kW", height=height)
+    chart_ = month_chart(series, "W", height=height)
+    chart_["slots"]["yAxis"][0]["config"]["axisLabel"] = W_LABELS  # the means are persisted in kW
     twin = copy.deepcopy(chart_["slots"]["xAxis"][0])
     twin["config"]["show"] = False
     chart_["slots"]["xAxis"].append(twin)
@@ -5092,6 +5121,7 @@ def day_year(cfg):
                  visualMap=[comp("oh-chart-visualmap", {"show": "=!(screen.width < 600)", "min": 0, "max": cfg["max"],
                                                         "type": "continuous", "calculable": True,
                                                         "orient": "horizontal", "left": "center", "top": "8", "itemWidth": 12, "itemHeight": 200,
+                                                        **(W_LABELS if cfg.get("factor") else {}),
                                                         "inRange": {"color": cfg["scale"]}})],
                  tooltip=tooltip())
 
@@ -5141,6 +5171,7 @@ def day_halves(cfg):
                  visualMap=[comp("oh-chart-visualmap", {"show": True, "min": 0, "max": cfg["max"], "type": "continuous",
                                                         "calculable": True, "orient": "horizontal", "left": PV_X0,
                                                         "top": "8", "itemWidth": 10, "itemHeight": 110,
+                                                        **(W_LABELS if cfg.get("factor") else {}),
                                                         "inRange": {"color": cfg["scale"]}})],
                  tooltip=tooltip())
 
@@ -5166,7 +5197,8 @@ def day_short_scale(cfg):
     scale's values."""
     return comp("oh-chart-visualmap", {"show": True, "min": 0, "max": cfg["max"], "type": "continuous",
                                        "calculable": False, "orient": "horizontal", "left": 4, "top": "22",
-                                       "itemWidth": 10, "itemHeight": 60, "text": [f"{cfg['max']} {cfg['unit']}", "0"],
+                                       "itemWidth": 10, "itemHeight": 60,
+                                       "text": [f"{cfg['max'] * cfg.get('factor', 1)} {cfg['unit']}", "0"],
                                        "inRange": {"color": cfg["scale"]}})
 
 
@@ -5246,7 +5278,8 @@ def day_bars(cfg):
                                                                  "formatter": f"=(v, i) => {PV_MONTHS_SHORT}[i]"}})],
                   yAxis=[comp("oh-value-axis", {"gridIndex": 0, "name": cfg["unit"], "nameGap": 14,
                                                 "nameTextStyle": AXIS_NAME,
-                                                "axisLabel": {"formatter": "=(v) => v.toLocaleString('de-AT')"},
+                                                "axisLabel": W_LABELS if cfg.get("factor") else
+                                                {"formatter": "=(v) => v.toLocaleString('de-AT')"},
                                                 "splitLine": {"lineStyle": {"type": "dashed", "opacity": 0.4}}}),
                          comp("oh-value-axis", {"gridIndex": 0, "show": False})],
                   series=[comp("oh-aggregate-series", {"name": cfg["bar_name"], "gridIndex": 0, "xAxisIndex": 0,
@@ -5295,13 +5328,13 @@ PV_DAYS_CFG = {"var": "pvView", "item": "energy_daily_pv_generation", "name": "P
                "max": 60, "unit": "kWh", "bars": "sum", "bar_name": "PV Production", "bar_color": "#ffb300",
                "avg": "Average per Day", "avg_color": "#e65100", "accent": PV_AMBER, "value": PV_MONTH_VALUE}
 # the grid's daily peak, the strongest quarter-hour mean of the import (user, 2026-11-02, as the PV yield's calendar):
-# white to red up to 8 kW, the month's bar its peak (the strongest day), the line the average daily peak
+# white to red up to 8000 W, the month's bar its peak (the strongest day), the line the average daily peak; the item is
+# in kW, factor makes the watts of the scale's and the axis' labels (user, 2026-12-23)
 PEAK_SCALE = ["#eeeeee", "#ffcdd2", "#e57373", "#b71c1c"]
 PEAK_DAYS_CFG = {"var": "peakView", "item": GRID_PEAK_DAILY, "name": "Daily Peak", "scale": PEAK_SCALE, "max": 8,
-                 "unit": "kW", "bars": "max", "bar_name": "Monthly Peak", "bar_color": "#e53935",
+                 "unit": "W", "factor": 1000, "bars": "max", "bar_name": "Monthly Peak", "bar_color": "#e53935",
                  "avg": "Average Daily Peak", "avg_color": "#b71c1c", "accent": "#e53935",
-                 "value": "=(v) => v == null ? '–' : Number(v).toLocaleString('de-AT', {minimumFractionDigits: 1, "
-                          "maximumFractionDigits: 1}) + ' kW'"}
+                 "value": f"=(v) => v == null ? '–' : {power_fmt('1000 * Number(v)')}"}
 
 
 def pv_days():
@@ -5695,7 +5728,7 @@ def appliance_small_tile(uid, title, front, p, plug):
     hours that day a round badge with the power symbol stood by the ring, power_badge(), a pill with the state as a
     word before, which said läuft, fertig, Pause, An or Aus; a plug machine's ring roughly by plug_progress(), user,
     2026-12-04); beside the icon its name in bold and under it its
-    power in kW to three decimals as the strip's (user, 2026-12-04; two before) in plain text as the line under it
+    power as the strip's (user, 2026-12-04) in plain text as the line under it
     (TILE_TEXT; user, 2026-12-04: the power on top in bold and the name under it before) with its share of the
     house's power now in a pill as the strip's (with_share(); user, 2026-12-04), filled in the consumption card's
     colour of the appliances while it draws more than APPL_ON, grey at
@@ -6013,6 +6046,8 @@ def value_axis(name, **extra):
 
 # the labels of an axis whose series is in EUR/kWh, in ct (user, 2026-12-22)
 CT_LABELS = {"formatter": "=(v) => (100 * v).toLocaleString('de-AT', {maximumFractionDigits: 1})"}
+# the labels of an axis whose series is in kW, in W (user, 2026-12-23)
+W_LABELS = {"formatter": "=(v) => Math.round(1000 * v).toLocaleString('de-AT')"}
 
 
 # the least span of an axis scaled to its values, so a sensor stepping by its resolution (a room's 24 and 24,5 °C, a
@@ -9731,12 +9766,11 @@ def hp_temp_panels():
 HP_ERROR = "espaltherma_error_code"
 HP_NO_ERROR = f"['0', '', 'NULL', 'UNDEF'].includes(items.{HP_ERROR}.state)"
 hp_on = lambda item: f"items.{item}.state === 'ON'"
-hp_kw = lambda item: fixed(f"{num(item)} / 1000", 1) + " + ' kW'"
 # what the head of the heat pump's page says only while it happens, as a chip beside the valve's purpose (user,
 # 2026-10-18: the cards of the units' operation words and modes made the page overloaded): (text, while, colour)
 HP_SPECIAL = [("'Abtauen'", hp_on(HPX["defrost"]), "#4fc3f7"),
-              (f"'Heizstab ' + {hp_kw(HPX['buh_power'])}", f"{num(HPX['buh_power'])} > 0", HEATER_RED),
-              (f"'Zusatzheizung ' + {hp_kw(HPX['bsh_power'])}", f"{num(HPX['bsh_power'])} > 0", HP_ORANGE),
+              (f"'Heizstab ' + {power_fmt(num(HPX['buh_power']))}", f"{num(HPX['buh_power'])} > 0", HEATER_RED),
+              (f"'Zusatzheizung ' + {power_fmt(num(HPX['bsh_power']))}", f"{num(HPX['bsh_power'])} > 0", HP_ORANGE),
               (f"'Taktschutz −' + {fixed(num('heatpump_cycle_lock'), 0)} + ' K'", f"{num('heatpump_cycle_lock')} > 0",
                "#78909c"),
               (f"'Fehler ' + items.{HP_ERROR}.state", f"!{HP_NO_ERROR}", "#e53935"),
@@ -10466,7 +10500,7 @@ def e_car_now():
     # car reports its power in 0.5 kW steps, below what reaches the battery (user, 2026-10-30: 1.5 kW shown while the
     # circuit's meter read 2.0 kW; 1.5 and 2 alternating overnight), so it is marked "~" like the trips' estimates
     state_text = (f"({SKODA_CHARGING} ? 'Lädt' + (['AC', 'DC'].includes(items.{charge_type}.state) ? ' ' + "
-                  f"items.{charge_type}.state : '') + ' · ~ ' + {fixed(num(skoda('charge_power')), 1)} + ' kW' + "
+                  f"items.{charge_type}.state : '') + ' · ~ ' + {power_fmt(f"1000 * {num(skoda('charge_power'))}")} + "
                   # and the range a charging hour adds, the car's own figure (user, 2026-10-26)
                   f"({ok(skoda('charge_rate'))} && {num(skoda('charge_rate'))} > 0 ? ' · ' + "
                   f"Math.round({num(skoda('charge_rate'))}) + ' km/h' : '') : "
@@ -10666,7 +10700,8 @@ def e_car_charging():
     left = f"Math.max(0, Math.round(dayjs(items.{reached_at}.state).diff(dayjs(), 'minute', true)))"
     # with the charge power in front and the clock written out as "fertig" (user, 2026-10-26)
     power = skoda("charge_power")
-    kw = f"({ok(power)} && {num(power)} > 0 ? '~ ' + {fixed(num(power), 1)} + ' kW' : '')"  # the car's, in 0.5 kW steps
+    # the car's, in steps of 500 W
+    kw = f"({ok(power)} && {num(power)} > 0 ? '~ ' + {power_fmt(f'1000 * {num(power)}')} : '')"
     # where the line wraps (a narrow card) it breaks only after a "·", each part's spaces non-breaking
     parts = (f"[{kw}, {ok(reached_at)} ? 'noch ' + {hm(left)} : '', {ok(reached_at)} ? 'fertig ' + "
              f"{clock_of(reached_at)} : '']")
@@ -10751,7 +10786,8 @@ def e_car_charge_chart():
                            [area("Ladeleistung", skoda("charge_power"), ELECTRIC_C, y=1),
                             line("Ladestand", skoda("soc"), ECAR_COLOR),
                             line("Ladeziel", skoda("charge_target"), ECAR_COLOR, dashed=True, step="end")],
-                           [value_axis("%", min=0, max=100), value_axis("kW", min=0)])], E_CAR_CHART_H, period="W")
+                           [value_axis("%", min=0, max=100), value_axis("W", min=0, axisLabel=W_LABELS)])],
+                         E_CAR_CHART_H, period="W")
 
 
 def e_car_blocks():
@@ -10954,7 +10990,7 @@ def roof_map():
                        opacity="0.85"),
                   text(cx, top + 38, f"='Σ ' + {total(num(opt_item(a, 'energy')))}", ROOF_SUM, "roof-sum",
                        opacity="0.85")]
-    # each plane's name, power in kW (as string 1's) and today's energy one under the other, where the drawing has room
+    # each plane's name, power in W (as string 1's) and today's energy one under the other, where the drawing has room
     # (user, 2026-10-20): north in the gap of its upper row, west and east above their blocks, 34 units off them,
     # centred over the upper module below like its texts (beside it they looked like panels of their own); bottom is
     # the last line's baseline
@@ -11160,8 +11196,8 @@ def peak_hover_css():
 def peak_box(title, sub, q, scale, tap=None):
     """A strong quarter-hour (q: its JSON object, {t, kw, pv, p: [[group, kW], ...]}) as a box: a title and a line
     under it, its mean import on the right, a bar of what the house drew then by consumer group (its length against
-    scale, the strongest draw of the list) and the main groups with their kW and what PV covered; tap: a link over
-    it. A segment's or a chip's tooltip names the group with its kW and its share of the draw, hovering lifts the
+    scale, the strongest draw of the list) and the main groups with their watts and what PV covered; tap: a link over
+    it. A segment's or a chip's tooltip names the group with its watts and its share of the draw, hovering lifts the
     pair (user, 2026-11-20: as Verbrauch heute)."""
     total = f"{q}.p.reduce((a, x) => a + x[1], 0)"
     tip = (f"=loop.part[0] + ' · ' + {power_fmt('1000 * loop.part[1]')} + ' · ' + "
@@ -11181,13 +11217,13 @@ def peak_box(title, sub, q, scale, tap=None):
                        "width": f"=(100 * {total} / Math.max(0.001, {scale} || 0)).toFixed(1) + '%'"})
     dot = div([], **{"width": "8px", "height": "8px", "border-radius": "50%", "flex": "0 0 auto",
                      "background": f"={peak_color()}"})
-    chip_ = keyed(peak_key("pchip"), [dot, label("=loop.part[0] + ' ' + loop.part[1].toFixed(1).replace('.', ',') "
-                                                 "+ ' kW'")], title=tip,
+    chip_ = keyed(peak_key("pchip"), [dot, label(f"=loop.part[0] + ' ' + {power_fmt('1000 * loop.part[1]')}")],
+                  title=tip,
                   style={"display": "flex", "align-items": "center", "gap": "5px", "white-space": "nowrap"})
     legend = keyed("lift", [comp("oh-repeater", {"for": "part", "sourceType": "array", "fragment": True,
                                                  "in": f"={q}.p.filter((x) => x[1] >= 0.1).slice(0, 4)"},
                                  default=[chip_]),
-                            label(f"='PV deckte ' + {q}.pv.toFixed(1).replace('.', ',') + ' kW'", f"={q}.pv >= 0.1",
+                            label(f"='PV deckte ' + {power_fmt(f'1000 * {q}.pv')}", f"={q}.pv >= 0.1",
                                   **{"white-space": "nowrap"})],
                    style={**VT_SUB, "display": "flex", "flex-wrap": "wrap", "align-items": "center",
                           "gap": "4px 12px"})
@@ -11205,7 +11241,7 @@ def grid_peaks_card():
     """The grid's strongest quarter-hours by month (user, 2026-11-02: the grid operator charges for a month's strongest
     quarter-hour mean of the import; which consumers cause it): the last 6 months of grid_peak_breakdown, the running
     one first (worked out every quarter-hour), each with its strongest quarter-hour, its mean import, a bar of what
-    the house drew then by consumer group and the main groups with their kW and what PV covered; a tap opens the
+    the house drew then by consumer group and the main groups with their watts and what PV covered; a tap opens the
     month's 7 strongest days (widget grid-peaks-month). Ältere anzeigen opens the older months in the same form. The
     bars measure against the strongest draw of the months shown, closed or open."""
     data = f"(((s) => (s || '').charAt(0) === '{{' ? JSON.parse(s) : {{}})(items.{GRID_PEAK_BREAKDOWN}.state))"

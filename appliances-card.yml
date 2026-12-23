@@ -142,7 +142,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 22, 2026, 7:24:02 PM
+timestamp: Dec 23, 2026, 12:05:42 PM
 component: oh-card
 config:
   title: Appliances
@@ -314,9 +314,8 @@ slots:
                   default:
                   - component: Label
                     config:
-                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine1Power].state) ? ''–'' : ((w) => Math.abs(w)
-                        < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.washingMachine1Power].numericState)
-                        || 0)))'
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine1Power].state) ? ''–'' : ((w) => Math.round(w)
+                        + '' W'')((Number(items[props.washingMachine1Power].numericState) || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -443,9 +442,8 @@ slots:
                   default:
                   - component: Label
                     config:
-                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine2Power].state) ? ''–'' : ((w) => Math.abs(w)
-                        < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.washingMachine2Power].numericState)
-                        || 0)))'
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.washingMachine2Power].state) ? ''–'' : ((w) => Math.round(w)
+                        + '' W'')((Number(items[props.washingMachine2Power].numericState) || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -560,9 +558,8 @@ slots:
                   default:
                   - component: Label
                     config:
-                      text: '=([''NULL'', ''UNDEF''].includes(items[props.tumbleDryerPower].state) ? ''–'' : ((w) => Math.abs(w)
-                        < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.tumbleDryerPower].numericState)
-                        || 0)))'
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.tumbleDryerPower].state) ? ''–'' : ((w) => Math.round(w)
+                        + '' W'')((Number(items[props.tumbleDryerPower].numericState) || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'
@@ -688,9 +685,8 @@ slots:
                   default:
                   - component: Label
                     config:
-                      text: '=([''NULL'', ''UNDEF''].includes(items[props.dishwasherPower].state) ? ''–'' : ((w) => Math.abs(w)
-                        < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')((Number(items[props.dishwasherPower].numericState)
-                        || 0)))'
+                      text: '=([''NULL'', ''UNDEF''].includes(items[props.dishwasherPower].state) ? ''–'' : ((w) => Math.round(w)
+                        + '' W'')((Number(items[props.dishwasherPower].numericState) || 0)))'
                       style:
                         font-size: 11px
                         opacity: '0.5'

@@ -19,7 +19,9 @@ OVERVIEW = [
     ("energy-flow-card", "Energy flow", "A regular star around the house: PV, heat pump, air conditioner, E-Car, the "
      "household appliances together, ventilation, battery and grid, each with its power and today's energy; each "
      "consumer's share of the house's power in a pill on its line, and the house's ring as a pie of that power, the "
-     "rest no known consumer draws in grey. Under the star a strip names that rest, the house's power less the star's "
+     "rest no known consumer draws in grey. PV, grid and battery have a pill too: how much of what the three deliver "
+     "together comes from each, or, on a feed-in or a charge, how much of it goes there. "
+     "Under the star a strip names that rest, the house's power less the star's "
      "consumers as Other consumers with its share of the house's power in a pill, over a row of tiles: first the "
      "house, its node as in the star beside its name, power and today's energy, then the consumers outside the star "
      "that no switch tile shows (network, media, refrigerator) as tiles like the house's, each with its device drawn "
@@ -146,7 +148,7 @@ OVERVIEW = [
      "screen gets the year, the month calendars and the bars, a phone the half-years instead of the year."),
     ("peak-days-card", "Peak quarter-hour per day", "Every day's strongest quarter-hour mean of the grid import "
      "(a daily item the rule grid_peaks writes) in the same four views as the PV calendar, white to dark red up to "
-     "8 kW; the bars show each month's peak, the strongest day, which the grid operator charges for, the average "
+     "8000 W; the bars show each month's peak, the strongest day, which the grid operator charges for, the average "
      "daily peak in the tooltip."),
     ("temperatures-card", "Temperatures", "Indoor and outdoor temperature now, each with its change over the last "
      "hour in a pill beside it and under that indoors the room's climate in a word (from the humidity), outdoors "

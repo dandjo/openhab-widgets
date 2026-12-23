@@ -10,7 +10,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 22, 2026, 7:24:02 PM
+timestamp: Dec 23, 2026, 12:05:42 PM
 component: oh-card
 config:
   title: Peak Quarter-Hour per Day
@@ -262,6 +262,7 @@ slots:
               top: '8'
               itemWidth: 12
               itemHeight: 200
+              formatter: =(v) => Math.round(1000 * v).toLocaleString('en-GB')
               inRange:
                 color:
                 - '#eeeeee'
@@ -277,9 +278,8 @@ slots:
               formatter: '=(p) => p.seriesId && p.value ? ''<div'' + '' style="font-size: 12px; line-height: 18px; margin:
                 0 -10px 6px; padding: 0 10px 6px; border-bottom: 1px solid; border-bottom-color: inherit">'' + dayjs(p.value[0]).format(''ddd,
                 ll'') + ''</div>'' + p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b
-                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
-                W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
-                W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
+                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW''
+                ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
                 ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(Number(p.value[1]), p.seriesId.split(''#'')[2])
                 + ''</b></span><br/>'' : '''''
               transitionDuration: 0
@@ -474,6 +474,7 @@ slots:
               top: '8'
               itemWidth: 10
               itemHeight: 110
+              formatter: =(v) => Math.round(1000 * v).toLocaleString('en-GB')
               inRange:
                 color:
                 - '#eeeeee'
@@ -489,9 +490,8 @@ slots:
               formatter: '=(p) => p.seriesId && p.value ? ''<div'' + '' style="font-size: 12px; line-height: 18px; margin:
                 0 -10px 6px; padding: 0 10px 6px; border-bottom: 1px solid; border-bottom-color: inherit">'' + dayjs(p.value[0]).format(''ddd,
                 ll'') + ''</div>'' + p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b
-                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
-                W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
-                W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
+                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW''
+                ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
                 ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(Number(p.value[1]), p.seriesId.split(''#'')[2])
                 + ''</b></span><br/>'' : '''''
               transitionDuration: 0
@@ -580,7 +580,7 @@ slots:
               itemWidth: 10
               itemHeight: 60
               text:
-              - 8 kW
+              - 8000 W
               - '0'
               inRange:
                 color:
@@ -597,9 +597,8 @@ slots:
               formatter: '=(p) => p.seriesId && p.value ? ''<div'' + '' style="font-size: 12px; line-height: 18px; margin:
                 0 -10px 6px; padding: 0 10px 6px; border-bottom: 1px solid; border-bottom-color: inherit">'' + dayjs(p.value[0]).format(''ddd,
                 ll'') + ''</div>'' + p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b
-                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
-                W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + ''
-                W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
+                style="text-align: right;">'' + ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW''
+                ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
                 ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(Number(p.value[1]), p.seriesId.split(''#'')[2])
                 + ''</b></span><br/>'' : '''''
               transitionDuration: 0
@@ -656,7 +655,7 @@ slots:
           - component: oh-value-axis
             config:
               gridIndex: 0
-              name: kW
+              name: W
               nameGap: 14
               nameTextStyle:
                 align: right
@@ -666,7 +665,7 @@ slots:
                 - 0
                 - 0
               axisLabel:
-                formatter: =(v) => v.toLocaleString('en-GB')
+                formatter: =(v) => Math.round(1000 * v).toLocaleString('en-GB')
               splitLine:
                 lineStyle:
                   type: dashed
@@ -730,8 +729,8 @@ slots:
                 => [0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
                 === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker
                 + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">''
-                + ((v) => ((v) => v == null ? ''–'' : Number(v).toLocaleString(''en-GB'', {minimumFractionDigits: 1, maximumFractionDigits:
-                1}) + '' kW'')(p.value[1]))(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
+                + ((v) => ((v) => v == null ? ''–'' : ((w) => Math.round(w) + '' W'')(1000 * Number(v)))(p.value[1]))(Number(p.value[1]))
+                + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [((hd, per) => hd && per ? hd.replaceChildren(hd.getAttribute(''data-head'')
                 + '' '' + per.textContent.trim()) : 0)(c.querySelector(''[data-head]''), (dom.closest(''.oh-chart-container'')
                 || dom).querySelector(''.menu-item-content:not(:has(i))'')), c.style.setProperty(''align-items'', left ? ''flex-end''

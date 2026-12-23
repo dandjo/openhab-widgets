@@ -16,7 +16,7 @@ props:
     required: false
     default: Electrical
   parameterGroups: []
-timestamp: Dec 22, 2026, 7:24:02 PM
+timestamp: Dec 23, 2026, 12:05:42 PM
 component: oh-card
 config:
   title: =props.title
@@ -201,9 +201,8 @@ slots:
           - component: Label
             config:
               text: '=(([''NULL'', ''UNDEF''].includes(items[props.prefix + ''_voltage''].state) ? ''–'' : ((v, u) => u ===
-                ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u ===
-                ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v)
-                : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.prefix
+                ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u
+                === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.prefix
                 + ''_voltage''].displayState || items[props.prefix + ''_voltage''].state))((Number(items[props.prefix + ''_voltage''].numericState)
                 || 0), items[props.prefix + ''_voltage''].unit)) || ''–'')'
               style:
@@ -362,9 +361,8 @@ slots:
           - component: Label
             config:
               text: '=(([''NULL'', ''UNDEF''].includes(items[props.prefix + ''_current''].state) ? ''–'' : ((v, u) => u ===
-                ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u ===
-                ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v)
-                : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.prefix
+                ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u
+                === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.prefix
                 + ''_current''].displayState || items[props.prefix + ''_current''].state))((Number(items[props.prefix + ''_current''].numericState)
                 || 0), items[props.prefix + ''_current''].unit)) || ''–'')'
               style:

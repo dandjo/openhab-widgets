@@ -129,7 +129,7 @@ props:
     required: false
     context: item
   parameterGroups: []
-timestamp: Dec 22, 2026, 7:24:02 PM
+timestamp: Dec 23, 2026, 12:05:42 PM
 component: oh-card
 config:
   title: =props.title
@@ -471,9 +471,8 @@ slots:
           - component: Label
             config:
               text: '=([''NULL'', ''UNDEF''].includes(items[props.prefix + ''_power''].state) ? ''–'' : ((v, u) => u === ''W''
-                ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW''
-                ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u ===
-                ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.prefix
+                ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh''
+                ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.prefix
                 + ''_power''].displayState || items[props.prefix + ''_power''].state))((Number(items[props.prefix + ''_power''].numericState)
                 || 0), items[props.prefix + ''_power''].unit))'
               style:
@@ -548,8 +547,7 @@ slots:
               - component: Label
                 config:
                   text: '=(([''NULL'', ''UNDEF''].includes(items[props.prefix + ''_energy_today''].state) ? ''–'' : ((v, u)
-                    => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v)
-                    : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
+                    => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000
                     * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
                     : (items[props.prefix + ''_energy_today''].displayState || items[props.prefix + ''_energy_today''].state))((Number(items[props.prefix
                     + ''_energy_today''].numericState) || 0), items[props.prefix + ''_energy_today''].unit)) || ''–'')'

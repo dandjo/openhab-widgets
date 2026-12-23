@@ -193,7 +193,7 @@ props:
     required: false
     context: item
   parameterGroups: []
-timestamp: Dec 22, 2026, 7:24:02 PM
+timestamp: Dec 23, 2026, 12:05:42 PM
 component: div
 config:
   style:
@@ -725,10 +725,9 @@ slots:
       content:
       - component: Label
         config:
-          text: '=(([''NULL'', ''UNDEF''].includes(items[props.item].state) ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.abs(w)
-            < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) <
-            999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) +
-            '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.item].displayState || items[props.item].state))((Number(items[props.item].numericState)
+          text: '=(([''NULL'', ''UNDEF''].includes(items[props.item].state) ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.round(w)
+            + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + ''
+            kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.item].displayState || items[props.item].state))((Number(items[props.item].numericState)
             || 0), items[props.item].unit)) || ''–'')'
           style:
             font-size: '=screen.width < 600 ? ''26px'' : ''28px'''
@@ -884,17 +883,15 @@ slots:
                   x: 0
                   y: '=props.caption ? -4 : 0'
                   content: '=(props.positive && (Number(items[props.item].numericState) || 0) <= 0 ? ''–'' : (([''NULL'',
-                    ''UNDEF''].includes(items[props.item].state) ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.abs(w) <
-                    999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w)
-                    < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1)
+                    ''UNDEF''].includes(items[props.item].state) ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.round(w)
+                    + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1)
                     + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.item].displayState
                     || items[props.item].state))((Number(items[props.item].numericState) || 0), items[props.item].unit)) ||
                     ''–''))'
                   fill: currentColor
                   font-size: '=((props.positive && (Number(items[props.item].numericState) || 0) <= 0 ? ''–'' : (([''NULL'',
-                    ''UNDEF''].includes(items[props.item].state) ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.abs(w) <
-                    999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w)
-                    < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1)
+                    ''UNDEF''].includes(items[props.item].state) ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.round(w)
+                    + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1)
                     + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : (items[props.item].displayState
                     || items[props.item].state))((Number(items[props.item].numericState) || 0), items[props.item].unit)) ||
                     ''–''))).length > 4 ? 14 : 18'
@@ -1006,14 +1003,12 @@ slots:
               - component: Label
                 config:
                   text: '=((props.abs ? ([''NULL'', ''UNDEF''].includes(items[props.item].state) ? ''–'' : ((v, u) => u ===
-                    ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u
-                    === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
-                    * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
+                    ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v)
+                    : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
                     : (items[props.item].displayState || items[props.item].state))((Number(items[props.item].numericState)
                     || 0), items[props.item].unit)).replace(''-'', '''') : ([''NULL'', ''UNDEF''].includes(items[props.item].state)
-                    ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                    + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                    + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
+                    ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w)
+                    + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
                     + '' ct/kWh'' : (items[props.item].displayState || items[props.item].state))((Number(items[props.item].numericState)
                     || 0), items[props.item].unit))) || ''–'')'
                   style:
@@ -1041,14 +1036,12 @@ slots:
               - component: Label
                 config:
                   text: '=((props.abs ? ([''NULL'', ''UNDEF''].includes(items[props.item2].state) ? ''–'' : ((v, u) => u ===
-                    ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u
-                    === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
-                    * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
+                    ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v)
+                    : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
                     : (items[props.item2].displayState || items[props.item2].state))((Number(items[props.item2].numericState)
                     || 0), items[props.item2].unit)).replace(''-'', '''') : ([''NULL'', ''UNDEF''].includes(items[props.item2].state)
-                    ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                    + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                    + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
+                    ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w)
+                    + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
                     + '' ct/kWh'' : (items[props.item2].displayState || items[props.item2].state))((Number(items[props.item2].numericState)
                     || 0), items[props.item2].unit))) || ''–'')'
                   style:
@@ -1077,14 +1070,12 @@ slots:
               - component: Label
                 config:
                   text: '=((props.abs ? ([''NULL'', ''UNDEF''].includes(items[props.item3].state) ? ''–'' : ((v, u) => u ===
-                    ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u
-                    === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
-                    * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
+                    ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v)
+                    : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
                     : (items[props.item3].displayState || items[props.item3].state))((Number(items[props.item3].numericState)
                     || 0), items[props.item3].unit)).replace(''-'', '''') : ([''NULL'', ''UNDEF''].includes(items[props.item3].state)
-                    ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                    + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                    + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
+                    ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w)
+                    + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
                     + '' ct/kWh'' : (items[props.item3].displayState || items[props.item3].state))((Number(items[props.item3].numericState)
                     || 0), items[props.item3].unit))) || ''–'')'
                   style:
@@ -1113,14 +1104,12 @@ slots:
               - component: Label
                 config:
                   text: '=((props.abs ? ([''NULL'', ''UNDEF''].includes(items[props.item4].state) ? ''–'' : ((v, u) => u ===
-                    ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u
-                    === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
-                    * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
+                    ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v)
+                    : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
                     : (items[props.item4].displayState || items[props.item4].state))((Number(items[props.item4].numericState)
                     || 0), items[props.item4].unit)).replace(''-'', '''') : ([''NULL'', ''UNDEF''].includes(items[props.item4].state)
-                    ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                    + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                    + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
+                    ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w)
+                    + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
                     + '' ct/kWh'' : (items[props.item4].displayState || items[props.item4].state))((Number(items[props.item4].numericState)
                     || 0), items[props.item4].unit))) || ''–'')'
                   style:
@@ -1222,10 +1211,9 @@ slots:
                 => [0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
                 === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker
                 + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">''
-                + ((v) => ((x) => props.positive && Number(x) <= 0 ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.abs(w)
-                < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w)
-                < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1)
-                + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' ''
+                + ((v) => ((x) => props.positive && Number(x) <= 0 ? ''–'' : ((v, u) => u === ''W'' ? ((w) => Math.round(w)
+                + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) +
+                '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' ''
                 + u)(Number(x), p.seriesId.split(''#'')[2]))(p.value[1]))(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
                 + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [c.style.setProperty(''align-items'', left
@@ -1374,8 +1362,7 @@ slots:
                 === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0) && !(H > dayjs().valueOf()
                 && H - p.value[0] > 1800000)).map((p) => p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left:
                 20px"><b style="text-align: right;">'' + ((v) => ((x) => props.positive && Number(x) <= 0 ? ''–'' : ((v, u)
-                => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v)
-                : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
+                => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000
                 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh''
                 : v.toLocaleString(''en-GB'') + '' '' + u)(Number(x), p.seriesId.split(''#'')[2]))(p.value[1]))(Number(p.value[1]))
                 + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(((c, now) => c && c.axisValue > now && ps[0].axisValue
@@ -1610,9 +1597,8 @@ slots:
                 => [0,0,0,0][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'')
                 === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker
                 + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align: right;">''
-                + ((v) => ((x) => ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
+                + ((v) => ((x) => ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w)
+                + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1)
                 + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(props.abs ? Math.abs(Number(x)) : Number(x), p.seriesId.split(''#'')[2]))(p.value[1]))(Number(p.value[1]))
                 + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [c.style.setProperty(''align-items'', left
@@ -1877,9 +1863,8 @@ slots:
                 : '''') + ''</div>'')(ps.filter((p) => [0,0,1,1][p.axisIndex] === g && p.seriesId && p.seriesId !== ''oh-data-series#clock''
                 && (p.seriesId.indexOf(''oh-time-series'') === 0 ? !p.seriesId.split(''#'')[4] : p.seriesId.indexOf(''oh-state-series'')
                 !== 0)).map((p) => p.marker + '' '' + p.seriesName + ''<span style="float: right; margin-left: 20px"><b style="text-align:
-                right;">'' + ((v) => ((x) => ((v, u) => u === ''W'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W''
-                : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W''
-                : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
+                right;">'' + ((v) => ((x) => ((v, u) => u === ''W'' ? ((w) => Math.round(w) + '' W'')(v) : u === ''kW'' ?
+                ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh''
                 ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'') + '' '' + u)(props.abs ? Math.abs(Number(x))
                 : Number(x), p.seriesId.split(''#'')[2]))(p.value[1]))(Number(p.value[1])) + ''</b></span><br/>'').join(''''))).join('''')
                 + ''</div>'')(ps[0].axisValue)'
@@ -2307,9 +2292,8 @@ slots:
                 !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'') === 0 ? !p.seriesId.split(''#'')[4]
                 : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker + '' '' + p.seriesName + ''<span style="float:
                 right; margin-left: 20px"><b style="text-align: right;">'' + ((v) => ((x) => ((v, u) => u === ''W'' ? ((w)
-                => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w)
-                => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh''
-                ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'')
+                => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ?
+                (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'')
                 + '' '' + u)(props.abs ? Math.abs(Number(x)) : Number(x), p.seriesId.split(''#'')[2]))(p.value[1]))(Number(p.value[1]))
                 + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [c.style.setProperty(''align-items'', left
@@ -2951,9 +2935,8 @@ slots:
                 && p.seriesId !== ''oh-data-series#clock'' && (p.seriesId.indexOf(''oh-time-series'') === 0 ? !p.seriesId.split(''#'')[4]
                 : p.seriesId.indexOf(''oh-state-series'') !== 0)).map((p) => p.marker + '' '' + p.seriesName + ''<span style="float:
                 right; margin-left: 20px"><b style="text-align: right;">'' + ((v) => ((x) => ((v, u) => u === ''W'' ? ((w)
-                => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(v) : u === ''kW'' ? ((w)
-                => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000 * v) : u === ''kWh''
-                ? (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'')
+                => Math.round(w) + '' W'')(v) : u === ''kW'' ? ((w) => Math.round(w) + '' W'')(1000 * v) : u === ''kWh'' ?
+                (v).toFixed(1) + '' kWh'' : u === ''EUR/kWh'' ? (100 * (v)).toFixed(1) + '' ct/kWh'' : v.toLocaleString(''en-GB'')
                 + '' '' + u)(props.abs ? Math.abs(Number(x)) : Number(x), p.seriesId.split(''#'')[2]))(p.value[1]))(Number(p.value[1]))
                 + ''</b></span><br/>'').join(''''))).join('''') + ''</div>'')(ps[0].axisValue)'
               position: '=(pt, ps, dom, rect, size) => ((T, B) => ((c, left, h) => [c.style.setProperty(''align-items'', left

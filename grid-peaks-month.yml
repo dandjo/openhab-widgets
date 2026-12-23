@@ -15,7 +15,7 @@ props:
     type: TEXT
     required: true
   parameterGroups: []
-timestamp: Dec 22, 2026, 7:24:02 PM
+timestamp: Dec 23, 2026, 12:05:42 PM
 component: div
 config:
   style:
@@ -286,8 +286,7 @@ slots:
                             font-weight: '700'
                   - component: Label
                     config:
-                      text: '=((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1) + '' kW'')(1000
-                        * loop.day.kw)'
+                      text: =((w) => Math.round(w) + ' W')(1000 * loop.day.kw)
                       style:
                         font-weight: '700'
                         font-size: 17px
@@ -319,9 +318,8 @@ slots:
                           class: ='seg k k-' + ['Heat Pump', 'E-Car', 'Air Conditioner', 'Offices', 'Network', 'Ventilation',
                             'Refrigerator', 'Coffee Machine', 'Living Room Media', 'Laundry & Dishes', 'Terrace', 'Bicycles',
                             'Not measured', 'Akku laden', 'Terrace & Bicycles'].indexOf(loop.part[0])
-                          title: '=loop.part[0] + '' · '' + ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                            + '' kW'')(1000 * loop.part[1]) + '' · '' + Math.round(100 * loop.part[1] / Math.max(0.001, loop.day.p.reduce((a,
-                            x) => a + x[1], 0))) + '' %'''
+                          title: =loop.part[0] + ' · ' + ((w) => Math.round(w) + ' W')(1000 * loop.part[1]) + ' · ' + Math.round(100
+                            * loop.part[1] / Math.max(0.001, loop.day.p.reduce((a, x) => a + x[1], 0))) + ' %'
                           style:
                             width: =(100 * loop.part[1] / Math.max(0.001, loop.day.p.reduce((a, x) => a + x[1], 0))).toFixed(2)
                               + '%'
@@ -361,9 +359,8 @@ slots:
                           class: ='pchip k k-' + ['Heat Pump', 'E-Car', 'Air Conditioner', 'Offices', 'Network', 'Ventilation',
                             'Refrigerator', 'Coffee Machine', 'Living Room Media', 'Laundry & Dishes', 'Terrace', 'Bicycles',
                             'Not measured', 'Akku laden', 'Terrace & Bicycles'].indexOf(loop.part[0])
-                          title: '=loop.part[0] + '' · '' + ((w) => Math.abs(w) < 999.5 ? Math.round(w) + '' W'' : (w / 1000).toFixed(1)
-                            + '' kW'')(1000 * loop.part[1]) + '' · '' + Math.round(100 * loop.part[1] / Math.max(0.001, loop.day.p.reduce((a,
-                            x) => a + x[1], 0))) + '' %'''
+                          title: =loop.part[0] + ' · ' + ((w) => Math.round(w) + ' W')(1000 * loop.part[1]) + ' · ' + Math.round(100
+                            * loop.part[1] / Math.max(0.001, loop.day.p.reduce((a, x) => a + x[1], 0))) + ' %'
                           style:
                             display: flex
                             align-items: center
@@ -389,10 +386,10 @@ slots:
                               default: []
                           - component: Label
                             config:
-                              text: =loop.part[0] + ' ' + loop.part[1].toFixed(1) + ' kW'
+                              text: =loop.part[0] + ' ' + ((w) => Math.round(w) + ' W')(1000 * loop.part[1])
                   - component: Label
                     config:
-                      text: ='PV covered ' + loop.day.pv.toFixed(1) + ' kW'
+                      text: ='PV covered ' + ((w) => Math.round(w) + ' W')(1000 * loop.day.pv)
                       style:
                         white-space: nowrap
                       visible: =loop.day.pv >= 0.1
