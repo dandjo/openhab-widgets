@@ -3563,6 +3563,7 @@ def hp_day_sum():
                 ("warmwasser", "Warmwasser", DHW_C, "dhw", "Tages-COP Warmwasser")]
     standby = num("espaltherma_energy_standby_today")
     column = {"display": "flex", "flex-direction": "column", "align-items": "center", "min-width": "0"}
+    head = {"gap": "4px", "padding-bottom": "7px"}  # the rows as far under the pills as from each other, 17 px
 
     def side(title, item, better, *more):
         prefix = item.removesuffix("_today")
@@ -3571,22 +3572,25 @@ def hp_day_sum():
         text, cls, seen = day_change(item, better)
         return div([label(title, **VT_TITLE), parts_ring(num(item), part_shares(num(item), [*parts, *more]), 92),
                     vt_chip(f"={NARROW} ? ({text[1:]}).replace(' kWh', '') : ({text[1:]})", cls, seen)],
-                   **column, gap="4px")
+                   **{**column, **head})
 
     cop = lambda item: f"={num(item)} > 0 ? {fixed(num(item), 1)} : '–'"  # noqa: E731
     link = lambda item, name, color: comp("oh-link", {  # noqa: E731
         **item_modal(item, name, color),
         "style": {"position": "absolute", "inset": "0", "display": "block", "border-radius": "8px"}})
-    sign = lambda char: label(f"='{char}'", **{"font-size": "20px", "opacity": "0.5"})  # noqa: E731
+    sign = lambda char: label(f"='{char}'", **{"flex": "1 1 0", "text-align": "center",  # noqa: E731
+                                               "font-size": "20px", "opacity": "0.5"})
     total = "espaltherma_dcop"
     big = div([sign("×"), label(cop(total), **{"font-size": "28px", "font-weight": "700", "line-height": "1.1",
                                                "color": f"={VT_DARK} ? '#81c784' : '#2e7d32'"}),
                sign("="), link(total, "Tages-COP", COP_C)],
+              # from the electricity's ring (86 px in its column, 1 / 1.1 as wide as this one) to the heat's, so each
+              # sign stands in the middle between a ring and the COP
               **{"position": "relative", "display": "flex", "align-items": "center", "align-self": "stretch",
-                 "justify-content": "space-between", "min-height": "92px"})
+                 "margin": "0 calc(43px - 45.45%)", "min-height": "92px"})
     cells = [side("Electricity Today", energy, "less", ("standby", "Standby", standby, STANDBY_C)),
              div([label("COP heute", **VT_TITLE), big, vt_chip(*day_value_change(total, 1, base=COP_BASE[total]))],
-                 **column, gap="4px"),
+                 **{**column, **head}),
              side("Heat Today", heat_, "more")]
 
     dot = lambda color: div([], **{"width": "8px", "height": "8px", "border-radius": "50%",  # noqa: E731
@@ -3610,7 +3614,7 @@ def hp_day_sum():
             keyed(f"item k k-{key}", [
                 div([dot(color), label(name, **{"font-size": "12px"}),
                      label(cop(item), **{"font-size": "13px", "font-weight": "700"})],
-                    **{"display": "flex", "align-items": "center", "gap": "5px", "white-space": "nowrap"}),
+                    **{"display": "flex", "align-items": "baseline", "gap": "5px", "white-space": "nowrap"}),
                 label(text, seen, **{"font-size": "11px", "font-weight": "600", "white-space": "nowrap",
                                      "color": "=" + cls_color(cls)}),
                 link(item, popup, color)], style={**column, **place, "position": "relative"}),
@@ -3620,7 +3624,7 @@ def hp_day_sum():
         dot(STANDBY_C), label(f"='Standby ' + {fixed(standby, 1)} + ' kWh · ' + {idle} + ' %'", **small)],
         visible=f"={idle} >= 1", style={**place, "grid-column": "1 / -1", "display": "flex", "align-items": "center",
                                         "justify-content": "center", "gap": "5px"}))
-    return hover_group([div(cells, **{"display": "grid", "gap": "8px 0", "grid-template-columns":
+    return hover_group([div(cells, **{"display": "grid", "gap": "4px 0", "grid-template-columns":
                                       "minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr)"})],
                        [("heizung", SPACE_C), ("warmwasser", DHW_C), ("standby", STANDBY_C)],
                        **{"padding": "10px 12px", "border-radius": "12px", "background": TILE_BG, "min-width": "0"})
@@ -5898,7 +5902,9 @@ def heat_tile(icon, title, on, color, value, setpoint, dark, light, runtime=None
                 visible="=" + " || ".join(f"({visible})" for _, visible in lines),
                 **{"display": "flex", "flex-direction": "column", "font-size": "12px", "line-height": "1.35",
                    "opacity": "0.75"}) if lines else None
-    tile_ = tile([icon, label(title, **TILE_TITLE), chips(*pills), *([block] if block else [])], "heatpump")
+    row = chips(*pills)
+    row["config"]["style"]["padding"] = "0 4px"  # wraps before a pill comes nearer than 12 px to the tile's edge
+    tile_ = tile([icon, label(title, **TILE_TITLE), row, *([block] if block else [])], "heatpump")
     # from the top, so the two icons stand at one height whatever lines stand under them (user, 2026-12-23)
     tile_["config"]["style"]["justify-content"] = "flex-start"
     return tile_
@@ -5968,8 +5974,10 @@ def heating(tile=heat_tile):
     """The heating card's content: the tank and the heat pump as tiles (built by tile), under them the hot water's
     charge while it runs (dhw_strip()), the day's electricity, COP and heat as one sum (hp_day_sum()) and the day's
     mean powers of space heating and hot water (mean_area())."""
+    # every tile 8 px from the next, as in the energy flow and the appliances (user, 2026-12-23: the gaps, 16, 10 and
+    # 8 px before, "passen noch nicht")
     tiles = div([*(tile(**spec) for spec in heat_specs()), dhw_strip()],
-                **{"display": "grid", "grid-template-columns": "1fr 1fr", "gap": "10px", "margin-bottom": "16px"})
+                **{"display": "grid", "grid-template-columns": "1fr 1fr", "gap": "8px", "margin-bottom": "8px"})
     # the day's mean powers under the COPs (user, 2026-11-28: "auf der Übersicht in der Karte"), since
     # 2026-12-01 as an area chart
     means = mean_area()

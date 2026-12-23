@@ -250,7 +250,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 23, 2026, 3:39:27 PM
+timestamp: Dec 23, 2026, 4:24:19 PM
 component: oh-card
 config:
   title: Heating & Hot Water
@@ -444,8 +444,8 @@ slots:
           style:
             display: grid
             grid-template-columns: 1fr 1fr
-            gap: 10px
-            margin-bottom: 16px
+            gap: 8px
+            margin-bottom: 8px
         slots:
           default:
           - component: div
@@ -852,6 +852,7 @@ slots:
                     flex-wrap: wrap
                     justify-content: center
                     gap: 6px
+                    padding: 0 4px
                 slots:
                   default:
                   - component: Label
@@ -1237,6 +1238,7 @@ slots:
                     flex-wrap: wrap
                     justify-content: center
                     gap: 6px
+                    padding: 0 4px
                 slots:
                   default:
                   - component: Label
@@ -1518,7 +1520,7 @@ slots:
             config:
               style:
                 display: grid
-                gap: 8px 0
+                gap: 4px 0
                 grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr)
             slots:
               default:
@@ -1530,6 +1532,7 @@ slots:
                     align-items: center
                     min-width: '0'
                     gap: 4px
+                    padding-bottom: 7px
                 slots:
                   default:
                   - component: Label
@@ -1785,6 +1788,7 @@ slots:
                     align-items: center
                     min-width: '0'
                     gap: 4px
+                    padding-bottom: 7px
                 slots:
                   default:
                   - component: Label
@@ -1803,7 +1807,7 @@ slots:
                         display: flex
                         align-items: center
                         align-self: stretch
-                        justify-content: space-between
+                        margin: 0 calc(43px - 45.45%)
                         min-height: 92px
                     slots:
                       default:
@@ -1811,6 +1815,8 @@ slots:
                         config:
                           text: ='×'
                           style:
+                            flex: 1 1 0
+                            text-align: center
                             font-size: 20px
                             opacity: '0.5'
                       - component: Label
@@ -1826,6 +1832,8 @@ slots:
                         config:
                           text: ='='
                           style:
+                            flex: 1 1 0
+                            text-align: center
                             font-size: 20px
                             opacity: '0.5'
                       - component: oh-link
@@ -1899,6 +1907,7 @@ slots:
                     align-items: center
                     min-width: '0'
                     gap: 4px
+                    padding-bottom: 7px
                 slots:
                   default:
                   - component: Label
@@ -2138,7 +2147,7 @@ slots:
                     config:
                       style:
                         display: flex
-                        align-items: center
+                        align-items: baseline
                         gap: 5px
                         white-space: nowrap
                     slots:
@@ -2285,7 +2294,7 @@ slots:
                     config:
                       style:
                         display: flex
-                        align-items: center
+                        align-items: baseline
                         gap: 5px
                         white-space: nowrap
                     slots:
