@@ -5083,7 +5083,8 @@ def consumption_content():
                                                                 ("grid", "aus dem Netz", FROM_GRID, GRID_RED)],
                                     "less", named=True)],
                         [("pv", PV_GREEN), ("grid", GRID_RED)])
-    shares = div([div([self_share_tiles()], **{"margin-bottom": "14px"}), ring_],
+    # the tiles 8 px apart as in the other cards, the ranking further below so it reads well (user, 2026-12-23)
+    shares = div([div([self_share_tiles()], **{"margin-bottom": "8px"}), ring_],
                  "=props.selfRow !== false && props.selfRow !== 'false'", **{"margin-bottom": "16px"})
     return [div([
     shares,

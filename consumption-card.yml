@@ -160,7 +160,7 @@ props:
     required: false
     default: 'true'
   parameterGroups: []
-timestamp: Dec 22, 2026, 7:24:02 PM
+timestamp: Dec 23, 2026, 4:48:11 PM
 component: oh-card
 config:
   title: '=''Consumption Today · '' + ([''NULL'', ''UNDEF''].includes(items[props.homeEnergyToday].state) ? ''–'' : ((Number(items[props.homeEnergyToday].numericState)
@@ -286,7 +286,7 @@ slots:
           - component: div
             config:
               style:
-                margin-bottom: 14px
+                margin-bottom: 8px
             slots:
               default:
               - component: div
