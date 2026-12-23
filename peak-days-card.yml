@@ -10,7 +10,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 23, 2026, 12:05:42 PM
+timestamp: Dec 23, 2026, 1:17:48 PM
 component: oh-card
 config:
   title: Peak Quarter-Hour per Day
@@ -262,7 +262,7 @@ slots:
               top: '8'
               itemWidth: 12
               itemHeight: 200
-              formatter: =(v) => Math.round(1000 * v).toLocaleString('en-GB')
+              formatter: =(v) => Math.round(1000 * v) + ' W'
               inRange:
                 color:
                 - '#eeeeee'
@@ -474,7 +474,7 @@ slots:
               top: '8'
               itemWidth: 10
               itemHeight: 110
-              formatter: =(v) => Math.round(1000 * v).toLocaleString('en-GB')
+              formatter: =(v) => Math.round(1000 * v) + ' W'
               inRange:
                 color:
                 - '#eeeeee'

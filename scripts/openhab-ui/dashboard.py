@@ -5121,7 +5121,7 @@ def day_year(cfg):
                  visualMap=[comp("oh-chart-visualmap", {"show": "=!(screen.width < 600)", "min": 0, "max": cfg["max"],
                                                         "type": "continuous", "calculable": True,
                                                         "orient": "horizontal", "left": "center", "top": "8", "itemWidth": 12, "itemHeight": 200,
-                                                        **(W_LABELS if cfg.get("factor") else {}),
+                                                        **(W_SCALE if cfg.get("factor") else {}),
                                                         "inRange": {"color": cfg["scale"]}})],
                  tooltip=tooltip())
 
@@ -5171,7 +5171,7 @@ def day_halves(cfg):
                  visualMap=[comp("oh-chart-visualmap", {"show": True, "min": 0, "max": cfg["max"], "type": "continuous",
                                                         "calculable": True, "orient": "horizontal", "left": PV_X0,
                                                         "top": "8", "itemWidth": 10, "itemHeight": 110,
-                                                        **(W_LABELS if cfg.get("factor") else {}),
+                                                        **(W_SCALE if cfg.get("factor") else {}),
                                                         "inRange": {"color": cfg["scale"]}})],
                  tooltip=tooltip())
 
@@ -6048,6 +6048,9 @@ def value_axis(name, **extra):
 CT_LABELS = {"formatter": "=(v) => (100 * v).toLocaleString('de-AT', {maximumFractionDigits: 1})"}
 # the labels of an axis whose series is in kW, in W (user, 2026-12-23)
 W_LABELS = {"formatter": "=(v) => Math.round(1000 * v).toLocaleString('de-AT')"}
+# the ends of a colour scale of such a series, with the unit no axis names there, as the months' scale writes it
+# (day_short_scale(); user, 2026-12-23)
+W_SCALE = {"formatter": "=(v) => Math.round(1000 * v) + ' W'"}
 
 
 # the least span of an axis scaled to its values, so a sensor stepping by its resolution (a room's 24 and 24,5 °C, a
