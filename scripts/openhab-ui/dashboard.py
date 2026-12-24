@@ -3454,36 +3454,45 @@ def mean_area():
     where it fits, else just above it while the heat from the air leaves room there. Two oh-repeaters
     draw the phases: a fragment adds no element, so their rects stand right in the svg, the card stays small and takes
     any number of phases. Below, a legend with each purpose's hours of the day. A tap opens the quick popup with the
-    means and hours per day of the month."""
+    means and hours per day of the month. The chart takes the height the row leaves the card, on a desktop, where the
+    cards beside it are taller together (user, 2026-12-24), and the card's whole width: its bars lie in per cent of the
+    plot, its texts, strokes and margins are em of its font size, a 32nd of the width up to 460 px, so only the bars
+    grow. MEAN_PLOT and the labels' places are in 320ths of that width, the plot at its least."""
     x0, x1, base, top = MEAN_PLOT
     pw, ph = x1 - x0, base - top
     grey = "rgba(127, 127, 127, {})".format
     # an even number of kW, so the half line's label is whole too
     full_kw = f"(2 * Math.ceil({run_phases('t')}.concat({run_phases('y')}).reduce((m, p) => Math.max(m, p[4]), 1) / 2))"
-    y = lambda kw_: f"({base} - ({kw_}) / {full_kw} * {ph})"  # noqa: E731
+    pct = lambda expr: f"=({expr}).toFixed(2) + '%'"  # noqa: E731
+    share = lambda kw_: f"(100 * ({kw_}) / {full_kw})"  # noqa: E731
+    em = lambda units, size=10: f"{round(units / size, 3)}em"  # noqa: E731
     high = lambda kw_: f"(({kw_}) / {full_kw} * {ph})"  # noqa: E731
     at_min = lambda minutes: f"({x0} + Math.min(1440, Math.max(0, {minutes})) / 1440 * {pw})"  # noqa: E731
-    at = lambda expr: f"=({expr}).toFixed(1)"  # noqa: E731
+    of_day = lambda minutes: f"(Math.min(1440, Math.max(0, {minutes})) / 14.4)"  # noqa: E731
     kids = []
     for frac in (1, 0.5):  # the scale: dotted lines at its full and half height, labelled on the left
-        yy = round(base - frac * ph, 1)
-        kids += [svg("line", x1=x0, x2=x1, y1=yy, y2=yy, stroke=grey(0.3),
-                     **{"stroke-width": 0.6, "stroke-dasharray": "2 3"}),
-                 svg_text(x0 - 4, yy + 3, f"=Math.round(1000 * {full_kw} * {frac})" + (" + ' W'" if frac == 1 else ""),
-                          8, anchor="end", opacity="0.6")]
-    kids.append(svg("line", x1=x0, x2=x1, y1=base, y2=base, stroke=grey(0.6), **{"stroke-width": 0.8}))
+        yy = f"{round(100 - 100 * frac)}%"
+        kids += [svg("line", x1="0%", x2="100%", y1=yy, y2=yy, stroke=grey(0.3),
+                     **{"stroke-width": em(0.6), "stroke-dasharray": f"{em(2)} {em(3)}"}),
+                 svg("text", x="0%", y=yy, dx=em(-4, 8), dy=em(3, 8), fill="currentColor", opacity="0.6",
+                     content=f"=Math.round(1000 * {full_kw} * {frac})" + (" + ' W'" if frac == 1 else ""),
+                     **{"font-size": em(8), "text-anchor": "end"})]
+    kids.append(svg("line", x1="0%", x2="100%", y1="100%", y2="100%", stroke=grey(0.6), **{"stroke-width": em(0.8)}))
     for hour in (0, 6, 12, 18, 24):
-        xx = round(x0 + hour / 24 * pw, 1)
-        kids += [svg("line", x1=xx, x2=xx, y1=base, y2=base + 3, stroke=grey(0.6), **{"stroke-width": 0.8}),
-                 svg_text(xx, base + 12, f"{hour} h" if hour == 24 else str(hour), 8,
-                          anchor="end" if hour == 24 else "middle", opacity="0.6")]
+        xx = f"{round(hour / 24 * 100)}%"
+        kids += [svg("svg", [svg("line", x1="0", x2="0", y1="0", y2=em(3), stroke=grey(0.6),
+                                 **{"stroke-width": em(0.8)})], x=xx, y="100%", style={"overflow": "visible"}),
+                 svg("text", x=xx, y="100%", dy=em(12, 8), content=f"{hour} h" if hour == 24 else str(hour),
+                     fill="currentColor", opacity="0.6",
+                     **{"font-size": em(8), "text-anchor": "end" if hour == 24 else "middle"})]
     repeat = lambda name, phases, parts: comp("oh-repeater", {  # noqa: E731
         "for": name, "sourceType": "array", "in": phases, "fragment": True}, default=parts)
     p = "loop.past"  # yesterday's phases, behind today's
     kids.append(repeat("past", f"={run_phases('y')}", [svg(
-        "rect", x=at(at_min(f"{p}[1]")), y=at(y(f"{p}[4]")), width=at(f"{at_min(f'{p}[2]')} - {at_min(f'{p}[1]')}"),
-        height=at(high(f"{p}[4]")), fill="none", stroke="currentColor",
-        **{"stroke-width": 0.8, "stroke-dasharray": "3 2", "stroke-opacity": "0.55"})]))
+        "rect", x=pct(of_day(f"{p}[1]")), y=pct(f"100 - {share(f'{p}[4]')}"),
+        width=pct(f"{of_day(f'{p}[2]')} - {of_day(f'{p}[1]')}"), height=pct(share(f"{p}[4]")), fill="none",
+        stroke="currentColor", **{"stroke-width": em(0.8), "stroke-dasharray": f"{em(3)} {em(2)}",
+                                  "stroke-opacity": "0.55"})]))
     # each of today's phases with where its labels stand, [5], and whether that is clear of its purpose's others, [6]: a
     # label in watts is up to 21 wide. In its phase's middle, a heating's beside a hot-water charge moved aside until it
     # clears the charge's bar and label (user, 2026-12-23: "2215" and "1447" stood too close); without room for it
@@ -3500,24 +3509,30 @@ def mean_area():
     placed = (f"=((ps) => ps.map((q) => q.concat([q[5] > 0 && ps.every((o) => o[0] !== q[0] || o[1] === q[1] || "
               f"Math.abs(o[5] - q[5]) >= 21)])))({placed})")
     p = "loop.phase"
-    x, w = at_min(f"{p}[1]"), f"({at_min(f'{p}[2]')} - {at_min(f'{p}[1]')})"
+    w = f"({at_min(f'{p}[2]')} - {at_min(f'{p}[1]')})"
+    x, wide = pct(of_day(f"{p}[1]")), pct(f"{of_day(f'{p}[2]')} - {of_day(f'{p}[1]')}")
     color = f"={p}[0] === 'd' ? '{DHW_C}' : '{SPACE_C}'"
-    mid = f"{p}[5]"
+    mid = pct(f"100 * ({p}[5] - {x0}) / {pw}")
     band = high(f"{p}[3]")
     inside = f"({band} >= 12 && {w} >= 22)"
     labelled = f"({p}[0] === 'd' || ({w} >= 10 && {p}[6]))"
     kids.append(repeat("phase", placed, [
-        svg("rect", x=at(x), y=at(y(f"{p}[4]")), width=at(w), height=at(high(f"{p}[4]")), fill=color, rx=1.5,
-            **{"fill-opacity": str(MEAN_AIR)}),
-        svg("rect", x=at(x), y=at(y(f"{p}[3]")), width=at(w), height=at(band), fill=color, rx=1.5),
-        svg("text", visible=f"={labelled}", x=at(mid), y=at(f"{y(f'{p}[4]')} - 4"), fill="currentColor",
-            content=f"=Math.round(1000 * {p}[4])", **{"font-size": 9, "font-weight": "700", "text-anchor": "middle"}),
-        svg("text", visible=f"={labelled} && ({inside} || {high(f'{p}[4]')} - {band} >= 11)", x=at(mid),
-            y=at(f"{y(f'{p}[3]')} + ({inside} ? 10 : -3)"), content=f"=Math.round(1000 * {p}[3])",
-            fill=f"={inside} ? 'rgba(0, 0, 0, 0.78)' : 'currentColor'",
-            **{"font-size": 8.5, "font-weight": "600", "text-anchor": "middle"})]))
-    drawing = svg("svg", kids, viewBox="0 0 320 142", width="100%",
-                  style={"display": "block", "overflow": "visible", "max-width": "460px", "margin": "0 auto"})
+        svg("rect", x=x, y=pct(f"100 - {share(f'{p}[4]')}"), width=wide, height=pct(share(f"{p}[4]")), fill=color,
+            rx=em(1.5), **{"fill-opacity": str(MEAN_AIR)}),
+        svg("rect", x=x, y=pct(f"100 - {share(f'{p}[3]')}"), width=wide, height=pct(share(f"{p}[3]")), fill=color,
+            rx=em(1.5)),
+        svg("text", visible=f"={labelled}", x=mid, y=pct(f"100 - {share(f'{p}[4]')}"), dy=em(-4, 9),
+            fill="currentColor", content=f"=Math.round(1000 * {p}[4])",
+            **{"font-size": em(9), "font-weight": "700", "text-anchor": "middle"}),
+        svg("text", visible=f"={labelled} && ({inside} || {high(f'{p}[4]')} - {band} >= 11)", x=mid,
+            y=pct(f"100 - {share(f'{p}[3]')}"), dy=f"={inside} ? '{em(10, 8.5)}' : '{em(-3, 8.5)}'",
+            content=f"=Math.round(1000 * {p}[3])", fill=f"={inside} ? 'rgba(0, 0, 0, 0.78)' : 'currentColor'",
+            **{"font-size": em(8.5), "font-weight": "600", "text-anchor": "middle"})]))
+    plot = svg("svg", kids, style={
+        "position": "absolute", "left": em(x0), "top": em(top), "width": f"calc(100% - {em(x0 + 320 - x1)})",
+        "height": f"calc(100% - {em(top + 142 - base)})", "display": "block", "overflow": "visible"})
+    drawing = div([plot], **{"position": "relative", "flex": f"1 1 {em(142)}", "min-height": em(142),
+                             "font-size": "calc(min(100cqw, 460px) / 32)"})
     entry = lambda swatch, text: div(  # noqa: E731
         [swatch, label(text, **{"font-size": "11px", "opacity": "0.75", "white-space": "nowrap"})],
         **{"display": "flex", "align-items": "center", "gap": "4px"})
@@ -3534,7 +3549,8 @@ def mean_area():
     return div([label("Ø Leistung je Laufphase · heute", **{**VT_TITLE, "display": "block", "margin-bottom": "4px"}),
                 drawing, legend, link],
                **{"position": "relative", "overflow": "hidden", "padding": "10px 12px", "border-radius": "12px",
-                  "background": TILE_BG, "min-width": "0", "margin-top": "8px"})
+                  "background": TILE_BG, "min-width": "0", "margin-top": "8px", "container-type": "inline-size",
+                  "flex": "1 1 auto", "display": "flex", "flex-direction": "column"})
 
 
 def hp_stats():
@@ -5982,7 +5998,9 @@ def heating(tile=heat_tile):
     # the day's mean powers under the COPs (user, 2026-11-28: "auf der Übersicht in der Karte"), since
     # 2026-12-01 as an area chart
     means = mean_area()
-    content = div([tiles, hp_day_sum(), means], **{"padding": "12px 16px 16px", "font-size": "14px"})
+    content = div([tiles, hp_day_sum(), means],
+                  **{"padding": "12px 16px 16px", "font-size": "14px", "flex": "1 1 auto", "display": "flex",
+                     "flex-direction": "column"})
     return [content]
 
 # ---------------------------------------------------------------- 8b. appliance pages
@@ -12049,7 +12067,7 @@ def overview_cards():
         "energy-flow-card": card("Energy Flow", energy_flow(), fill=True),
         "switches-card": card("Switches", [div([switch_tiles()], **{"padding": "12px 16px 16px"})]),
         "appliances-card": card("Appliances", appliance_strip()),
-        "heating-card": card("Heating & Hot Water", heating()),
+        "heating-card": card("Heating & Hot Water", heating(), fill=True),
         "electricity-price-card": card("Electricity Price", [price_card()], fill=True),
         "heatpump-card": card("Heatpump", heatpump_content(), fill=True),
         "consumption-card": card("='Verbrauch heute · ' + " + disp("home_ec_day"), consumption_content()),
