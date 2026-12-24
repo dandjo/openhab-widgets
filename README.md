@@ -140,15 +140,15 @@ line, and the house's ring as a pie of that power, the rest no known consumer dr
 pill too: how much of what the three deliver together comes from each, or, on a feed-in or a charge, how much of it goes
 there. Under the star a strip names that rest, the house's power less the star's consumers as Other consumers with its
 share of the house's power in a pill, over a row of tiles: first the house, its node as in the star beside its name,
-power and today's energy, then the consumers outside the star that no switch tile shows (network, media, refrigerator)
+power and today's energy, then the consumers outside the star that no switch tile shows (network, refrigerator, media)
 as tiles like the house's, each with its device drawn as a node of the star that pulses while it draws more than its
 standby, its name, its power with its share of the house's power in a pill and today's energy, opening its device's page
-with a tap, and what no meter counts; all tiles equally wide in columns, sorted by power. Every node is one grey ring
-around its drawing, the ring carrying what the node shows beyond it; a working ring and its arc swell inwards and
-outwards at their brightest, about half again as wide as at rest. Dots run along the lines in the direction of the flow
-at four speeds and slide under the node rims; while power flows through a node, its ring pulses in its colour. The icons
-move with the power (sun rays, dots down the air streams and along the pylon's wires, a pulsing bolt over the middle of
-the charging car, sparkles twinkling while the appliances run, the battery filled to its state of charge, the
+with a tap, and what no meter counts; all tiles equally wide in columns, always in the same places. Every node is one
+grey ring around its drawing, the ring carrying what the node shows beyond it; a working ring and its arc swell inwards
+and outwards at their brightest, about half again as wide as at rest. Dots run along the lines in the direction of the
+flow at four speeds and slide under the node rims; while power flows through a node, its ring pulses in its colour. The
+icons move with the power (sun rays, dots down the air streams and along the pylon's wires, a pulsing bolt over the
+middle of the charging car, sparkles twinkling while the appliances run, the battery filled to its state of charge, the
 ventilation unit's fan turning and its air arrows flowing, fresh air in and used air out), the heat pump, outdoor and
 indoor unit, its fan with its compressor: while only its electric heaters run it stands and the energy only flows.
 Badges just outside the rings tell what the heat pump does (space heating, hot water, defrost, a red bolt while only its

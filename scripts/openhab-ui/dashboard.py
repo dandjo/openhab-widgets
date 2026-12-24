@@ -1974,14 +1974,16 @@ def energy_flow():
     return [star, others_strip()]
 
 
-# the consumers outside the star that no card under it shows (user, 2026-11-08, proposal C; the switches' devices stand
-# in the switches card below it): a strip under the star with what the house's ring leaves grey, these consumers as
-# tiles like the house's sorted by their power (user, 2026-11-09: circles as large as the house's; 2026-12-01: all tiles
-# equally wide, in columns that fill the row, as wide as their content before), lit in the consumption card's colour
-# while they draw more than their standby, and what no meter counts last; a tap on a tile opens its device's page as a
-# popup, as a node's does (user, 2026-11-08); its circle the device's node as the star draws its nodes (user,
-# 2026-11-09); beside each power its share of the house's power now in a pill, the head's too (user, 2026-12-02);
-# consumption card group, the tile's name, its node's kind (flow_node()), the standby in W, the device's page
+# the consumers outside the star that no card under it shows (user, 2026-11-08, proposal C; the switches' devices
+# stand in the switches card below it): a strip under the star with what the house's ring leaves grey, these consumers
+# as tiles like the house's (user, 2026-11-09: circles as large as the house's; 2026-12-01: all tiles equally wide, in
+# columns that fill the row, as wide as their content before) in the fixed order of this list, by what they draw on
+# average (user, 2026-12-24: sorted by their power now, they jumped, 339 times in a day), lit in the consumption
+# card's colour while they draw more than their standby, and what no meter counts last; a tap on a tile opens its
+# device's page as a popup, as a node's does (user, 2026-11-08); its circle the device's node as the star draws its
+# nodes (user, 2026-11-09); beside each power its share of the house's power now in a pill, the head's too (user,
+# 2026-12-02); consumption card group, the tile's name, its node's kind (flow_node()), the standby in W, the device's
+# page
 STRIP_CONSUMERS = [("Netzwerk", "Netzwerk", "network-rack", 5, "network"),
                    ("Kühlschrank", "Kühlschrank", "refrigerator", 20, "refrigerator"),
                    ("Wohnzimmer Medien", "Medien", "media", 25, "living_room_entertainment")]
@@ -2008,7 +2010,7 @@ def tile_node(parts):
                style={"display": "block", "flex": "0 0 auto", "overflow": "visible"})
 
 
-def strip_tile(node, lines, link=None, order=None):
+def strip_tile(node, lines, link=None):
     """A small card of the house or another consumer under the star (and of an appliance in the overview's appliances
     card, appliance_small_tile()): its node, beside it its lines of text; as wide
     as a column of others_strip()'s grid, so all tiles are equally wide (user, 2026-12-01; as wide as their content
@@ -2018,8 +2020,7 @@ def strip_tile(node, lines, link=None, order=None):
     # the narrowest column (user, 2026-12-02)
     return div([node, texts, *([link] if link else [])],
                **{"position": "relative", "display": "flex", "align-items": "center", "gap": "8px",
-                  "padding": "8px", "border-radius": "12px", "background": TILE_BG, "min-width": "0",
-                  **({"order": order} if order else {})})
+                  "padding": "8px", "border-radius": "12px", "background": TILE_BG, "min-width": "0"})
 
 
 SHARE_INK = "#212121"  # a filled share pill's text: white would not read on the strip's pastel colours
@@ -2066,9 +2067,8 @@ def strip_lines(power, name, energy, share=True, color=None, threshold=None):
 def others_tile(name, kind, power, energy, color, standby, page=None):
     """A tile of the strip as the house's beside it: the device's node as the star draws a consumer's (its grey ring
     pulsing in color while it draws more than standby, the device's drawing inside); beside it the name, the power
-    with its share of the house's power and today's energy. Tiles of more power stand first (CSS order). kind None:
-    what no meter counts, a question mark in the node, never pulsing, always last. With page, a tap anywhere on it
-    opens that page as a popup."""
+    with its share of the house's power and today's energy. kind None: what no meter counts, a question mark in the
+    node, never pulsing. With page, a tap anywhere on it opens that page as a popup."""
     if kind:
         node = [track(0, 0), flow_orbit((0, 0), color, power, standby), flow_node(kind, (0, 0), power)]
     else:
@@ -2076,14 +2076,14 @@ def others_tile(name, kind, power, energy, color, standby, page=None):
     link = page_link({"position": "absolute", "inset": "0", "display": "block", "border-radius": "12px"}, page) \
         if page else None
     lines = strip_lines(power, name, energy, color=color if kind else None, threshold=standby)
-    return strip_tile(tile_node(node), lines, link, f"=-Math.round(Math.max(0, {power}))" if kind else "1")
+    return strip_tile(tile_node(node), lines, link)
 
 
 def others_strip():
     """The strip under the star: the house's power less the star's consumers (the air conditioner by its node's value,
     its standby too, which the star's pie counts only while it is on) over tiles in equal columns (user, 2026-11-10;
-    equally wide since 2026-12-01): the house first, then STRIP_CONSUMERS and what no meter counts (the house less
-    the star and every metered group outside it)."""
+    equally wide since 2026-12-01), always in the same places (user, 2026-12-24): the house first, then
+    STRIP_CONSUMERS and last what no meter counts (the house less the star and every metered group outside it)."""
     groups = {name: (items_, color) for name, items_, color in PEAK_GROUPS}
     star = " + ".join(f"Math.max(0, {AC_NET if xy == AC_XY else power})" for xy, power, _, _ in consumers())
     metered = " + ".join(f"Math.max(0, {num(i)})" for name, (items_, _) in groups.items() if name not in STAR_GROUPS
@@ -2098,7 +2098,7 @@ def others_strip():
     tiles += [others_tile(name, kind, "(" + " + ".join(num(i) for i in groups[group][0]) + ")", energy[group],
                           groups[group][1], standby, page) for group, name, kind, standby, page in STRIP_CONSUMERS]
     tiles.append(others_tile("Nicht gemessen", None, rest, energy["Nicht gemessen"], OTHERS_REST_C, None))
-    # as many equal columns as fit, filling the row (user, 2026-12-01: all tiles equally wide; CSS order sorts them)
+    # as many equal columns as fit, filling the row (user, 2026-12-01: all tiles equally wide)
     grid = {"display": "grid", "grid-template-columns": f"repeat(auto-fill, minmax({STRIP_TILE_MIN}px, 1fr))",
             "gap": "8px"}
     return div([head, div(tiles, **grid)], **{"padding": "12px 16px 14px"})
@@ -2133,7 +2133,7 @@ def house_tiles():
     link = comp("oh-link", {"action": "popup", "actionModal": "page:flow_home",
                             "style": {"position": "absolute", "inset": "0", "display": "block",
                                       "border-radius": "12px"}})
-    return strip_tile(node, strip_lines(num(HOME), "Haus", num("home_ec_day"), share=False), link, "-1000000")
+    return strip_tile(node, strip_lines(num(HOME), "Haus", num("home_ec_day"), share=False), link)
 
 
 def self_share_tiles():

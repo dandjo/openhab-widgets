@@ -376,7 +376,7 @@ props:
     required: true
     context: item
   parameterGroups: []
-timestamp: Dec 23, 2026, 12:05:42 PM
+timestamp: Dec 24, 2026, 12:29:56 PM
 component: oh-card
 config:
   title: Energy Flow
@@ -3432,7 +3432,6 @@ slots:
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
                 min-width: '0'
-                order: '-1000000'
             slots:
               default:
               - component: svg
@@ -4594,7 +4593,6 @@ slots:
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
                 min-width: '0'
-                order: =-Math.round(Math.max(0, ((Number(items[props.networkPower].numericState) || 0))))
             slots:
               default:
               - component: svg
@@ -4746,7 +4744,6 @@ slots:
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
                 min-width: '0'
-                order: =-Math.round(Math.max(0, ((Number(items[props.refrigeratorPower].numericState) || 0))))
             slots:
               default:
               - component: svg
@@ -4899,7 +4896,6 @@ slots:
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
                 min-width: '0'
-                order: =-Math.round(Math.max(0, ((Number(items[props.livingRoomEntertainmentPower].numericState) || 0))))
             slots:
               default:
               - component: svg
@@ -5055,7 +5051,6 @@ slots:
                 border-radius: 12px
                 background: color-mix(in srgb, var(--f7-text-color) 6%, transparent)
                 min-width: '0'
-                order: '1'
             slots:
               default:
               - component: svg
